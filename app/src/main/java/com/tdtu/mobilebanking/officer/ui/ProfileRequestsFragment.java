@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.tdtu.mobilebanking.R;
+import com.tdtu.mobilebanking.common.BackNav;
 import com.tdtu.mobilebanking.databinding.FragmentProfileRequestsBinding;
 import com.tdtu.mobilebanking.officer.adapter.ProfileRequestAdapter;
 
@@ -36,6 +37,8 @@ public class ProfileRequestsFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        binding.header.title.setText("Yêu cầu sửa hồ sơ");
+        BackNav.bind(this, binding.header.btnBack);
         db = FirebaseFirestore.getInstance();
 
         adapter = new ProfileRequestAdapter(requestId -> {

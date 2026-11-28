@@ -9,6 +9,10 @@
         android:orientation="vertical"
         android:padding="16dp">
 
+        <include
+            android:id="@+id/header"
+            layout="@layout/view_screen_header" />
+
         <TextView
             android:id="@+id/tvCustomerName"
             android:layout_width="wrap_content"

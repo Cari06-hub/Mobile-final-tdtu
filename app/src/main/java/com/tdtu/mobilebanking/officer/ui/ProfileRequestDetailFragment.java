@@ -42,6 +42,8 @@ public class ProfileRequestDetailFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        binding.header.title.setText("Chi tiết yêu cầu");
+        com.tdtu.mobilebanking.common.BackNav.bind(this, binding.header.btnBack);
         db = FirebaseFirestore.getInstance();
         requestId = getArguments() != null ? getArguments().getString("requestId") : null;
 

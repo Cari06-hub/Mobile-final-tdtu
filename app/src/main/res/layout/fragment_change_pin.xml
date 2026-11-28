@@ -4,23 +4,18 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="24dp"
-    android:gravity="center_vertical">
+    android:padding="24dp">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Đổi PIN giao dịch"
-        android:textSize="22sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="8dp" />
+    <include
+        android:id="@+id/header"
+        layout="@layout/view_screen_header" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="PIN dùng để xác nhận giao dịch (6 chữ số)"
         android:textSize="13sp"
-        android:textColor="?attr/colorOnSurfaceVariant"
+        android:textColor="@color/text_secondary"
         android:layout_marginBottom="24dp" />
 
     <com.google.android.material.textfield.TextInputLayout

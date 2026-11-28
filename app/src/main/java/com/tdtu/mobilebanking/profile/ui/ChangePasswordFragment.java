@@ -15,6 +15,8 @@ import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.EmailAuthProvider;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.tdtu.mobilebanking.R;
+import com.tdtu.mobilebanking.common.ui.ScreenHeader;
 import com.tdtu.mobilebanking.databinding.FragmentChangePasswordBinding;
 
 /** A5 — Customer changes their own password (requires re-authentication) */
@@ -34,6 +36,7 @@ public class ChangePasswordFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        ScreenHeader.bind(this, binding.header, R.string.profile_change_password);
         binding.btnConfirm.setOnClickListener(v -> changePassword(view));
     }
 

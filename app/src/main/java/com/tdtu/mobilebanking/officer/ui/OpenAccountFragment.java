@@ -38,7 +38,7 @@ public class OpenAccountFragment extends Fragment {
             }
         }
 
-        binding.btnBack.setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
+        com.tdtu.mobilebanking.common.BackNav.bind(this, binding.btnBack);
 
         // Chọn loại tài khoản
         binding.rgAccountType.setOnCheckedChangeListener((group, checkedId) -> {

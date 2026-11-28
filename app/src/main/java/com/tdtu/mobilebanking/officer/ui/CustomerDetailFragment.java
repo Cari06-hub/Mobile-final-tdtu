@@ -74,7 +74,7 @@ public class CustomerDetailFragment extends Fragment {
         }
 
         setupRecyclerView();
-        binding.btnBack.setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
+        com.tdtu.mobilebanking.common.BackNav.bind(this, binding.btnBack);
         binding.btnEditCustomer.setOnClickListener(v -> showEditCustomerDialog());
         binding.btnOpenAccount.setOnClickListener(v -> {
             Bundle args = new Bundle();

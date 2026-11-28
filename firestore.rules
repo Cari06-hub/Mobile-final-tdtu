@@ -35,6 +35,21 @@ service cloud.firestore {
         );
     }
 
+    function validMortgagePayment(accId) {
+      let t = getAfter(txPath(request.resource.data.lastTxId)).data;
+      return t.type == 'MORTGAGE_PAYMENT'
+        && t.toAccountId == accId
+        && t.fromAccountId != null
+        && t.createdBy == request.auth.uid
+        && resource.data.ownerId == request.auth.uid
+        && resource.data.type == 'MORTGAGE'
+        && resource.data.status == 'ACTIVE'
+        && getAfter(accPath(t.fromAccountId)).data.lastTxId == request.resource.data.lastTxId
+        && request.resource.data.outstanding is int
+        && request.resource.data.outstanding >= 0
+        && request.resource.data.outstanding < resource.data.outstanding;
+    }
+
     // ---------- users ----------
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isOfficer());
@@ -54,14 +69,29 @@ service cloud.firestore {
     match /accounts/{accId} {
       allow read: if signedIn() && (resource.data.ownerId == request.auth.uid || isOfficer());
       allow create: if isOfficer()
-        && request.resource.data.balance == 0
+        && (request.resource.data.balance == 0
+            || (request.resource.data.type == 'SAVING'
+                && request.resource.data.balance == request.resource.data.principal))
         && request.resource.data.lastTxId == null
         && existsAfter(/databases/$(db)/documents/users/$(request.resource.data.ownerId));
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.type == 'SAVING'
+        && request.resource.data.status == 'ACTIVE'
+        && request.resource.data.balance is int
+        && request.resource.data.balance > 0
+        && request.resource.data.principal == request.resource.data.balance
+        && isNewTx(request.resource.data.lastTxId)
+        && getAfter(txPath(request.resource.data.lastTxId)).data.type == 'SAVING_DEPOSIT'
+        && getAfter(txPath(request.resource.data.lastTxId)).data.fromAccountId != null
+        && getAfter(txPath(request.resource.data.lastTxId)).data.amount == request.resource.data.balance;
       allow update: if changed().hasOnly(['status', 'dailyLimit']) && isOfficer();
       allow update: if signedIn()
-        && changed().hasOnly(['balance', 'lastTxId'])
         && isNewTx(request.resource.data.lastTxId)
-        && (validDebit(accId) || validCredit(accId));
+        && (
+          (changed().hasOnly(['balance', 'lastTxId']) && (validDebit(accId) || validCredit(accId)))
+          || (changed().hasOnly(['outstanding', 'lastTxId']) && validMortgagePayment(accId))
+        );
       allow delete: if false;
     }
 
@@ -141,9 +171,15 @@ service cloud.firestore {
       allow write: if isOfficer();
     }
 
-    match /bills/{id} {
+    match /bills/{billId} {
       allow read: if signedIn();
       allow write: if isOfficer();
+      allow update: if signedIn()
+        && resource.data.status == 'UNPAID'
+        && changed().hasOnly(['status', 'paidTxId'])
+        && request.resource.data.status == 'PAID'
+        && get(/databases/$(db)/documents/transactions/$(request.resource.data.paidTxId)).data.createdBy == request.auth.uid
+        && get(/databases/$(db)/documents/transactions/$(request.resource.data.paidTxId)).data.meta.billId == billId;
     }
 
     match /flights/{id} {

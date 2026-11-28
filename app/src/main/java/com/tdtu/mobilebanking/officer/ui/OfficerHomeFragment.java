@@ -16,8 +16,11 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.tdtu.mobilebanking.BuildConfig;
 import com.tdtu.mobilebanking.R;
+import com.tdtu.mobilebanking.common.ResultCallback;
 import com.tdtu.mobilebanking.databinding.FragmentOfficerHomeBinding;
+import com.tdtu.mobilebanking.seed.SeedData;
 
 import java.util.Arrays;
 import java.util.List;
@@ -66,6 +69,30 @@ public class OfficerHomeFragment extends Fragment {
         });
 
         binding.btnSearch.setOnClickListener(v -> searchCustomer());
+
+        if (BuildConfig.DEBUG) {
+            binding.btnSeedData.setVisibility(View.VISIBLE);
+            binding.btnSeedData.setOnClickListener(v -> runSeedData());
+        }
+    }
+
+    private void runSeedData() {
+        binding.btnSeedData.setEnabled(false);
+        SeedData.uploadAll(db, new ResultCallback<Integer>() {
+            @Override
+            public void onSuccess(Integer count) {
+                if (!isAdded() || binding == null) return;
+                binding.btnSeedData.setEnabled(true);
+                Snackbar.make(requireView(), getString(R.string.seed_done, count), Snackbar.LENGTH_LONG).show();
+            }
+
+            @Override
+            public void onError(Exception e) {
+                if (!isAdded() || binding == null) return;
+                binding.btnSeedData.setEnabled(true);
+                Snackbar.make(requireView(), "Lỗi nạp SeedData: " + e.getMessage(), Snackbar.LENGTH_LONG).show();
+            }
+        });
     }
 
     private void searchCustomer() {

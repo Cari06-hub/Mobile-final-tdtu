@@ -19,6 +19,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Source;
 import com.tdtu.mobilebanking.R;
 import com.tdtu.mobilebanking.common.contract.KycVerifier;
+import com.tdtu.mobilebanking.common.ui.ScreenHeader;
 import com.tdtu.mobilebanking.databinding.FragmentCustomerProfileBinding;
 import com.tdtu.mobilebanking.kyc.RealKycVerifier;
 
@@ -49,6 +50,7 @@ public class CustomerProfileFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        ScreenHeader.bind(this, binding.header, R.string.profile_title);
         db = FirebaseFirestore.getInstance();
         currentUser = FirebaseAuth.getInstance().getCurrentUser();
 

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_chatbot"
+    app:startDestination="@id/chatbotFragment">
+
+    <fragment
+        android:id="@+id/chatbotFragment"
+        android:name="com.tdtu.mobilebanking.chatbot.ChatbotFragment"
+        android:label="@string/bot_title"
+        tools:layout="@layout/fragment_chatbot">
+        <deepLink app:uri="bankapp://navigate/chatbot" />
+    </fragment>
+</navigation>

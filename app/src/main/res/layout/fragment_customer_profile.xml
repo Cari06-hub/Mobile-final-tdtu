@@ -11,13 +11,9 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Thông tin cá nhân"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="16dp" />
+        <include
+            android:id="@+id/header"
+            layout="@layout/view_screen_header" />
 
         <!-- KYC Status badge -->
         <TextView

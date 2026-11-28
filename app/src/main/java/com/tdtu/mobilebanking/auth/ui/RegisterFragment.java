@@ -30,8 +30,7 @@ public class RegisterFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         viewModel = new ViewModelProvider(this).get(AuthViewModel.class);
 
-        binding.btnBack.setOnClickListener(v ->
-                Navigation.findNavController(requireView()).navigateUp());
+        com.tdtu.mobilebanking.common.BackNav.bind(this, binding.btnBack);
 
         binding.btnRegister.setOnClickListener(v -> {
             if (!validateInput()) return;

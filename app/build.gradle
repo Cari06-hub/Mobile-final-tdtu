@@ -3,6 +3,12 @@ plugins {
     id 'com.google.gms.google-services'
 }
 
+def localProps = new Properties()
+def lpFile = rootProject.file('local.properties')
+if (lpFile.exists()) {
+    lpFile.withInputStream { localProps.load(it) }
+}
+
 android {
     namespace 'com.tdtu.mobilebanking'
     compileSdk 34
@@ -14,6 +20,13 @@ android {
         versionCode 1
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField "String", "SMTP_USER", "\"${localProps.getProperty('smtp.user', '')}\""
+        buildConfigField "String", "SMTP_APP_PASSWORD", "\"${localProps.getProperty('smtp.password', '')}\""
+        buildConfigField "String", "VNP_TMN_CODE", "\"${localProps.getProperty('vnp.tmnCode', '')}\""
+        buildConfigField "String", "VNP_HASH_SECRET", "\"${localProps.getProperty('vnp.hashSecret', '')}\""
+        buildConfigField "String", "MAPS_API_KEY", "\"${localProps.getProperty('maps.apiKey', '')}\""
+        buildConfigField "String", "GEMINI_API_KEY", "\"${localProps.getProperty('gemini.apiKey', '')}\""
     }
 
     signingConfigs {
@@ -40,6 +53,7 @@ android {
 
     buildFeatures {
         viewBinding true
+        buildConfig true
     }
 
     packaging {

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_utility"
+    app:startDestination="@id/billPaymentFragment">
+
+    <fragment
+        android:id="@+id/billPaymentFragment"
+        android:name="com.tdtu.mobilebanking.utility.BillPaymentFragment"
+        android:label="@string/util_bills_title"
+        tools:layout="@layout/fragment_bill_payment">
+        <deepLink app:uri="bankapp://navigate/pay_bills" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/phoneTopupFragment"
+        android:name="com.tdtu.mobilebanking.utility.PhoneTopupFragment"
+        android:label="@string/util_topup_title"
+        tools:layout="@layout/fragment_phone_topup">
+        <deepLink app:uri="bankapp://navigate/pay_phone" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/checkoutFragment"
+        android:name="com.tdtu.mobilebanking.utility.CheckoutFragment"
+        android:label="@string/util_booking_title"
+        tools:layout="@layout/fragment_checkout">
+        <deepLink app:uri="bankapp://navigate/booking" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/interbankTransferFragment"
+        android:name="com.tdtu.mobilebanking.utility.InterbankTransferFragment"
+        android:label="@string/util_interbank_title"
+        tools:layout="@layout/fragment_interbank_transfer">
+        <deepLink app:uri="bankapp://navigate/interbank" />
+    </fragment>
+</navigation>

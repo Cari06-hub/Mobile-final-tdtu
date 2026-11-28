@@ -35,18 +35,18 @@
     <include app:graph="@navigation/nav_mortgage" />
 
     <!-- Transaction graph (ConfirmTransactionFragment) — Dev B, id bắt buộc nav_transaction -->
-    <!-- <include app:graph="@navigation/nav_transaction" /> -->
+    <include app:graph="@navigation/nav_transaction" />
 
     <!-- Payment graph — owned by Dev B -->
-    <!-- <include app:graph="@navigation/nav_payment" /> -->
+    <include app:graph="@navigation/nav_payment" />
 
     <!-- Utility graph — owned by Dev C -->
-    <!-- <include app:graph="@navigation/nav_utility" /> -->
+    <include app:graph="@navigation/nav_utility" />
 
     <!-- Map graph — owned by Dev C -->
-    <!-- <include app:graph="@navigation/nav_map" /> -->
+    <include app:graph="@navigation/nav_map" />
 
     <!-- Chatbot graph — owned by Dev C -->
-    <!-- <include app:graph="@navigation/nav_chatbot" /> -->
+    <include app:graph="@navigation/nav_chatbot" />
 
 </navigation>

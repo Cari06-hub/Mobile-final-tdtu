@@ -28,7 +28,7 @@ public class CreateCustomerFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         helper = new OfficerKycHelper(requireContext());
 
-        binding.btnBack.setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
+        com.tdtu.mobilebanking.common.BackNav.bind(this, binding.btnBack);
 
         binding.btnCreate.setOnClickListener(v -> {
             String email    = binding.etEmail.getText().toString().trim();

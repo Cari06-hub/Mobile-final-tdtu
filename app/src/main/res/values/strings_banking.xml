@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Transaction Confirm -->
+    <string name="tx_confirm_title">Xác nhận giao dịch</string>
+    <string name="tx_label_type">Loại giao dịch: %1$s</string>
+    <string name="tx_label_from">Từ: %1$s</string>
+    <string name="tx_label_to">Đến: %1$s</string>
+    <string name="tx_label_note">Nội dung: %1$s</string>
+    <string name="tx_confirm_security_hint">Giao dịch yêu cầu xác thực OTP qua email. Giao dịch từ 10.000.000 ₫ trở lên cần thêm xác thực khuôn mặt (eKYC).</string>
+
+    <!-- Dev B: Accounts, Transfer, Withdraw, VNPay, History -->
+    <string name="pay_accounts_title">Tài khoản của tôi</string>
+    <string name="pay_accounts_total_checking">Tổng số dư thanh toán</string>
+    <string name="pay_accounts_empty">Bạn chưa có tài khoản nào.</string>
+    <string name="pay_checking_detail_title">Tài khoản thanh toán</string>
+    <string name="pay_checking_number">Số tài khoản: %1$s</string>
+    <string name="pay_checking_limit">Hạn mức ngày: %1$s</string>
+    <string name="pay_checking_status">Trạng thái: %1$s</string>
+    <string name="pay_action_deposit">Nạp tiền (VNPay)</string>
+    <string name="pay_action_transfer">Chuyển khoản</string>
+    <string name="pay_action_withdraw">Rút tiền</string>
+    <string name="pay_action_history">Lịch sử giao dịch</string>
+
+    <string name="pay_transfer_title">Chuyển khoản nội bộ</string>
+    <string name="pay_lookup">Kiểm tra</string>
+    <string name="pay_receiver_hint">Số tài khoản người nhận</string>
+    <string name="pay_amount_hint">Số tiền (VND)</string>
+    <string name="pay_note_hint">Nội dung giao dịch</string>
+    <string name="pay_source_label">Tài khoản nguồn</string>
+    <string name="pay_change_source">Đổi TK</string>
+
+    <string name="pay_withdraw_title">Rút tiền</string>
+    <string name="pay_vnpay_title">Nạp tiền qua VNPay</string>
+    <string name="pay_vnpay_start">Thanh toán qua VNPay</string>
+    <string name="pay_vnpay_hint">Tối đa 50.000.000 ₫ mỗi giao dịch qua cổng thanh toán.</string>
+
+    <string name="pay_history_title">Lịch sử giao dịch</string>
+    <string name="pay_history_all_months">Tất cả tháng</string>
+    <string name="pay_history_empty">Chưa có giao dịch nào trong khoảng thời gian này.</string>
+
+    <!-- Dev C: Utilities (C4), Interbank (C8), Map (C5), Chatbot (C6) -->
+    <string name="util_bills_title">Thanh toán hóa đơn</string>
+    <string name="util_bills_code_hint">Mã khách hàng (vd: PE0100001, SW0200001)</string>
+    <string name="util_bills_search">Tra cứu</string>
+    <string name="util_bills_empty">Không có hóa đơn chưa thanh toán.</string>
+
+    <string name="util_topup_title">Nạp tiền điện thoại</string>
+    <string name="util_topup_phone_hint">Số điện thoại</string>
+    <string name="util_topup_carrier">Nhà mạng</string>
+
+    <string name="util_booking_title">Vé &amp; Đặt phòng</string>
+    <string name="util_tab_flights">Máy bay</string>
+    <string name="util_tab_movies">Vé phim</string>
+    <string name="util_tab_hotels">Khách sạn</string>
+    <string name="util_tab_products">Mua sắm</string>
+
+    <string name="util_interbank_title">Chuyển liên ngân hàng</string>
+    <string name="util_interbank_bank">Ngân hàng nhận</string>
+    <string name="util_interbank_acc_hint">Số tài khoản ngân hàng nhận</string>
+
+    <string name="map_branches_title">Chi nhánh gần nhất</string>
+    <string name="map_recenter">Tìm 3 chi nhánh gần nhất</string>
+    <string name="map_open_gmaps">Mở Google Maps</string>
+
+    <string name="bot_title">Trợ lý AI Ngân hàng</string>
+    <string name="bot_input_hint">Hỏi về dịch vụ, hóa đơn, chi nhánh…</string>
+    <string name="bot_send">Gửi</string>
+    <string name="bot_open_route">Mở ngay →</string>
+</resources>

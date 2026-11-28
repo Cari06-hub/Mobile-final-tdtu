@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_payment"
+    app:startDestination="@id/accountListFragment">
+
+    <fragment
+        android:id="@+id/accountListFragment"
+        android:name="com.tdtu.mobilebanking.payment.AccountListFragment"
+        android:label="@string/pay_accounts_title"
+        tools:layout="@layout/fragment_account_list">
+        <deepLink app:uri="bankapp://navigate/accounts" />
+        <action
+            android:id="@+id/action_accountList_to_checkingDetail"
+            app:destination="@id/checkingDetailFragment" />
+        <action
+            android:id="@+id/action_accountList_to_transfer"
+            app:destination="@id/transferFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/checkingDetailFragment"
+        android:name="com.tdtu.mobilebanking.payment.CheckingDetailFragment"
+        android:label="@string/pay_checking_detail_title"
+        tools:layout="@layout/fragment_checking_detail">
+        <argument
+            android:name="accountId"
+            app:argType="string" />
+        <action
+            android:id="@+id/action_checkingDetail_to_vnpay"
+            app:destination="@id/vnPayDepositFragment" />
+        <action
+            android:id="@+id/action_checkingDetail_to_transfer"
+            app:destination="@id/transferFragment" />
+        <action
+            android:id="@+id/action_checkingDetail_to_withdraw"
+            app:destination="@id/withdrawFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/transferFragment"
+        android:name="com.tdtu.mobilebanking.payment.TransferFragment"
+        android:label="@string/pay_transfer_title"
+        tools:layout="@layout/fragment_transfer">
+        <deepLink app:uri="bankapp://navigate/transfer" />
+        <argument
+            android:name="accountId"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/withdrawFragment"
+        android:name="com.tdtu.mobilebanking.payment.WithdrawFragment"
+        android:label="@string/pay_withdraw_title"
+        tools:layout="@layout/fragment_withdraw">
+        <argument
+            android:name="accountId"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/vnPayDepositFragment"
+        android:name="com.tdtu.mobilebanking.payment.VnPayDepositFragment"
+        android:label="@string/pay_vnpay_title"
+        tools:layout="@layout/fragment_vnpay_deposit">
+        <argument
+            android:name="accountId"
+            app:argType="string" />
+        <argument
+            android:name="accountNumber"
+            app:argType="string"
+            android:defaultValue="" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/transactionHistoryFragment"
+        android:name="com.tdtu.mobilebanking.payment.TransactionHistoryFragment"
+        android:label="@string/pay_history_title"
+        tools:layout="@layout/fragment_transaction_history">
+        <deepLink app:uri="bankapp://navigate/history" />
+        <deepLink app:uri="bankapp://navigate/history?month={month}&amp;accountId={accountId}" />
+        <argument
+            android:name="month"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+        <argument
+            android:name="accountId"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+    </fragment>
+</navigation>
