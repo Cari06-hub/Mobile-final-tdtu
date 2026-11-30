@@ -12,9 +12,16 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.tdtu.mobilebanking.R;
 import com.tdtu.mobilebanking.common.DateUtils;
 import com.tdtu.mobilebanking.common.MoneyFormatter;
+import com.tdtu.mobilebanking.common.TxNavigator;
+import com.tdtu.mobilebanking.common.model.TxRequest;
+import com.tdtu.mobilebanking.common.model.TxType;
 import com.tdtu.mobilebanking.common.ui.ScheduleTableAdapter;
 import com.tdtu.mobilebanking.common.ui.ScreenHeader;
 import com.tdtu.mobilebanking.databinding.FragmentSavingDetailBinding;
@@ -35,6 +42,7 @@ public class SavingDetailFragment extends Fragment {
     private FragmentSavingDetailBinding b;
     private SavingViewModel vm;
     private ScheduleTableAdapter tableAdapter;
+    private String accountId;
 
     @Nullable
     @Override
@@ -46,7 +54,7 @@ public class SavingDetailFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        String accountId = requireArguments().getString("accountId");
+        accountId = requireArguments().getString("accountId");
         vm = new ViewModelProvider(this).get(SavingViewModel.class);
         ScreenHeader.bind(this, b.header, R.string.saving_detail_title);
 
@@ -90,6 +98,18 @@ public class SavingDetailFragment extends Fragment {
         long accrued = monthly * elapsed;
 
         b.principal.setText(MoneyFormatter.format(s.principal));
+
+        // Hiện nhãn "Đã tất toán" nếu số dư = 0
+        boolean settled = s.balance <= 0;
+        b.tvSettledLabel.setVisibility(settled ? View.VISIBLE : View.GONE);
+
+        // Nút tất toán: hiện khi sổ còn tiền, ẩn khi đã tất toán
+        if (settled) {
+            b.btnSettle.setVisibility(View.GONE);
+        } else {
+            b.btnSettle.setVisibility(View.VISIBLE);
+            b.btnSettle.setOnClickListener(v -> showSettleDialog(s));
+        }
         setValue(b.rowProduct, product != null ? product.name : s.productId);
         setValue(b.rowRate, getString(R.string.saving_rate_per_year, MoneyFormatter.formatRate(rate)));
         setValue(b.rowOpened, DateUtils.formatDay(s.openedAt));
@@ -121,6 +141,64 @@ public class SavingDetailFragment extends Fragment {
                     MoneyFormatter.formatPlain(r.cumulative)));
         }
         tableAdapter.submit(rows);
+    }
+
+    /**
+     * 1.3b: Tất toán sổ tiết kiệm — tìm tài khoản CHECKING của chính khách rồi tạo TxRequest
+     * loại TRANSFER_INTERNAL để chuyển toàn bộ số dư từ sổ tiết kiệm sang checking.
+     */
+    private void showSettleDialog(SavingInfo s) {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Tất toán sổ tiết kiệm")
+                .setMessage("Chuyển toàn bộ " + MoneyFormatter.format(s.balance) +
+                        " từ sổ tiết kiệm sang tài khoản thanh toán (checking)?\n\n" +
+                        "Hành động này không thể hoàn tác.")
+                .setNegativeButton("Hủy", null)
+                .setPositiveButton("Tất toán", (dialog, which) -> findCheckingAndSettle(s))
+                .show();
+    }
+
+    private void findCheckingAndSettle(SavingInfo s) {
+        String uid = FirebaseAuth.getInstance().getUid();
+        if (uid == null) {
+            Toast.makeText(requireContext(), "Phiên đăng nhập đã hết hạn", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        FirebaseFirestore.getInstance().collection("accounts")
+                .whereEqualTo("ownerId", uid)
+                .whereEqualTo("type", "CHECKING")
+                .whereEqualTo("status", "ACTIVE")
+                .limit(1)
+                .get()
+                .addOnSuccessListener(qs -> {
+                    if (!isAdded() || b == null) return;
+                    if (qs.isEmpty()) {
+                        Toast.makeText(requireContext(), "Không tìm thấy tài khoản thanh toán (checking) đang hoạt động",
+                                Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    QueryDocumentSnapshot checkingDoc = null;
+                    for (QueryDocumentSnapshot d : qs) {
+                        checkingDoc = d;
+                        break;
+                    }
+                    if (checkingDoc == null) return;
+
+                    TxRequest req = new TxRequest.Builder()
+                            .type(TxType.TRANSFER_INTERNAL)
+                            .from(s.id)
+                            .to(checkingDoc.getId())
+                            .amount(s.balance)
+                            .meta("action", "SAVING_SETTLE")
+                            .meta("note", "Tất toán sổ tiết kiệm " + s.shortNumber)
+                            .meta("toOwnerId", uid)
+                            .build();
+                    TxNavigator.open(this, req);
+                })
+                .addOnFailureListener(e -> {
+                    if (isAdded())
+                        Toast.makeText(requireContext(), "Lỗi: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                });
     }
 
     private void setLabel(ViewInfoRowBinding row, int textRes) {

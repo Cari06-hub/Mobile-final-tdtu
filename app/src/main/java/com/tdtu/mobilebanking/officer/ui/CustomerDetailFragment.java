@@ -5,8 +5,10 @@ import android.text.InputType;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.Spinner;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -20,6 +22,9 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.tdtu.mobilebanking.R;
+import com.tdtu.mobilebanking.common.TxNavigator;
+import com.tdtu.mobilebanking.common.model.TxRequest;
+import com.tdtu.mobilebanking.common.model.TxType;
 import com.tdtu.mobilebanking.databinding.FragmentCustomerDetailBinding;
 import com.tdtu.mobilebanking.officer.adapter.AccountListAdapter;
 
@@ -42,6 +47,7 @@ public class CustomerDetailFragment extends Fragment {
     private FirebaseFirestore db;
     private String customerId;
     private AccountListAdapter accountAdapter;
+    private final List<AccountListAdapter.AccountRow> checkingAccounts = new ArrayList<>();
 
     private String curFullName = "";
     private String curPhone = "";
@@ -81,6 +87,16 @@ public class CustomerDetailFragment extends Fragment {
             args.putString("customerId", customerId);
             Navigation.findNavController(v).navigate(R.id.action_customer_detail_to_open_account, args);
         });
+
+        // 1.3a: Officer đăng ký khuôn mặt cho khách
+        binding.btnFaceEnroll.setOnClickListener(v -> {
+            Bundle args = new Bundle();
+            args.putString("customerUid", customerId);
+            Navigation.findNavController(v).navigate(R.id.nav_kyc, args);
+        });
+
+        // 1.3c: Nạp tiền tại quầy
+        binding.btnCounterDeposit.setOnClickListener(v -> showCounterDepositDialog());
 
         loadCustomerData();
         loadAccounts();
@@ -209,11 +225,85 @@ public class CustomerDetailFragment extends Fragment {
                     }
                     accountAdapter.setData(rows);
                     binding.tvNoAccounts.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
+                    // Lưu riêng danh sách CHECKING cho nạp tiền tại quầy
+                    checkingAccounts.clear();
+                    for (AccountListAdapter.AccountRow r : rows) {
+                        if ("CHECKING".equals(r.type) && "ACTIVE".equals(r.status)) {
+                            checkingAccounts.add(r);
+                        }
+                    }
                 })
                 .addOnFailureListener(e -> {
                     if (!isAdded()) return;
                     Snackbar.make(requireView(), "Lỗi tải tài khoản: " + e.getMessage(), Snackbar.LENGTH_LONG).show();
                 });
+    }
+
+    /** 1.3c: Officer nạp tiền mặt tại quầy cho khách */
+    private void showCounterDepositDialog() {
+        if (checkingAccounts.isEmpty()) {
+            Snackbar.make(requireView(), "Khách chưa có tài khoản CHECKING đang hoạt động", Snackbar.LENGTH_LONG).show();
+            return;
+        }
+
+        LinearLayout layout = new LinearLayout(requireContext());
+        layout.setOrientation(LinearLayout.VERTICAL);
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        layout.setPadding(pad, pad, pad, 0);
+
+        // Chọn tài khoản đích (nếu khách có nhiều CHECKING)
+        final Spinner spAccount;
+        if (checkingAccounts.size() > 1) {
+            String[] labels = new String[checkingAccounts.size()];
+            for (int i = 0; i < checkingAccounts.size(); i++) {
+                labels[i] = checkingAccounts.get(i).id.substring(0, Math.min(8, checkingAccounts.get(i).id.length()))
+                        + "... (Số dư: " + checkingAccounts.get(i).balance + " ₫)";
+            }
+            spAccount = new Spinner(requireContext());
+            spAccount.setAdapter(new ArrayAdapter<>(requireContext(),
+                    android.R.layout.simple_spinner_dropdown_item, labels));
+            layout.addView(spAccount);
+        } else {
+            spAccount = null;
+        }
+
+        EditText etAmount = new EditText(requireContext());
+        etAmount.setHint("Số tiền nạp (VND)");
+        etAmount.setInputType(InputType.TYPE_CLASS_NUMBER);
+        layout.addView(etAmount);
+
+        EditText etNote = new EditText(requireContext());
+        etNote.setHint("Ghi chú (tùy chọn)");
+        etNote.setInputType(InputType.TYPE_CLASS_TEXT);
+        layout.addView(etNote);
+
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Nạp tiền tại quầy")
+                .setView(layout)
+                .setNegativeButton("Hủy", null)
+                .setPositiveButton("Tiếp tục", (dialog, which) -> {
+                    String amountStr = etAmount.getText().toString().trim();
+                    try {
+                        long amount = Long.parseLong(amountStr);
+                        if (amount <= 0) throw new NumberFormatException();
+                        int idx = spAccount != null ? spAccount.getSelectedItemPosition() : 0;
+                        AccountListAdapter.AccountRow target = checkingAccounts.get(idx);
+                        String note = etNote.getText().toString().trim();
+
+                        TxRequest req = new TxRequest.Builder()
+                                .type(TxType.COUNTER_DEPOSIT)
+                                .to(target.id)
+                                .amount(amount)
+                                .meta("toOwnerId", customerId)
+                                .meta("note", note.isEmpty() ? "Nạp tiền mặt tại quầy" : note)
+                                .meta("customerName", curFullName)
+                                .build();
+                        TxNavigator.open(this, req);
+                    } catch (NumberFormatException ex) {
+                        Snackbar.make(requireView(), "Số tiền phải là số dương", Snackbar.LENGTH_SHORT).show();
+                    }
+                })
+                .show();
     }
 
     private void showAccountActionDialog(AccountListAdapter.AccountRow account) {

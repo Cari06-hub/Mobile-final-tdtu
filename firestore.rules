@@ -60,7 +60,10 @@ service cloud.firestore {
       allow update: if signedIn() && request.auth.uid == uid
         && changed().hasOnly(['phone', 'address', 'email', 'mustChangePassword', 'pinHash', 'kycStatus'])
         && (!('mustChangePassword' in changed()) || request.resource.data.mustChangePassword == false)
-        && (!('kycStatus' in changed()) || request.resource.data.kycStatus in ['VERIFIED', 'PENDING']);
+        && (!('kycStatus' in changed())
+            || (resource.data.kycStatus == 'PENDING'
+                && request.resource.data.kycStatus == 'VERIFIED'
+                && existsAfter(/databases/$(db)/documents/kyc/$(uid))));
       allow update: if isOfficer() && request.resource.data.role == resource.data.role;
       allow delete: if false;
     }

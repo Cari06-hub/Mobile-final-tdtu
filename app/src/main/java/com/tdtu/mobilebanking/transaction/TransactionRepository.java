@@ -79,6 +79,11 @@ public class TransactionRepository {
                 cb.onError(ErrorCodes.KYC_REQUIRED, "Bạn cần hoàn tất xác thực eKYC trước khi giao dịch.");
                 return;
             }
+            // Officer không có dữ liệu khuôn mặt → bỏ qua xác thực khuôn mặt
+            if (isOfficer) {
+                cb.onSuccess(Long.MAX_VALUE);
+                return;
+            }
             Long th = cfg.exists() ? cfg.getLong("highValueThreshold") : null;
             long threshold = th != null && th > 0 ? th : DEFAULT_HIGH_VALUE_THRESHOLD;
 

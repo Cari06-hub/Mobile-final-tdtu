@@ -140,6 +140,14 @@
                     android:layout_marginTop="@dimen/spacing_md"
                     android:text="✏️ Sửa thông tin khách hàng" />
 
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnFaceEnroll"
+                    style="@style/Widget.App.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="@dimen/spacing_sm"
+                    android:text="📸 Đăng ký khuôn mặt cho khách" />
+
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -190,8 +198,17 @@
             style="@style/Widget.App.Button.Primary"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:layout_marginBottom="@dimen/spacing_xl"
+            android:layout_marginBottom="@dimen/spacing_sm"
             android:text="+ Mở thêm tài khoản" />
+
+        <!-- Nút nạp tiền tại quầy -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCounterDeposit"
+            style="@style/Widget.App.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginBottom="@dimen/spacing_xl"
+            android:text="💰 Nạp tiền tại quầy" />
 
     </LinearLayout>
 </ScrollView>

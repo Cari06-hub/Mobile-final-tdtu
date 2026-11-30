@@ -37,6 +37,17 @@
                     android:layout_marginBottom="@dimen/space_s"
                     android:textAppearance="@style/TextAppearance.MB.Amount" />
 
+                <TextView
+                    android:id="@+id/tvSettledLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="✅ Đã tất toán"
+                    android:textColor="#4CAF50"
+                    android:textStyle="bold"
+                    android:textSize="14sp"
+                    android:layout_marginBottom="@dimen/space_s"
+                    android:visibility="gone" />
+
                 <include android:id="@+id/rowProduct" layout="@layout/view_info_row" />
                 <include android:id="@+id/rowRate" layout="@layout/view_info_row" />
                 <include android:id="@+id/rowOpened" layout="@layout/view_info_row" />
@@ -45,6 +56,16 @@
                 <include android:id="@+id/rowAccrued" layout="@layout/view_info_row" />
                 <include android:id="@+id/rowTotal" layout="@layout/view_info_row" />
                 <include android:id="@+id/rowReceive" layout="@layout/view_info_row" />
+
+                <!-- Nút tất toán sổ tiết kiệm -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSettle"
+                    style="@style/Widget.MaterialComponents.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="16dp"
+                    android:text="Tất toán sổ tiết kiệm"
+                    android:visibility="gone" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
