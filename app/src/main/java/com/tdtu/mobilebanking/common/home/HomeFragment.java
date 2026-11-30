@@ -65,7 +65,6 @@ public class HomeFragment extends Fragment {
         b.menuGrid.setLayoutManager(new GridLayoutManager(requireContext(), 3));
         b.menuGrid.setAdapter(new HomeMenuAdapter(MENU, this::openRoute));
         loadGreeting();
-        setupSeedButton();
     }
 
     private void openRoute(String route) {
@@ -88,6 +87,9 @@ public class HomeFragment extends Fragment {
                     if (b == null || !doc.exists()) return;
                     String name = FirestoreUtils.getString(doc, "fullName", "");
                     if (!name.isEmpty()) b.greeting.setText(getString(R.string.home_greeting, name));
+                    if ("officer".equals(FirestoreUtils.getString(doc, "role", ""))) {
+                        setupSeedButton();
+                    }
                 });
     }
 
