@@ -20,7 +20,7 @@ import com.tdtu.mobilebanking.officer.data.OfficerKycHelper;
 public class OpenAccountFragment extends Fragment {
     private FragmentOpenAccountBinding binding;
     private OfficerKycHelper helper;
-    private String selectedType = "SAVING";
+    private String selectedType = "CHECKING";
 
     @Override
     public View onCreateView(@NonNull LayoutInflater i, ViewGroup c, Bundle s) {
@@ -41,17 +41,26 @@ public class OpenAccountFragment extends Fragment {
         }
 
         com.tdtu.mobilebanking.common.BackNav.bind(this, binding.btnBack);
+        MoneyTextWatcher.attach(binding.etDailyLimit);
+        binding.etDailyLimit.setText("50000000");
         MoneyTextWatcher.attach(binding.etPrincipal);
         MoneyTextWatcher.attach(binding.etMortgagePrincipal);
 
         // Chọn loại tài khoản
         binding.rgAccountType.setOnCheckedChangeListener((group, checkedId) -> {
-            if (checkedId == R.id.rbSaving) {
+            if (checkedId == R.id.rbChecking) {
+                selectedType = "CHECKING";
+                binding.layoutChecking.setVisibility(View.VISIBLE);
+                binding.layoutSaving.setVisibility(View.GONE);
+                binding.layoutMortgage.setVisibility(View.GONE);
+            } else if (checkedId == R.id.rbSaving) {
                 selectedType = "SAVING";
+                binding.layoutChecking.setVisibility(View.GONE);
                 binding.layoutSaving.setVisibility(View.VISIBLE);
                 binding.layoutMortgage.setVisibility(View.GONE);
             } else if (checkedId == R.id.rbMortgage) {
                 selectedType = "MORTGAGE";
+                binding.layoutChecking.setVisibility(View.GONE);
                 binding.layoutSaving.setVisibility(View.GONE);
                 binding.layoutMortgage.setVisibility(View.VISIBLE);
             }
@@ -67,12 +76,25 @@ public class OpenAccountFragment extends Fragment {
             if (officerUid == null) return;
 
             setLoading(true);
-            if ("SAVING".equals(selectedType)) {
+            if ("CHECKING".equals(selectedType)) {
+                openChecking(ownerId, officerUid);
+            } else if ("SAVING".equals(selectedType)) {
                 openSaving(ownerId, officerUid);
             } else {
                 openMortgage(ownerId, officerUid);
             }
         });
+    }
+
+    private void openChecking(String ownerId, String officerUid) {
+        String limitStr = binding.etDailyLimit.getText() == null ? "" : binding.etDailyLimit.getText().toString().trim();
+        long dailyLimit = MoneyFormatter.parse(limitStr);
+        if (dailyLimit <= 0) {
+            binding.etDailyLimit.setError("Hạn mức ngày phải lớn hơn 0");
+            setLoading(false);
+            return;
+        }
+        helper.openCheckingAccount(ownerId, dailyLimit, officerUid, makeCallback());
     }
 
     private void openSaving(String ownerId, String officerUid) {

@@ -56,32 +56,61 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal">
             <RadioButton
+                android:id="@+id/rbChecking"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Thanh toán"
+                android:checked="true"/>
+            <RadioButton
                 android:id="@+id/rbSaving"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Tiết kiệm"
-                android:checked="true"/>
+                android:layout_marginStart="@dimen/spacing_md"/>
             <RadioButton
                 android:id="@+id/rbMortgage"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Vay thế chấp"
-                android:layout_marginStart="@dimen/spacing_lg"/>
+                android:layout_marginStart="@dimen/spacing_md"/>
         </RadioGroup>
+
+        <!-- Checking fields -->
+        <LinearLayout
+            android:id="@+id/layoutChecking"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilDailyLimit"
+                style="@style/Widget.App.TextInputLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_md"
+                android:hint="Hạn mức ngày (VND)">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etDailyLimit"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="number"
+                    android:text="50000000"/>
+            </com.google.android.material.textfield.TextInputLayout>
+        </LinearLayout>
 
         <!-- Saving fields -->
         <LinearLayout
             android:id="@+id/layoutSaving"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:visibility="gone">
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilProductId"
                 style="@style/Widget.App.TextInputLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_md"
-                android:hint="Mã sản phẩm (productId)">
+                android:hint="Mã sản phẩm (vd: saving_3m, saving_6m, saving_12m)">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etProductId"
                     android:layout_width="match_parent"
