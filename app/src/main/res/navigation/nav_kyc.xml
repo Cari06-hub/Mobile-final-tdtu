@@ -22,7 +22,7 @@
         android:id="@+id/kycFaceEnrollFragment"
         android:name="com.tdtu.mobilebanking.kyc.ui.KycFaceEnrollFragment"
         android:label="Đăng ký khuôn mặt"
-        tools:layout="@layout/fragment_kyc_face_enroll">
+        tools:layout="@layout/fragment_kyc_face">
         <action
             android:id="@+id/action_face_enroll_to_result"
             app:destination="@id/kycResultFragment" />
@@ -32,7 +32,7 @@
         android:id="@+id/kycFaceVerifyFragment"
         android:name="com.tdtu.mobilebanking.kyc.ui.KycFaceVerifyFragment"
         android:label="Xác thực khuôn mặt"
-        tools:layout="@layout/fragment_kyc_face_verify">
+        tools:layout="@layout/fragment_kyc_face">
         <action
             android:id="@+id/action_face_verify_to_result"
             app:destination="@id/kycResultFragment" />

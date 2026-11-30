@@ -1,8 +1,8 @@
 # Firestore Schema — Mobile Banking App
 
-> Version: 1.0 — Đóng băng D1  
+> Version: 1.1 — Cập nhật D4–D5 (eKYC contour v2 + SeedData)  
 > Owner: Dev A  
-> Thay đổi schema sau D1 phải được cả nhóm đồng ý và A cập nhật tài liệu này.
+> Tài liệu schema đã đồng bộ với `firestore.rules` và code thực tế.
 
 ---
 
@@ -22,6 +22,8 @@ Mô tả: Thông tin người dùng (khách hàng hoặc nhân viên).
 | phone | string | Số điện thoại | Khách có thể sửa |
 | email | string | Email | Khách có thể sửa |
 | address | string | Địa chỉ | Khách có thể sửa |
+| pinHash | string? | SHA-256 hash của mã PIN 6 số | Khách tự đổi trong Hồ sơ |
+| mustChangePassword | boolean? | Bắt buộc đổi mật khẩu lần đầu | Khách tự clear về false |
 | kycStatus | string | PENDING \| VERIFIED \| REJECTED | — |
 | createdAt | timestamp | Ngày tạo | @ServerTimestamp |
 
@@ -91,17 +93,18 @@ Mô tả: Lịch sử giao dịch. `txId` = `idempotencyKey` trong TxRequest.
 
 ### `kyc/{uid}`
 
-Mô tả: Dữ liệu eKYC của khách. Officer ghi, chủ sở hữu đọc.
+Mô tả: Dữ liệu eKYC của khách. Khách (khi đăng ký eKYC) hoặc Officer được ghi; chủ sở hữu và Officer được đọc.
 
 | Field | Type | Mô tả |
 |-------|------|--------|
-| embedding | string | Base64 face embedding (TFLite output) |
+| uid | string | UID khách hàng |
+| embedding | number[] | Vector tọa độ hình học chuẩn hóa từ ML Kit Face Contours |
 | photoBase64 | string | Ảnh khuôn mặt nén JPEG ≤ 40KB, Base64 |
-| cccdPhotoBase64 | string | Ảnh CCCD nén, Base64 |
+| cccdPhotoBase64 | string? | Ảnh CCCD nén, Base64 |
 | enrolledAt | timestamp | Thời điểm đăng ký |
-| enrolledBy | string | UID officer thực hiện |
-| modelName | string | Tên model TFLite (ghi để báo cáo) |
-| threshold | number | Ngưỡng cosine similarity |
+| enrolledBy | string | UID người thực hiện (khách hoặc officer) |
+| modelName | string | Tên phiên bản (`mlkit-contour-geometry-v2`) |
+| threshold | number | Ngưỡng tương đồng hình học (mặc định `0.60`) |
 
 ---
 
@@ -160,13 +163,15 @@ Mô tả: Config hệ thống (set thủ công qua console, không sửa code).
 
 | Collection | Customer đọc | Customer ghi | Officer đọc | Officer ghi |
 |------------|-------------|--------------|-------------|-------------|
-| users/{uid} | Chỉ của mình | phone/email/address | Tất cả | Tất cả |
-| accounts/{accId} | Chỉ của mình | Không (AB-R) | Tất cả | Tạo mới |
+| users/{uid} | Chỉ của mình | phone/email/address/pinHash/mustChangePassword/kycStatus | Tất cả | Tất cả (giữ nguyên role) |
+| accounts/{accId} | Chỉ của mình | Tạo SAVING qua SAVING_DEPOSIT; update qua AB-R / MORTGAGE_PAYMENT | Tất cả | Tạo mới / khóa / hạn mức |
 | transactions/{txId} | Nếu là participant | Qua runTransaction | Tất cả | Không |
-| kyc/{uid} | Chỉ của mình | Không | Tất cả | Tất cả |
+| kyc/{uid} | Chỉ của mình | Tự ghi khi eKYC | Tất cả | Tất cả |
 | rates/{productId} | Tất cả | Không | Tất cả | Tất cả |
 | profileRequests/{reqId} | Chỉ của mình | Tạo mới | Tất cả | Duyệt/từ chối |
 | config/{docId} | Đọc | Không | Đọc | Không |
+| SeedData (`banks`, `externalAccounts`, `flights`, `movies`, `hotels`, `products`, `branches`) | Tất cả | Không | Tất cả | Tất cả (ghi seed) |
+| bills/{billId} | Tất cả | Update `status=PAID` + `paidTxId` khớp tx | Tất cả | Tất cả |
 
 
 ---
@@ -198,6 +203,18 @@ Mô tả: Tra cứu số tài khoản khi chuyển tiền. Khách chỉ tra đú
 | Loại | Mô tả |
 |------|--------|
 | COUNTER_DEPOSIT | Officer nạp tiền tại quầy cho khách |
+
+---
+
+## Cập nhật C7 — Collections SeedData (Demo)
+
+| Collection | Mục đích | Tài liệu mẫu |
+|---|---|---|
+| `banks/{code}` | 10 ngân hàng liên kết | `VCB`, `BIDV`, `CTG`... |
+| `externalAccounts/{bank_no}` | Tài khoản ngân hàng ngoài để tra tên | `VCB_0071000123456` |
+| `bills/{id}` | Hóa đơn điện (`ELECTRIC`) / nước (`WATER`) | `PE0100001_YYYY-MM` |
+| `flights/{id}`, `movies/{id}`, `hotels/{id}`, `products/{id}` | Dữ liệu màn Checkout chung (C4) | `FL01`, `MV01`, `HT01`, `PR01` |
+| `branches/{id}` | ≥ 10 chi nhánh quanh ĐH TDTU kèm `lat`, `lng` | `BR01`..`BR10` |
 
 ---
 

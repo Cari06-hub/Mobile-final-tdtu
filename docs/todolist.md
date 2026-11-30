@@ -1,4 +1,4 @@
-# Dev A — Todolist (Cập nhật: 27/11/2026)
+# Dev A — Todolist (Cập nhật: 29/11/2026)
 
 ## ✅ Đã hoàn thành
 
@@ -76,38 +76,38 @@
 - [x] **Compile test: BUILD SUCCESSFUL** (18s)
 - [x] **Push commit `fdefbb8` lên `origin/Anh`**
 
+### Hoàn thiện toàn bộ Dev B, Dev C còn lại & eKYC v2 (28–29/11/2026)
+- [x] `BackNav.java` + cập nhật `ScreenHeader` & các màn con Profile/Officer/Auth
+- [x] `EmailOtpService.java` (implements `OtpService`, SMTP + fallback debug Logcat `OTP`)
+- [x] `TransactionRepository.java` + `ConfirmTransactionFragment.java` + `nav_transaction.xml` (precheck, eKYC, OTP, atomic commit cho cả `SAVING_DEPOSIT` mới, `MORTGAGE_PAYMENT`, `bills` `PAID`)
+- [x] Dev B screens (`nav_payment.xml`): `AccountListFragment`, `CheckingDetailFragment`, `TransferFragment`, `WithdrawFragment`, `VnPayHelper` + `VnPayDepositFragment`, `TransactionHistoryFragment`
+- [x] Dev C C4 & C8 (`nav_utility.xml`): `BillPaymentFragment`, `PhoneTopupFragment`, `CheckoutFragment`, `InterbankTransferFragment`
+- [x] Dev C C5 & C6 (`nav_map.xml`, `nav_chatbot.xml`): `BranchMapFragment` (Haversine + Routes API WALK), `ChatbotFragment` (Gemini + fallback intent routing)
+- [x] eKYC khuôn mặt v2 (`mlkit-contour-geometry-v2`): `FaceEmbeddingHelper`, `FaceCaptureController` (liveness chớp mắt + 5 frames), `RealKycVerifier` (`nav_face_verify`), `KycFaceVerifyFragment`, `KycFaceEnrollFragment` + `fragment_kyc_face.xml`
+- [x] Cập nhật `firestore.rules` (thêm rule khách mở sổ `SAVING`, giảm `outstanding` `MORTGAGE_PAYMENT`, update `bills`)
+- [x] Mở debug nút `SeedData` trên `OfficerHomeFragment`
+- [x] Compile check: `compileDebugJavaWithJavac --no-daemon --offline` **BUILD SUCCESSFUL**
+- [x] Update `docs/firebase-schema.md` (v1.1)
+
 ---
 
 ## 🔧 Cần làm tiếp
 
 ### Firebase Console (cần làm thủ công trên trình duyệt)
-- [ ] **Deploy Security Rules mới** lên Firebase Console — `firestore.rules` đã cập nhật (D4 + SeedData rules)
+- [ ] **Publish Security Rules mới** lên Firebase Console — copy toàn bộ `firestore.rules` (đã thêm SeedData + `SAVING_DEPOSIT` + `MORTGAGE_PAYMENT` + `bills`) → Publish
 - [ ] **Tạo index #5** trên Firestore Console: collection `profileRequests`, fields `uid↑, status↑, createdAt↓`
-  - Chọn "Create structured index" → Next → Collection: `profileRequests`
-  - Field 1: `uid` Ascending
-  - Field 2: `status` Ascending
-  - Field 3: `createdAt` Descending
+- [ ] **Reset eKYC mẫu cho `customer1`** để test đăng ký & xác thực mặt thật:
+  - `users/{uid_customer1}`: sửa `kycStatus` → `"PENDING"`
+  - `kyc/{uid_customer1}`: xóa document chứa `PLACEHOLDER_EMBEDDING`
 
-### D5 — Hoàn thiện
-- [ ] **Build APK release** — `.\gradlew.bat assembleRelease --no-daemon` với JAVA_HOME set
-- [ ] **Test trên thiết bị thật** — officer login, customer login, eKYC, sửa/mở/khóa TK, tiết kiệm, khoản vay
-- [ ] **Chạy SeedData** trên máy thật (nút debug trên HomeFragment sau khi login officer) để có data demo
-- [ ] Update `docs/firebase-schema.md` — thêm field `pinHash`, `mustChangePassword` vào `users/` schema
-- [ ] Update `docs/diagrams.md` nếu có thay đổi class/ERD sau D4
-
-### Blocked — Chờ Dev B (Sang)
-- [ ] Merge code Dev B vào nhánh Anh (Sang chưa push code mới!)
-- [ ] `ConfirmTransactionFragment` integration với `RealKycVerifier`
-- [ ] `nav_transaction` include vào `nav_root.xml` (xem comment trong file)
-- [ ] Nối `AccountList`, lịch sử giao dịch
-- [ ] Test AB-R Rules giao dịch & end-to-end chuyển tiền
-- [ ] **Nhắc Sang push code: `git push origin Sang`**
-
-### Blocked — Chờ Dev C (Hương) — phần còn lại
-- [ ] `nav_utility` — C4 hóa đơn điện/nước, nạp ĐT, checkout vé/khách sạn
-- [ ] `nav_map` — C5 bản đồ chi nhánh (Google Maps)
-- [ ] `nav_chatbot` — C6 AI Chatbot Gemini
-- [ ] C8 Liên ngân hàng
+### D5–D7 — Kiểm thử & Nộp bài
+- [ ] **Chạy bản Debug trên emulator/máy thật**:
+  - Đăng nhập Officer (`officer@bank.tdtu.vn`) → bấm **Nạp dữ liệu mẫu** (SeedData)
+  - Đăng nhập `customer1` → làm eKYC thật → test xác thực khuôn mặt & chỉnh ngưỡng qua Logcat tag `FACE`
+  - Test luồng chuyển tiền < 10M (OTP) và ≥ 10M (Face + OTP), VNPay, tiết kiệm, khoản vay, hóa đơn, bản đồ, chatbot
+- [ ] **Điền API key** (`maps_api_key` trong `strings.xml` hoặc `local.properties`: `maps.apiKey`, `gemini.apiKey`, `smtp.*`, `vnp.*`)
+- [ ] **Build APK release mới** (`assembleRelease`) sau khi test xong + Commit & push lên GitHub
+- [ ] Viết báo cáo & nộp bài
 
 ---
 

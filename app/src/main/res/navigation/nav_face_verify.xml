@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_face_verify"
+    app:startDestination="@id/faceVerifyFragment">
+
+    <fragment
+        android:id="@+id/faceVerifyFragment"
+        android:name="com.tdtu.mobilebanking.kyc.ui.KycFaceVerifyFragment"
+        android:label="Xác thực khuôn mặt"
+        tools:layout="@layout/fragment_kyc_face" />
+</navigation>
