@@ -15,7 +15,7 @@ Mô tả: Thông tin người dùng (khách hàng hoặc nhân viên).
 | Field | Type | Mô tả | Ghi chú |
 |-------|------|--------|---------|
 | uid | string | Firebase Auth UID | = document ID |
-| role | string | CUSTOMER \| OFFICER | — |
+| role | string | customer \| officer | chữ thường theo `firestore.rules` |
 | fullName | string | Họ và tên | Bị khóa sau eKYC VERIFIED |
 | cccd | string | Số CCCD (12 chữ số) | Bị khóa sau eKYC VERIFIED |
 | dob | string | Ngày sinh ISO | Bị khóa sau eKYC VERIFIED |

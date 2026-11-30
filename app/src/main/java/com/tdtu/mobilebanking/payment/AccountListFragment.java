@@ -20,6 +20,7 @@ import com.tdtu.mobilebanking.common.DeepLinkRouter;
 import com.tdtu.mobilebanking.common.FirestoreUtils;
 import com.tdtu.mobilebanking.common.MoneyFormatter;
 import com.tdtu.mobilebanking.common.ui.AccountCardAdapter;
+import com.tdtu.mobilebanking.common.ui.ErrorStateView;
 import com.tdtu.mobilebanking.common.ui.ScreenHeader;
 import com.tdtu.mobilebanking.databinding.FragmentAccountListBinding;
 
@@ -65,11 +66,17 @@ public class AccountListFragment extends Fragment {
     }
 
     private void listenAccounts() {
+        if (reg != null) {
+            reg.remove();
+            reg = null;
+        }
         String uid = FirestoreUtils.uid();
         if (uid == null) {
             b.progress.setVisibility(View.GONE);
             return;
         }
+        ErrorStateView.hide(b.errorView);
+        b.emptyText.setVisibility(View.GONE);
         b.progress.setVisibility(View.VISIBLE);
         reg = FirebaseFirestore.getInstance().collection("accounts")
                 .whereEqualTo("ownerId", uid)
@@ -77,11 +84,12 @@ public class AccountListFragment extends Fragment {
                     if (b == null) return;
                     b.progress.setVisibility(View.GONE);
                     if (e != null || snap == null) {
-                        Toast.makeText(requireContext(),
-                                getString(R.string.common_error_format, e != null ? e.getMessage() : "null"),
-                                Toast.LENGTH_LONG).show();
+                        b.emptyText.setVisibility(View.GONE);
+                        ErrorStateView.show(b.errorView,
+                                e != null ? e.getMessage() : null, this::listenAccounts);
                         return;
                     }
+                    ErrorStateView.hide(b.errorView);
                     typeById.clear();
                     long totalChecking = 0;
                     List<AccountCardAdapter.CardItem> cards = new ArrayList<>();
@@ -106,7 +114,9 @@ public class AccountListFragment extends Fragment {
                             displayAmount = FirestoreUtils.getLong(d, "balance");
                             if ("ACTIVE".equals(status)) totalChecking += displayAmount;
                         }
-                        String note = "ACTIVE".equals(status) ? "" : "Trạng thái: " + status;
+                        String note = "SAVING".equals(type) && displayAmount <= 0
+                                ? getString(R.string.saving_settled_badge)
+                                : ("ACTIVE".equals(status) ? "" : "Trạng thái: " + status);
                         cards.add(new AccountCardAdapter.CardItem(
                                 d.getId(), title, "Số TK: " + accNo,
                                 MoneyFormatter.format(displayAmount), note));

@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.tdtu.mobilebanking.R;
 import com.tdtu.mobilebanking.common.MoneyFormatter;
 import com.tdtu.mobilebanking.common.ui.AccountCardAdapter;
+import com.tdtu.mobilebanking.common.ui.ErrorStateView;
 import com.tdtu.mobilebanking.common.ui.ScreenHeader;
 import com.tdtu.mobilebanking.databinding.FragmentAccountListBinding;
 
@@ -64,9 +65,14 @@ public class SavingListFragment extends Fragment {
         vm.getMySavings().observe(getViewLifecycleOwner(), list -> render());
         vm.getRateMap().observe(getViewLifecycleOwner(), map -> render());
         vm.getError().observe(getViewLifecycleOwner(), msg -> {
+            if (msg == null) return;
             b.progress.setVisibility(View.GONE);
-            Toast.makeText(requireContext(), getString(R.string.common_error_format, msg),
-                    Toast.LENGTH_LONG).show();
+            b.emptyText.setVisibility(View.GONE);
+            ErrorStateView.show(b.errorView, msg, () -> {
+                b.progress.setVisibility(View.VISIBLE);
+                vm.reloadRates(false);
+                vm.reloadMySavings();
+            });
         });
 
         vm.loadRates(false);   // lấy cả sản phẩm đã ngừng, vì sổ cũ có thể thuộc sản phẩm đó
@@ -76,6 +82,7 @@ public class SavingListFragment extends Fragment {
     private void render() {
         List<SavingInfo> list = vm.getMySavings().getValue();
         if (list == null) return;   // chưa tải xong
+        ErrorStateView.hide(b.errorView);
         Map<String, RateProduct> rates = vm.getRateMap().getValue();
         if (rates == null) rates = new HashMap<>();
 
@@ -85,14 +92,17 @@ public class SavingListFragment extends Fragment {
             if ("CLOSED".equals(s.status)) continue;
             RateProduct p = rates.get(s.productId);
             double rate = s.effectiveRate(p);
-            total += s.principal;
+            boolean settled = s.balance <= 0;
+            total += s.balance;
             String subtitle = (p != null ? p.name : s.termMonths + " tháng")
                     + " · " + MoneyFormatter.formatRate(rate) + "/năm";
-            String note = getString(R.string.saving_item_profit,
-                    MoneyFormatter.format(SavingCalculator.monthlyProfit(s.principal, rate)));
+            String note = settled
+                    ? getString(R.string.saving_settled_badge)
+                    : getString(R.string.saving_item_profit,
+                            MoneyFormatter.format(SavingCalculator.monthlyProfit(s.balance, rate)));
             items.add(new AccountCardAdapter.CardItem(s.id,
                     getString(R.string.saving_item_title, s.shortNumber),
-                    subtitle, MoneyFormatter.format(s.principal), note));
+                    subtitle, MoneyFormatter.format(s.balance), note));
         }
         b.progress.setVisibility(View.GONE);
         b.summaryValue.setText(MoneyFormatter.format(total));

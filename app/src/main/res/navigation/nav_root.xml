@@ -17,6 +17,7 @@
 
     <!-- KYC graph — owned by Dev A -->
     <include app:graph="@navigation/nav_kyc" />
+    <include app:graph="@navigation/nav_face_enroll" />
     <include app:graph="@navigation/nav_face_verify" />
 
     <!-- Trang chủ khách hàng — Dev C. Login (nav_auth) đưa khách về đây. -->

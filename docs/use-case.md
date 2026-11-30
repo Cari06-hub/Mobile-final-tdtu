@@ -89,22 +89,20 @@ UC-OFF-09: Quản lý lãi suất tiết kiệm
 ```
 UC-KYC-01: Đăng ký khuôn mặt (Officer hỗ trợ)
   Actor: Officer + Customer
-  Flow: Officer mở màn eKYC cho khách → CameraX chụp ảnh mặt → ML Kit Face Detection → TFLite embedding → Lưu kyc/{uid}
-  postcondition: kycStatus giữ nguyên PENDING cho đến khi A7 hoàn thành
+  Flow: Officer mở Chi tiết khách → bấm Đăng ký khuôn mặt (nav_face_enroll) → CameraX chụp mặt (Liveness chớp mắt + 5 frames ML Kit Face Contours) → Lưu kyc/{uid} + set kycStatus=VERIFIED
 
 UC-KYC-02: Chụp CCCD và xác minh (A7)
-  Actor: Customer / Officer
-  Flow: CameraX chụp ảnh CCCD → ML Kit Text Recognition đọc tên/CCCD/ngày sinh → So khớp với users/{uid} → kycStatus=VERIFIED/REJECTED
+  Actor: Customer
+  Flow: CameraX chụp ảnh CCCD → ML Kit Text Recognition đọc tên/CCCD/ngày sinh → So khớp với users/{uid} → Chuyển sang đăng ký khuôn mặt → kycStatus=VERIFIED
 
 UC-KYC-03: Xác thực khuôn mặt cho giao dịch lớn
   Actor: Customer
   Trigger: amount >= config/limits.highValueThreshold (10.000.000đ)
-  Flow: Mở camera → TFLite so embedding với kyc/{uid} → cosine similarity ≥ ngưỡng → Pass/Fail
-  Alt: Blink liveness detection nếu embedding không đủ chắc
+  Flow: Mở camera → Liveness chớp mắt + 5 frames → So khớp hình học contour với kyc/{uid} → điểm ≥ threshold (0.60) → Pass/Fail (tối đa 3 lần)
 
 UC-KYC-04: Yêu cầu sửa hồ sơ (Customer)
   Actor: Customer
-  Flow: Chọn trường muốn sửa (phone/email/address/...) → Nhập giá trị mới → Tạo profileRequests/{id} → Chờ Officer duyệt
+  Flow: Chọn trường muốn sửa (phone/email/address) → Nhập giá trị mới → Tạo profileRequests/{id} → Chờ Officer duyệt
 ```
 
 ### 👤 Customer Profile (UC-PRO)
@@ -137,13 +135,14 @@ UC-PRO-05: Xem kycStatus
 ```
 UC-TXN-01: Xem danh sách tài khoản
 UC-TXN-02: Xem số dư tài khoản Checking
-UC-TXN-03: Xem lịch sử giao dịch (tham số month)
+UC-TXN-03: Xem lịch sử giao dịch (tham số month, lọc theo tài khoản)
 UC-TXN-04: Rút tiền
-UC-TXN-05: Chuyển khoản nội bộ (OTP + eKYC nếu ≥ ngưỡng)
+UC-TXN-05: Chuyển khoản nội bộ (OTP Email + eKYC nếu ≥ ngưỡng)
 UC-TXN-06: Nạp tiền qua VNPay (sandbox)
 UC-TXN-07: Gửi tiết kiệm
-UC-TXN-08: Tất toán tiết kiệm
+UC-TXN-08: Tất toán tiết kiệm (chuyển toàn bộ số dư sang Checking)
 UC-TXN-09: Trả kỳ Mortgage
+UC-TXN-10: Nạp tiền tại quầy (Officer thực hiện COUNTER_DEPOSIT cho khách)
   → Tất cả đi qua ConfirmTransactionFragment (B sở hữu)
 ```
 

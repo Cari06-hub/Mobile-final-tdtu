@@ -18,6 +18,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.tdtu.mobilebanking.R;
 import com.tdtu.mobilebanking.common.DateUtils;
+import com.tdtu.mobilebanking.common.FirestoreUtils;
 import com.tdtu.mobilebanking.common.MoneyFormatter;
 import com.tdtu.mobilebanking.common.TxNavigator;
 import com.tdtu.mobilebanking.common.model.TxRequest;
@@ -108,6 +109,7 @@ public class SavingDetailFragment extends Fragment {
             b.btnSettle.setVisibility(View.GONE);
         } else {
             b.btnSettle.setVisibility(View.VISIBLE);
+            b.btnSettle.setEnabled(true);
             b.btnSettle.setOnClickListener(v -> showSettleDialog(s));
         }
         setValue(b.rowProduct, product != null ? product.name : s.productId);
@@ -164,6 +166,7 @@ public class SavingDetailFragment extends Fragment {
             Toast.makeText(requireContext(), "Phiên đăng nhập đã hết hạn", Toast.LENGTH_SHORT).show();
             return;
         }
+        if (b != null) b.btnSettle.setEnabled(false);
         FirebaseFirestore.getInstance().collection("accounts")
                 .whereEqualTo("ownerId", uid)
                 .whereEqualTo("type", "CHECKING")
@@ -172,6 +175,7 @@ public class SavingDetailFragment extends Fragment {
                 .get()
                 .addOnSuccessListener(qs -> {
                     if (!isAdded() || b == null) return;
+                    b.btnSettle.setEnabled(true);
                     if (qs.isEmpty()) {
                         Toast.makeText(requireContext(), "Không tìm thấy tài khoản thanh toán (checking) đang hoạt động",
                                 Toast.LENGTH_LONG).show();
@@ -190,14 +194,17 @@ public class SavingDetailFragment extends Fragment {
                             .to(checkingDoc.getId())
                             .amount(s.balance)
                             .meta("action", "SAVING_SETTLE")
-                            .meta("note", "Tất toán sổ tiết kiệm " + s.shortNumber)
+                            .meta("fromLabel", "Sổ tiết kiệm •••" + s.shortNumber)
+                            .meta("toLabel", "TK thanh toán •••" + FirestoreUtils.shortNumber(checkingDoc))
+                            .meta("note", "Tất toán sổ tiết kiệm •••" + s.shortNumber)
                             .meta("toOwnerId", uid)
                             .build();
                     TxNavigator.open(this, req);
                 })
                 .addOnFailureListener(e -> {
-                    if (isAdded())
-                        Toast.makeText(requireContext(), "Lỗi: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    if (!isAdded() || b == null) return;
+                    b.btnSettle.setEnabled(true);
+                    Toast.makeText(requireContext(), "Lỗi: " + e.getMessage(), Toast.LENGTH_LONG).show();
                 });
     }
 

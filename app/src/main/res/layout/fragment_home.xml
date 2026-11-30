@@ -30,7 +30,7 @@
             android:layout_marginTop="@dimen/space_xs"
             android:text="@string/home_subtitle"
             android:textAppearance="@style/TextAppearance.MB.Label"
-            android:textColor="@color/brand_primary_container" />
+            android:textColor="@color/brand_on_primary_muted" />
     </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView

@@ -36,16 +36,27 @@ public class SavingViewModel extends ViewModel {
 
     public void loadMySavings() {
         if (savingsReg != null) return;
+        error.setValue(null);
         savingsReg = repo.listenMySavings(callback(mySavings));
+    }
+
+    public void reloadMySavings() {
+        if (savingsReg != null) {
+            savingsReg.remove();
+            savingsReg = null;
+        }
+        loadMySavings();
     }
 
     public void loadDetail(String accountId) {
         if (detailReg != null) return;
+        error.setValue(null);
         detailReg = repo.listenSaving(accountId, callback(detail));
     }
 
     public void loadRates(boolean onlyActive) {
         if (ratesReg != null) return;
+        error.setValue(null);
         ratesReg = repo.listenRates(onlyActive, new ResultCallback<List<RateProduct>>() {
             @Override
             public void onSuccess(List<RateProduct> list) {
@@ -60,6 +71,14 @@ public class SavingViewModel extends ViewModel {
                 error.setValue(e.getMessage());
             }
         });
+    }
+
+    public void reloadRates(boolean onlyActive) {
+        if (ratesReg != null) {
+            ratesReg.remove();
+            ratesReg = null;
+        }
+        loadRates(onlyActive);
     }
 
     public Task<Void> saveRate(RateProduct p) {

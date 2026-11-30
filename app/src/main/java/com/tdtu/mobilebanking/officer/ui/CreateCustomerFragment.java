@@ -46,13 +46,14 @@ public class CreateCustomerFragment extends Fragment {
                         public void onSuccess(String uid, String accId, String accNum) {
                             if (!isAdded()) return;
                             requireActivity().runOnUiThread(() -> {
+                                if (!isAdded() || binding == null) return;
                                 setLoading(false);
                                 Snackbar.make(requireView(),
                                         "✅ Đã tạo khách. Số TK: " + accNum,
                                         Snackbar.LENGTH_LONG).show();
                                 // Quay lại dashboard sau 1.5s
                                 requireView().postDelayed(() -> {
-                                    if (isAdded()) Navigation.findNavController(requireView()).navigateUp();
+                                    if (isAdded() && binding != null) Navigation.findNavController(requireView()).navigateUp();
                                 }, 1500);
                             });
                         }
@@ -60,6 +61,7 @@ public class CreateCustomerFragment extends Fragment {
                         public void onError(String message) {
                             if (!isAdded()) return;
                             requireActivity().runOnUiThread(() -> {
+                                if (!isAdded() || binding == null) return;
                                 setLoading(false);
                                 Snackbar.make(requireView(), message, Snackbar.LENGTH_LONG).show();
                             });
@@ -69,6 +71,7 @@ public class CreateCustomerFragment extends Fragment {
     }
 
     private void setLoading(boolean on) {
+        if (binding == null) return;
         binding.btnCreate.setEnabled(!on);
         binding.progressBar.setVisibility(on ? View.VISIBLE : View.GONE);
     }

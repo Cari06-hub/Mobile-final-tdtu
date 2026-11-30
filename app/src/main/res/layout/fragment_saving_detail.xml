@@ -41,8 +41,8 @@
                     android:id="@+id/tvSettledLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="✅ Đã tất toán"
-                    android:textColor="#4CAF50"
+                    android:text="@string/saving_settled_badge"
+                    android:textColor="@color/success"
                     android:textStyle="bold"
                     android:textSize="14sp"
                     android:layout_marginBottom="@dimen/space_s"
@@ -60,10 +60,10 @@
                 <!-- Nút tất toán sổ tiết kiệm -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSettle"
-                    style="@style/Widget.MaterialComponents.Button"
+                    style="@style/Widget.App.Button.Primary"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="16dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_l"
                     android:text="Tất toán sổ tiết kiệm"
                     android:visibility="gone" />
             </LinearLayout>

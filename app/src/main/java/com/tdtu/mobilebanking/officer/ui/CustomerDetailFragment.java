@@ -13,6 +13,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -22,6 +23,8 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.tdtu.mobilebanking.R;
+import com.tdtu.mobilebanking.common.MoneyFormatter;
+import com.tdtu.mobilebanking.common.MoneyTextWatcher;
 import com.tdtu.mobilebanking.common.TxNavigator;
 import com.tdtu.mobilebanking.common.model.TxRequest;
 import com.tdtu.mobilebanking.common.model.TxType;
@@ -88,11 +91,11 @@ public class CustomerDetailFragment extends Fragment {
             Navigation.findNavController(v).navigate(R.id.action_customer_detail_to_open_account, args);
         });
 
-        // 1.3a: Officer đăng ký khuôn mặt cho khách
+        // 1.3a: Officer đăng ký khuôn mặt cho khách (mở thẳng màn đăng ký khuôn mặt)
         binding.btnFaceEnroll.setOnClickListener(v -> {
             Bundle args = new Bundle();
             args.putString("customerUid", customerId);
-            Navigation.findNavController(v).navigate(R.id.nav_kyc, args);
+            Navigation.findNavController(v).navigate(R.id.nav_face_enroll, args);
         });
 
         // 1.3c: Nạp tiền tại quầy
@@ -159,41 +162,44 @@ public class CustomerDetailFragment extends Fragment {
         EditText etDob = addEditField(layout, "Ngày sinh (dd/MM/yyyy)", curDob, InputType.TYPE_CLASS_TEXT);
         EditText etAddress = addEditField(layout, "Địa chỉ", curAddress, InputType.TYPE_CLASS_TEXT);
 
-        new MaterialAlertDialogBuilder(requireContext())
+        AlertDialog dlg = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Sửa thông tin khách hàng")
                 .setView(layout)
                 .setNegativeButton("Hủy", null)
-                .setPositiveButton("Lưu", (dialog, which) -> {
-                    String name = etName.getText().toString().trim();
-                    String phone = etPhone.getText().toString().trim();
-                    String cccd = etCccd.getText().toString().trim();
-                    String dob = etDob.getText().toString().trim();
-                    String address = etAddress.getText().toString().trim();
-                    if (name.isEmpty() || phone.isEmpty() || !cccd.matches("\\d{12}")) {
-                        Snackbar.make(requireView(), "Họ tên, SĐT không trống và CCCD phải đủ 12 số",
+                .setPositiveButton("Lưu", null)
+                .create();
+        dlg.show();
+        dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String name = etName.getText().toString().trim();
+            String phone = etPhone.getText().toString().trim();
+            String cccd = etCccd.getText().toString().trim();
+            String dob = etDob.getText().toString().trim();
+            String address = etAddress.getText().toString().trim();
+            if (name.isEmpty()) { etName.setError("Nhập họ tên"); return; }
+            if (phone.isEmpty()) { etPhone.setError("Nhập số điện thoại"); return; }
+            if (!cccd.matches("\\d{12}")) { etCccd.setError("CCCD phải đủ 12 số"); return; }
+            v.setEnabled(false);
+            Map<String, Object> updates = new HashMap<>();
+            updates.put("fullName", name);
+            updates.put("phone", phone);
+            updates.put("cccd", cccd);
+            updates.put("dob", dob);
+            updates.put("address", address);
+            db.collection("users").document(customerId).update(updates)
+                    .addOnSuccessListener(u -> {
+                        if (!isAdded() || binding == null) return;
+                        dlg.dismiss();
+                        Snackbar.make(requireView(), "Đã cập nhật thông tin khách hàng",
+                                Snackbar.LENGTH_SHORT).show();
+                        loadCustomerData();
+                    })
+                    .addOnFailureListener(e -> {
+                        v.setEnabled(true);
+                        if (!isAdded() || binding == null) return;
+                        Snackbar.make(requireView(), "Lỗi cập nhật: " + e.getMessage(),
                                 Snackbar.LENGTH_LONG).show();
-                        return;
-                    }
-                    Map<String, Object> updates = new HashMap<>();
-                    updates.put("fullName", name);
-                    updates.put("phone", phone);
-                    updates.put("cccd", cccd);
-                    updates.put("dob", dob);
-                    updates.put("address", address);
-                    db.collection("users").document(customerId).update(updates)
-                            .addOnSuccessListener(v -> {
-                                if (!isAdded()) return;
-                                Snackbar.make(requireView(), "Đã cập nhật thông tin khách hàng",
-                                        Snackbar.LENGTH_SHORT).show();
-                                loadCustomerData();
-                            })
-                            .addOnFailureListener(e -> {
-                                if (!isAdded()) return;
-                                Snackbar.make(requireView(), "Lỗi cập nhật: " + e.getMessage(),
-                                        Snackbar.LENGTH_LONG).show();
-                            });
-                })
-                .show();
+                    });
+        });
     }
 
     private EditText addEditField(LinearLayout parent, String hint, String value, int inputType) {
@@ -215,6 +221,7 @@ public class CustomerDetailFragment extends Fragment {
                     for (QueryDocumentSnapshot doc : qs) {
                         AccountListAdapter.AccountRow row = new AccountListAdapter.AccountRow();
                         row.id = doc.getId();
+                        row.accountNumber = safeStr(doc.getString("accountNumber"));
                         row.type = safeStr(doc.getString("type"));
                         row.status = safeStr(doc.getString("status"));
                         Long bal = doc.getLong("balance");
@@ -234,7 +241,7 @@ public class CustomerDetailFragment extends Fragment {
                     }
                 })
                 .addOnFailureListener(e -> {
-                    if (!isAdded()) return;
+                    if (!isAdded() || binding == null) return;
                     Snackbar.make(requireView(), "Lỗi tải tài khoản: " + e.getMessage(), Snackbar.LENGTH_LONG).show();
                 });
     }
@@ -256,8 +263,8 @@ public class CustomerDetailFragment extends Fragment {
         if (checkingAccounts.size() > 1) {
             String[] labels = new String[checkingAccounts.size()];
             for (int i = 0; i < checkingAccounts.size(); i++) {
-                labels[i] = checkingAccounts.get(i).id.substring(0, Math.min(8, checkingAccounts.get(i).id.length()))
-                        + "... (Số dư: " + checkingAccounts.get(i).balance + " ₫)";
+                AccountListAdapter.AccountRow acc = checkingAccounts.get(i);
+                labels[i] = accountLabel(acc) + " (" + MoneyFormatter.format(acc.balance) + ")";
             }
             spAccount = new Spinner(requireContext());
             spAccount.setAdapter(new ArrayAdapter<>(requireContext(),
@@ -270,6 +277,7 @@ public class CustomerDetailFragment extends Fragment {
         EditText etAmount = new EditText(requireContext());
         etAmount.setHint("Số tiền nạp (VND)");
         etAmount.setInputType(InputType.TYPE_CLASS_NUMBER);
+        MoneyTextWatcher.attach(etAmount);
         layout.addView(etAmount);
 
         EditText etNote = new EditText(requireContext());
@@ -277,33 +285,48 @@ public class CustomerDetailFragment extends Fragment {
         etNote.setInputType(InputType.TYPE_CLASS_TEXT);
         layout.addView(etNote);
 
-        new MaterialAlertDialogBuilder(requireContext())
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Nạp tiền tại quầy")
                 .setView(layout)
                 .setNegativeButton("Hủy", null)
-                .setPositiveButton("Tiếp tục", (dialog, which) -> {
-                    String amountStr = etAmount.getText().toString().trim();
-                    try {
-                        long amount = Long.parseLong(amountStr);
-                        if (amount <= 0) throw new NumberFormatException();
-                        int idx = spAccount != null ? spAccount.getSelectedItemPosition() : 0;
-                        AccountListAdapter.AccountRow target = checkingAccounts.get(idx);
-                        String note = etNote.getText().toString().trim();
+                .setPositiveButton("Tiếp tục", null)
+                .create();
+        dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String amountStr = etAmount.getText() == null ? "" : etAmount.getText().toString();
+            long amount = MoneyFormatter.parse(amountStr);
+            if (amount <= 0) {
+                etAmount.setError("Số tiền phải là số dương");
+                return;
+            }
+            dialog.dismiss();
+            int idx = spAccount != null ? spAccount.getSelectedItemPosition() : 0;
+            AccountListAdapter.AccountRow target = checkingAccounts.get(idx);
+            String note = etNote.getText() == null ? "" : etNote.getText().toString().trim();
+            String toLabel = accountLabel(target) + (curFullName.isEmpty() ? "" : " (" + curFullName + ")");
 
-                        TxRequest req = new TxRequest.Builder()
-                                .type(TxType.COUNTER_DEPOSIT)
-                                .to(target.id)
-                                .amount(amount)
-                                .meta("toOwnerId", customerId)
-                                .meta("note", note.isEmpty() ? "Nạp tiền mặt tại quầy" : note)
-                                .meta("customerName", curFullName)
-                                .build();
-                        TxNavigator.open(this, req);
-                    } catch (NumberFormatException ex) {
-                        Snackbar.make(requireView(), "Số tiền phải là số dương", Snackbar.LENGTH_SHORT).show();
-                    }
-                })
-                .show();
+            TxRequest req = new TxRequest.Builder()
+                    .type(TxType.COUNTER_DEPOSIT)
+                    .to(target.id)
+                    .amount(amount)
+                    .meta("toOwnerId", customerId)
+                    .meta("fromLabel", "Quầy giao dịch")
+                    .meta("toLabel", toLabel)
+                    .meta("note", note.isEmpty() ? "Nạp tiền mặt tại quầy" : note)
+                    .meta("customerName", curFullName)
+                    .build();
+            TxNavigator.open(this, req);
+        });
+    }
+
+    private static String accountLabel(AccountListAdapter.AccountRow acc) {
+        if (acc.accountNumber != null && !acc.accountNumber.isEmpty()) {
+            String num = acc.accountNumber;
+            String tail = num.length() > 4 ? num.substring(num.length() - 4) : num;
+            return "TK •••" + tail;
+        }
+        String id = acc.id != null ? acc.id : "";
+        return "TK " + id.substring(0, Math.min(8, id.length()));
     }
 
     private void showAccountActionDialog(AccountListAdapter.AccountRow account) {
@@ -312,7 +335,7 @@ public class CustomerDetailFragment extends Fragment {
         String newStatus = isActive ? "LOCKED" : "ACTIVE";
 
         if ("CHECKING".equals(account.type)) {
-            String[] items = {toggleAction, "Đổi hạn mức ngày (hiện tại: " + account.dailyLimit + " đ)"};
+            String[] items = {toggleAction, "Đổi hạn mức ngày (hiện tại: " + MoneyFormatter.format(account.dailyLimit) + ")"};
             new MaterialAlertDialogBuilder(requireContext())
                     .setTitle("Thao tác tài khoản CHECKING")
                     .setItems(items, (d, which) -> {
@@ -340,49 +363,62 @@ public class CustomerDetailFragment extends Fragment {
     private void showDailyLimitDialog(AccountListAdapter.AccountRow account) {
         EditText et = new EditText(requireContext());
         et.setInputType(InputType.TYPE_CLASS_NUMBER);
+        MoneyTextWatcher.attach(et);
         et.setText(String.valueOf(account.dailyLimit));
         et.setHint("Hạn mức mới (VND)");
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        LinearLayout box = new LinearLayout(requireContext());
+        box.setPadding(pad, pad, pad, 0);
+        box.addView(et, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
-        new MaterialAlertDialogBuilder(requireContext())
+        AlertDialog dlg = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Cập nhật hạn mức ngày")
-                .setView(et)
+                .setView(box)
                 .setNegativeButton("Hủy", null)
-                .setPositiveButton("Lưu", (d, w) -> {
-                    String val = et.getText().toString().trim();
-                    try {
-                        long newLimit = Long.parseLong(val);
-                        if (newLimit <= 0) throw new NumberFormatException();
-                        db.collection("accounts").document(account.id)
-                                .update("dailyLimit", newLimit)
-                                .addOnSuccessListener(v -> {
-                                    if (!isAdded()) return;
-                                    Snackbar.make(requireView(), "Đã cập nhật hạn mức ngày", Snackbar.LENGTH_SHORT).show();
-                                    loadAccounts();
-                                })
-                                .addOnFailureListener(e -> {
-                                    if (!isAdded()) return;
-                                    Snackbar.make(requireView(), "Lỗi: " + e.getMessage(), Snackbar.LENGTH_LONG).show();
-                                });
-                    } catch (NumberFormatException ex) {
-                        Snackbar.make(requireView(), "Hạn mức phải là số dương", Snackbar.LENGTH_SHORT).show();
-                    }
-                })
-                .show();
+                .setPositiveButton("Lưu", null)
+                .create();
+        dlg.show();
+        dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            long newLimit = MoneyFormatter.parse(et.getText() == null ? "" : et.getText().toString());
+            if (newLimit <= 0) {
+                et.setError("Hạn mức phải là số dương");
+                return;
+            }
+            v.setEnabled(false);
+            db.collection("accounts").document(account.id)
+                    .update("dailyLimit", newLimit)
+                    .addOnSuccessListener(u -> {
+                        if (!isAdded() || binding == null) return;
+                        dlg.dismiss();
+                        Snackbar.make(requireView(), "Đã cập nhật hạn mức ngày", Snackbar.LENGTH_SHORT).show();
+                        loadAccounts();
+                    })
+                    .addOnFailureListener(e -> {
+                        v.setEnabled(true);
+                        if (!isAdded() || binding == null) return;
+                        Snackbar.make(requireView(), "Lỗi: " + e.getMessage(), Snackbar.LENGTH_LONG).show();
+                    });
+        });
     }
 
     private void updateAccountStatus(String accountId, String newStatus) {
+        if (binding == null) return;
+        binding.progressBar.setVisibility(View.VISIBLE);
         Map<String, Object> update = new HashMap<>();
         update.put("status", newStatus);
         db.collection("accounts").document(accountId)
                 .update(update)
                 .addOnSuccessListener(v -> {
-                    if (!isAdded()) return;
+                    if (!isAdded() || binding == null) return;
+                    binding.progressBar.setVisibility(View.GONE);
                     String msg = "LOCKED".equals(newStatus) ? "Đã khóa tài khoản" : "Đã mở tài khoản";
                     Snackbar.make(requireView(), msg, Snackbar.LENGTH_SHORT).show();
                     loadAccounts();
                 })
                 .addOnFailureListener(e -> {
-                    if (!isAdded()) return;
+                    if (!isAdded() || binding == null) return;
+                    binding.progressBar.setVisibility(View.GONE);
                     Snackbar.make(requireView(), "Lỗi: " + e.getMessage(), Snackbar.LENGTH_LONG).show();
                 });
     }

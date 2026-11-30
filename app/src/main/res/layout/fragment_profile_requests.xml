@@ -37,5 +37,9 @@
             android:textColor="@color/text_secondary"
             android:visibility="gone" />
 
+        <include
+            android:id="@+id/errorView"
+            layout="@layout/view_error_retry" />
+
     </FrameLayout>
 </LinearLayout>

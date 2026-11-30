@@ -96,11 +96,12 @@ public class KycCccdFragment extends Fragment {
 
     private void startCamera() {
         ProcessCameraProvider.getInstance(requireContext()).addListener(() -> {
+            if (!isAdded() || binding == null) return;
             try {
                 cameraProvider = ProcessCameraProvider.getInstance(requireContext()).get();
                 bindCamera();
             } catch (Exception e) {
-                Toast.makeText(requireContext(), "Lỗi camera", Toast.LENGTH_SHORT).show();
+                if (isAdded()) Toast.makeText(requireContext(), "Lỗi camera", Toast.LENGTH_SHORT).show();
             }
         }, ContextCompat.getMainExecutor(requireContext()));
     }
@@ -166,11 +167,17 @@ public class KycCccdFragment extends Fragment {
         // If all 3 found → show result
         if (scannedCccd != null && scannedDob != null) {
             scanDone = true;
-            requireActivity().runOnUiThread(this::showResult);
+            if (isAdded()) {
+                requireActivity().runOnUiThread(() -> {
+                    if (!isAdded() || binding == null) return;
+                    showResult();
+                });
+            }
         }
     }
 
     private void showResult() {
+        if (binding == null) return;
         if (cameraProvider != null) cameraProvider.unbindAll();
         binding.tvScannedCccd.setText("Số CCCD: " + (scannedCccd != null ? scannedCccd : "—"));
         binding.tvScannedName.setText("Họ tên: " + (scannedName != null ? scannedName : "—"));
@@ -187,7 +194,7 @@ public class KycCccdFragment extends Fragment {
 
         db.collection("users").document(uid).get(Source.SERVER)
                 .addOnSuccessListener(doc -> {
-                    if (!isAdded()) return;
+                    if (!isAdded() || binding == null) return;
                     binding.progressBar.setVisibility(View.GONE);
                     binding.btnConfirm.setEnabled(true);
 
@@ -240,6 +247,7 @@ public class KycCccdFragment extends Fragment {
         super.onDestroyView();
         if (cameraExecutor != null) cameraExecutor.shutdown();
         if (cameraProvider != null) cameraProvider.unbindAll();
+        if (recognizer != null) recognizer.close();
         binding = null;
     }
 }

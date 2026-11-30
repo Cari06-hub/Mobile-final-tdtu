@@ -21,9 +21,11 @@ import com.tdtu.mobilebanking.common.DateUtils;
 import com.tdtu.mobilebanking.common.FirestoreUtils;
 import com.tdtu.mobilebanking.common.MoneyFormatter;
 import com.tdtu.mobilebanking.common.model.TxType;
+import com.tdtu.mobilebanking.common.ui.ErrorStateView;
 import com.tdtu.mobilebanking.common.ui.ScreenHeader;
 import com.tdtu.mobilebanking.databinding.FragmentTransactionHistoryBinding;
 import com.tdtu.mobilebanking.databinding.ItemTransactionBinding;
+import com.tdtu.mobilebanking.databinding.ItemTxDateHeaderBinding;
 import com.tdtu.mobilebanking.transaction.ConfirmTransactionFragment;
 import com.tdtu.mobilebanking.transaction.TransactionRepository;
 
@@ -90,11 +92,15 @@ public class TransactionHistoryFragment extends Fragment {
                 .whereEqualTo("ownerId", uid)
                 .get()
                 .addOnSuccessListener(snap -> {
+                    if (!isAdded() || b == null) return;
                     myAccountIds.clear();
                     for (DocumentSnapshot d : snap.getDocuments()) myAccountIds.add(d.getId());
                     loadHistory(uid);
                 })
-                .addOnFailureListener(e -> loadHistory(uid));
+                .addOnFailureListener(e -> {
+                    if (!isAdded() || b == null) return;
+                    loadHistory(uid);
+                });
     }
 
     private void loadHistory(String uid) {
@@ -107,12 +113,22 @@ public class TransactionHistoryFragment extends Fragment {
                 to = range[1];
             }
         }
+        ErrorStateView.hide(b.errorView);
+        b.tvEmpty.setVisibility(View.GONE);
         b.progress.setVisibility(View.VISIBLE);
+        b.btnPickMonth.setEnabled(false);
         txRepo.historyQuery(uid, from, to).get()
                 .addOnSuccessListener(snap -> {
-                    if (b == null) return;
+                    if (!isAdded() || b == null) return;
                     b.progress.setVisibility(View.GONE);
-                    List<TxItem> items = new ArrayList<>();
+                    b.btnPickMonth.setEnabled(true);
+
+                    long now = System.currentTimeMillis();
+                    String todayKey = DateUtils.formatDay(now);
+                    String yesterdayKey = DateUtils.formatDay(DateUtils.addDays(now, -1));
+                    String lastHeader = null;
+
+                    List<Row> rows = new ArrayList<>();
                     for (DocumentSnapshot d : snap.getDocuments()) {
                         String fromId = d.getString("fromAccountId");
                         String toId = d.getString("toAccountId");
@@ -121,30 +137,41 @@ public class TransactionHistoryFragment extends Fragment {
                                 && !filterAccountId.equals(toId)) {
                             continue;
                         }
-                        items.add(toItem(d, fromId, toId));
+                        long millis = FirestoreUtils.getMillis(d, "createdAt");
+                        String dayKey = millis > 0 ? DateUtils.formatDay(millis) : "Đang đồng bộ";
+                        String headerLabel = dayKey.equals(todayKey) ? "Hôm nay"
+                                : (dayKey.equals(yesterdayKey) ? "Hôm qua" : dayKey);
+                        if (!headerLabel.equals(lastHeader)) {
+                            rows.add(Row.header(headerLabel));
+                            lastHeader = headerLabel;
+                        }
+                        rows.add(Row.tx(toItem(d, fromId, toId, millis)));
                     }
-                    b.tvEmpty.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
-                    adapter.submit(items);
+                    b.tvEmpty.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
+                    adapter.submit(rows);
                 })
                 .addOnFailureListener(e -> {
-                    if (b == null) return;
+                    if (!isAdded() || b == null) return;
                     b.progress.setVisibility(View.GONE);
-                    Toast.makeText(requireContext(), e.getMessage(), Toast.LENGTH_LONG).show();
+                    b.btnPickMonth.setEnabled(true);
+                    b.tvEmpty.setVisibility(View.GONE);
+                    ErrorStateView.show(b.errorView, e.getMessage(), () -> loadHistory(uid));
                 });
     }
 
-    private TxItem toItem(DocumentSnapshot d, @Nullable String fromId, @Nullable String toId) {
+    private TxItem toItem(DocumentSnapshot d, @Nullable String fromId, @Nullable String toId, long millis) {
         String rawType = FirestoreUtils.getString(d, "type", "");
         String title = rawType;
+        TxType parsedType = null;
         try {
-            title = ConfirmTransactionFragment.typeLabel(TxType.valueOf(rawType));
+            parsedType = TxType.valueOf(rawType);
+            title = ConfirmTransactionFragment.typeLabel(parsedType);
         } catch (IllegalArgumentException ignored) { }
 
         long amount = FirestoreUtils.getLong(d, "amount");
         String note = FirestoreUtils.getString(d, "note", "");
-        long millis = FirestoreUtils.getMillis(d, "createdAt");
         String timeStr = millis > 0
-                ? new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.US).format(new Date(millis))
+                ? new SimpleDateFormat("HH:mm", Locale.US).format(new Date(millis))
                 : "Đang đồng bộ";
 
         boolean outgoing;
@@ -155,9 +182,30 @@ public class TransactionHistoryFragment extends Fragment {
             boolean toMine = toId != null && myAccountIds.contains(toId);
             outgoing = fromMine && !toMine;
         }
-        String sign = (fromId != null && toId != null && myAccountIds.contains(fromId) && myAccountIds.contains(toId) && filterAccountId == null)
-                ? "" : (outgoing ? "-" : "+");
-        return new TxItem(title, sign + MoneyFormatter.format(amount), note, timeStr, outgoing && !sign.isEmpty());
+        boolean ownTransfer = fromId != null && toId != null
+                && myAccountIds.contains(fromId) && myAccountIds.contains(toId)
+                && filterAccountId == null;
+        String sign = ownTransfer ? "" : (outgoing ? "\u2212" : "+");
+        int colorRes = ownTransfer ? R.color.on_surface : (outgoing ? R.color.error : R.color.success);
+        return new TxItem(typeIcon(parsedType), title, sign + MoneyFormatter.format(amount),
+                note, timeStr, colorRes);
+    }
+
+    private static String typeIcon(@Nullable TxType type) {
+        if (type == null) return "🧾";
+        switch (type) {
+            case TRANSFER_INTERNAL: return "🔁";
+            case TRANSFER_EXTERNAL: return "🏦";
+            case WITHDRAW:          return "💵";
+            case DEPOSIT_GATEWAY:   return "💳";
+            case COUNTER_DEPOSIT:   return "🏢";
+            case BILL:              return "💡";
+            case TOPUP_PHONE:       return "📱";
+            case CHECKOUT:          return "🛍️";
+            case SAVING_DEPOSIT:    return "🐷";
+            case MORTGAGE_PAYMENT:  return "🏠";
+            default:                return "🧾";
+        }
     }
 
     private void showMonthPicker() {
@@ -214,45 +262,78 @@ public class TransactionHistoryFragment extends Fragment {
         b = null;
     }
 
-    static final class TxItem {
-        final String title, amountText, note, time;
-        final boolean isDebit;
+    static final class Row {
+        @Nullable final String dateHeader;
+        @Nullable final TxItem tx;
 
-        TxItem(String title, String amountText, String note, String time, boolean isDebit) {
+        private Row(@Nullable String dateHeader, @Nullable TxItem tx) {
+            this.dateHeader = dateHeader;
+            this.tx = tx;
+        }
+
+        static Row header(String dateHeader) { return new Row(dateHeader, null); }
+        static Row tx(TxItem tx) { return new Row(null, tx); }
+    }
+
+    static final class TxItem {
+        final String icon, title, amountText, note, time;
+        final int amountColorRes;
+
+        TxItem(String icon, String title, String amountText, String note, String time, int amountColorRes) {
+            this.icon = icon;
             this.title = title;
             this.amountText = amountText;
             this.note = note;
             this.time = time;
-            this.isDebit = isDebit;
+            this.amountColorRes = amountColorRes;
         }
     }
 
-    static final class TxAdapter extends RecyclerView.Adapter<TxAdapter.VH> {
-        private final List<TxItem> list = new ArrayList<>();
+    static final class TxAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+        private static final int TYPE_HEADER = 0;
+        private static final int TYPE_TX = 1;
 
-        void submit(List<TxItem> items) {
+        private final List<Row> list = new ArrayList<>();
+
+        void submit(List<Row> items) {
             list.clear();
             list.addAll(items);
             notifyDataSetChanged();
         }
 
+        @Override
+        public int getItemViewType(int position) {
+            return list.get(position).dateHeader != null ? TYPE_HEADER : TYPE_TX;
+        }
+
         @NonNull
         @Override
-        public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            return new VH(ItemTransactionBinding.inflate(
-                    LayoutInflater.from(parent.getContext()), parent, false));
+        public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            LayoutInflater inf = LayoutInflater.from(parent.getContext());
+            if (viewType == TYPE_HEADER) {
+                return new HeaderVH(ItemTxDateHeaderBinding.inflate(inf, parent, false));
+            }
+            return new TxVH(ItemTransactionBinding.inflate(inf, parent, false));
         }
 
         @Override
-        public void onBindViewHolder(@NonNull VH h, int position) {
-            TxItem it = list.get(position);
-            h.b.tvTitle.setText(it.title);
-            h.b.tvAmount.setText(it.amountText);
-            h.b.tvAmount.setTextColor(ContextCompat.getColor(
-                    h.itemView.getContext(), it.isDebit ? R.color.error : R.color.success));
-            h.b.tvTime.setText(it.time);
-            h.b.tvNote.setText(it.note);
-            h.b.tvNote.setVisibility(it.note == null || it.note.isEmpty() ? View.GONE : View.VISIBLE);
+        public void onBindViewHolder(@NonNull RecyclerView.ViewHolder h, int position) {
+            Row row = list.get(position);
+            if (h instanceof HeaderVH) {
+                ((HeaderVH) h).b.tvDateHeader.setText(row.dateHeader);
+                return;
+            }
+            TxVH th = (TxVH) h;
+            TxItem it = row.tx;
+            if (it == null) return;
+            th.b.tvIcon.setText(it.icon);
+            th.b.tvTitle.setText(it.title);
+            th.b.tvAmount.setText(it.amountText);
+            th.b.tvAmount.setTextColor(ContextCompat.getColor(
+                    th.itemView.getContext(), it.amountColorRes));
+            th.b.tvTime.setText(it.time);
+            th.b.tvNote.setText(it.note);
+            th.b.tvNote.setVisibility(it.note == null || it.note.isEmpty() ? View.GONE : View.VISIBLE);
         }
 
         @Override
@@ -260,10 +341,19 @@ public class TransactionHistoryFragment extends Fragment {
             return list.size();
         }
 
-        static final class VH extends RecyclerView.ViewHolder {
+        static final class HeaderVH extends RecyclerView.ViewHolder {
+            final ItemTxDateHeaderBinding b;
+
+            HeaderVH(ItemTxDateHeaderBinding b) {
+                super(b.getRoot());
+                this.b = b;
+            }
+        }
+
+        static final class TxVH extends RecyclerView.ViewHolder {
             final ItemTransactionBinding b;
 
-            VH(ItemTransactionBinding b) {
+            TxVH(ItemTransactionBinding b) {
                 super(b.getRoot());
                 this.b = b;
             }

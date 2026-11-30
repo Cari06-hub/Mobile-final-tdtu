@@ -16,6 +16,7 @@ import com.tdtu.mobilebanking.R;
 import com.tdtu.mobilebanking.common.AccountPicker;
 import com.tdtu.mobilebanking.common.FirestoreUtils;
 import com.tdtu.mobilebanking.common.MoneyFormatter;
+import com.tdtu.mobilebanking.common.MoneyTextWatcher;
 import com.tdtu.mobilebanking.common.TxNavigator;
 import com.tdtu.mobilebanking.common.model.TxRequest;
 import com.tdtu.mobilebanking.common.model.TxType;
@@ -61,6 +62,7 @@ public class TransferFragment extends Fragment {
 
         b.btnLookup.setOnClickListener(v -> lookupReceiver());
         b.btnContinue.setOnClickListener(v -> submit());
+        MoneyTextWatcher.attach(b.etAmount);
     }
 
     private void loadInitialSource(@Nullable String preferredId) {

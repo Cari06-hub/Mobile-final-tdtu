@@ -1,6 +1,6 @@
 # Diagrams — Mobile Banking App TDTU
 
-> Owner: Dev A | Cập nhật: D3 | Package: `com.tdtu.mobilebanking`
+> Owner: Dev A | Cập nhật: Final (đồng bộ 100% với mã nguồn) | Package: `com.tdtu.mobilebanking`
 
 ---
 
@@ -18,6 +18,8 @@ actor "Customer" as C
 actor "Officer" as O
 actor "Firebase Auth" as FA <<system>>
 actor "Firestore" as FS <<system>>
+actor "VNPay Gateway" as VP <<system>>
+actor "Google Maps" as GM <<system>>
 actor "Gemini AI" as AI <<system>>
 
 rectangle "Authentication" {
@@ -25,6 +27,7 @@ rectangle "Authentication" {
   usecase "UC-02\nQuên mật khẩu" as UC02
   usecase "UC-03\nĐăng xuất" as UC03
   usecase "UC-04\nTự động đăng nhập\n(session còn hạn)" as UC04
+  usecase "UC-05\nĐăng ký tài khoản" as UC05
 }
 
 rectangle "Customer Profile (A5)" {
@@ -35,10 +38,10 @@ rectangle "Customer Profile (A5)" {
 }
 
 rectangle "eKYC (A4, A7)" {
-  usecase "UC-20\nChụp CCCD\n(OCR tự động)" as UC20
+  usecase "UC-20\nChụp CCCD\n(ML Kit OCR)" as UC20
   usecase "UC-21\nXác minh CCCD\nvới hồ sơ" as UC21
-  usecase "UC-22\nĐăng ký khuôn mặt\n(Face Enroll)" as UC22
-  usecase "UC-23\nXác thực khuôn mặt\n(giao dịch lớn)" as UC23
+  usecase "UC-22\nĐăng ký khuôn mặt\n(Liveness + Contour)" as UC22
+  usecase "UC-23\nXác thực khuôn mặt\n(giao dịch >= 10M)" as UC23
 }
 
 rectangle "Officer — KYC & Accounts" {
@@ -53,31 +56,37 @@ rectangle "Officer — KYC & Accounts" {
 rectangle "Transactions (Dev B)" {
   usecase "UC-40\nChuyển khoản\nnội bộ" as UC40
   usecase "UC-41\nXem lịch sử\ngiao dịch" as UC41
-  usecase "UC-42\nXác nhận giao dịch\n(PIN / Face)" as UC42
+  usecase "UC-42\nXác nhận giao dịch\n(eKYC + OTP Email)" as UC42
+  usecase "UC-43\nNạp tiền VNPay\n& Rút tiền" as UC43
 }
 
-rectangle "Utilities (Dev C)" {
-  usecase "UC-50\nTìm ATM/Chi nhánh\n(Maps)" as UC50
-  usecase "UC-51\nChatbot AI\n(Gemini)" as UC51
-  usecase "UC-52\nTính lãi suất\ntiết kiệm" as UC52
+rectangle "Saving, Mortgage & Utilities (Dev C)" {
+  usecase "UC-50\nTìm ATM/Chi nhánh\n(Maps + Routes)" as UC50
+  usecase "UC-51\nChatbot AI\n(Gemini + DeepLink)" as UC51
+  usecase "UC-52\nTiết kiệm & Tất toán\n(Saving)" as UC52
+  usecase "UC-53\nKhoản vay\n(Mortgage)" as UC53
+  usecase "UC-54\nHóa đơn, Nạp ĐT,\nCheckout, Liên NH" as UC54
 }
 
-C --> UC01 ; C --> UC02 ; C --> UC03 ; C --> UC04
+C --> UC01 ; C --> UC02 ; C --> UC03 ; C --> UC04 ; C --> UC05
 C --> UC10 ; C --> UC11 ; C --> UC12 ; C --> UC13
 C --> UC20 ; C --> UC21 ; C --> UC22 ; C --> UC23
-C --> UC40 ; C --> UC41 ; C --> UC42
-C --> UC50 ; C --> UC51 ; C --> UC52
+C --> UC40 ; C --> UC41 ; C --> UC42 ; C --> UC43
+C --> UC50 ; C --> UC51 ; C --> UC52 ; C --> UC53 ; C --> UC54
 
-O --> UC01 ; O --> UC03
+O --> UC01 ; O --> UC03 ; O --> UC22
 O --> UC30 ; O --> UC31 ; O --> UC32 ; O --> UC33 ; O --> UC34 ; O --> UC35
 
 UC01 ..> FA : <<use>>
 UC02 ..> FA : <<use>>
+UC05 ..> FA : <<use>>
 UC12 ..> FA : <<use>>
 UC10 ..> FS : <<use>>
 UC11 ..> FS : <<use>>
 UC30 ..> FS : <<use>>
 UC40 ..> FS : <<use>>
+UC43 ..> VP : <<use>>
+UC50 ..> GM : <<use>>
 UC51 ..> AI : <<use>>
 
 UC11 ..> UC32 : <<extend>>\nofficer reviews
@@ -171,10 +180,14 @@ package "common.model" {
   }
 
   enum TxType {
-    INTERNAL_TRANSFER
-    DEPOSIT
-    WITHDRAWAL
-    SAVING_OPEN
+    DEPOSIT_GATEWAY
+    WITHDRAW
+    TRANSFER_INTERNAL
+    TRANSFER_EXTERNAL
+    BILL
+    TOPUP_PHONE
+    CHECKOUT
+    SAVING_DEPOSIT
     MORTGAGE_PAYMENT
     COUNTER_DEPOSIT
   }
@@ -340,76 +353,149 @@ package "officer" {
 
 package "kyc" {
 
-  interface KycVerifier {
-    + verify(uid, context, Callback) : void
-    interface Callback {
-      + onVerified()
-      + onFailed(reason)
-    }
+  class FaceEmbeddingHelper {
+    + MODEL_NAME = "mlkit-contour-geometry-v2"
+    + DEFAULT_THRESHOLD = 0.60
+    + embed(Face) : float[]
+    + average(List<float[]>) : float[]
+    + similarity(float[], float[]) : double
+    + readEmbedding(DocumentSnapshot) : float[]
+    + readThreshold(DocumentSnapshot) : double
+    + toBase64Jpeg(Bitmap) : String
   }
 
-  class FakeKycVerifier {
-    + verify(uid, context, Callback) : void
+  class FaceCaptureController {
+    + start() : void
+    + reset() : void
+    + shutdown() : void
+  }
+
+  class RealKycVerifier {
+    + verify(Fragment, Callback<Boolean>) : void
   }
 
   class KycCccdFragment {
-    - TextRecognizer recognizer
-    - ProcessCameraProvider cameraProvider
-    - String scannedCccd
-    - String scannedName
-    - String scannedDob
-    - boolean scanDone
     + onViewCreated()
-    - startCamera()
-    - analyzeFrame(proxy)
     - parseOcrResult(text)
     - verify()
-    - normalize(s) : String
   }
 
   class KycFaceEnrollFragment {
-    - FaceDetector faceDetector
-    - ImageCapture imageCapture
-    - int stableFrameCount
-    - boolean capturing
     + onViewCreated()
-    - startCamera()
-    - analyzeFrame(proxy)
-    - capturePhoto(face)
-    - compressToBase64(bmp) : String
-    - buildEmbedding(face) : List<Float>
-    - saveToFirestore(base64, embedding) : void
+    + onCaptured(embedding, snapshot)
   }
 
   class KycFaceVerifyFragment {
-    <<stub — D4>>
     + onViewCreated()
+    + onCaptured(embedding, snapshot)
   }
 
   class KycResultFragment {
     + onViewCreated()
   }
 
-  FakeKycVerifier ..|> KycVerifier
-  KycFaceVerifyFragment ..|> KycVerifier
+  RealKycVerifier ..|> KycVerifier
+  KycFaceEnrollFragment --> FaceCaptureController
+  KycFaceVerifyFragment --> FaceCaptureController
+  FaceCaptureController --> FaceEmbeddingHelper
+}
+
+' ===================== CORE TRANSACTIONS, PAYMENT & OTP =====================
+
+package "otp" {
+  class EmailOtpService {
+    + sendOtp(key, amount, email, Callback) : void
+    + verifyOtp(key, code, Callback) : void
+    + hasActiveSession(key) : boolean
+  }
+  EmailOtpService ..|> OtpService
+}
+
+package "transaction" {
+  class TransactionRepository {
+    + precheck(TxRequest, Result<Long>) : void
+    + commit(TxRequest, Result<String>) : void
+    + historyQuery(uid, from, to) : Query
+    + lookupDirectory(accNo, Result) : void
+  }
+  class ConfirmTransactionFragment {
+    - TransactionRepository repo
+    - EmailOtpService otp
+    - RealKycVerifier kycVerifier
+    - startPipeline() : void
+    - verifyFace() : void
+    - sendOrReopenOtp() : void
+    - commit() : void
+  }
+  ConfirmTransactionFragment --> TransactionRepository
+  ConfirmTransactionFragment --> EmailOtpService
+  ConfirmTransactionFragment --> RealKycVerifier
+}
+
+package "payment" {
+  class AccountListFragment
+  class CheckingDetailFragment
+  class TransferFragment
+  class WithdrawFragment
+  class VnPayDepositFragment
+  class VnPayHelper {
+    + buildPaymentUrl(txnRef, amount, info) : String
+    + isSuccess(Uri) : boolean
+  }
+  class TransactionHistoryFragment
+  VnPayDepositFragment --> VnPayHelper
+}
+
+package "saving & mortgage" {
+  class SavingCalculator {
+    + monthlyProfit(principal, rate) : long
+    + totalProfit(principal, rate, months) : long
+    + schedule(principal, rate, months, openedAt) : List
+  }
+  class SavingViewModel
+  class SavingListFragment
+  class SavingDetailFragment
+  class RateListFragment
+  class OfficerRateFragment
+
+  class MortgageCalculator {
+    + installment(principal, rate, months, Frequency) : long
+    + schedule(principal, rate, months, Frequency, start) : List
+    + paidCount(schedule, outstanding) : int
+  }
+  class MortgageViewModel
+  class MortgageListFragment
+  class MortgageDetailFragment
+}
+
+package "utility, map & chatbot" {
+  class BillPaymentFragment
+  class PhoneTopupFragment
+  class CheckoutFragment
+  class InterbankTransferFragment
+  class BranchMapFragment
+  class ChatbotFragment
+  class SeedData {
+    + uploadAll(db, ResultCallback) : void
+  }
 }
 
 ' ===================== CONTRACTS =====================
 
-package "common.contract" {
-  interface AccountRepository {
-    + getAccountsForUser(uid) : Task
-    + getAccountById(id) : Task
-    + findByAccountNumber(number) : Task
+package "common" {
+  interface KycVerifier {
+    + verify(Fragment, Callback<Boolean>) : void
   }
   interface OtpService {
-    + sendOtp(phone, Callback) : void
-    + verifyOtp(otp) : boolean
+    + sendOtp(key, amount, email, Callback) : void
+    + verifyOtp(key, code, Callback) : void
   }
-  interface TransactionService {
-    + executeTransfer(TxRequest) : Task
-    + getTransactionHistory(uid) : Task
-  }
+  class MoneyFormatter
+  class MoneyTextWatcher
+  class TxNavigator
+  class DeepLinkRouter
+  class ErrorStateView
+  class BackNav
 }
 
 @enduml
@@ -476,11 +562,11 @@ erDiagram
 
     KYC {
         string uid PK
-        array embedding "128 floats (ML Kit landmarks)"
+        array embedding "9 normalized ML Kit FaceContours"
         string photoBase64 "JPEG <= 40KB Base64"
         string enrolledBy FK
-        string modelName "mlkit-landmark-v1"
-        float threshold "0.75"
+        string modelName "mlkit-contour-geometry-v2"
+        float threshold "0.60"
         timestamp enrolledAt
     }
 
@@ -551,18 +637,19 @@ erDiagram
 ### `kyc/{uid}`
 | Field | Type | Ràng buộc | Ghi chú |
 |-------|------|-----------|---------|
-| embedding | array(float) | 128 dims | ML Kit landmark pseudo-embedding |
+| embedding | array(float) | Normalized contours | ML Kit FaceContour geometry (`mlkit-contour-geometry-v2`) |
 | photoBase64 | string | ≤ 40KB JPEG | Spark plan — không dùng Firebase Storage |
-| threshold | float | default 0.75 | Cosine similarity cutoff cho verify |
+| threshold | float | default 0.60 | Độ tương đồng RMS cutoff cho verify |
 
 ---
 
 ## 5. Composite Indexes (cần tạo trên Firestore Console)
 
-| Collection | Field 1 | Field 2 | Order | Dùng bởi |
-|-----------|---------|---------|-------|---------|
-| `transactions` | `participants` ASC | `createdAt` DESC | Composite | Lịch sử giao dịch user |
-| `profileRequests` | `status` ASC | `createdAt` ASC | Composite | Officer xem PENDING |
-| `accounts` | `ownerId` ASC | `type` ASC | Composite | List tài khoản theo loại |
+| Collection | Field 1 | Field 2 | Field 3 | Order | Dùng bởi |
+|-----------|---------|---------|---------|-------|---------|
+| `transactions` | `participants` ARRAY | `createdAt` DESC | — | Composite | Lịch sử giao dịch & hạn mức ngày |
+| `profileRequests` | `status` ASC | `createdAt` DESC | — | Composite | Officer xem PENDING |
+| `profileRequests` | `uid` ASC | `status` ASC | `createdAt` DESC | Composite | Customer xem yêu cầu của mình |
+| `accounts` | `ownerId` ASC | `type` ASC | — | Composite | List tài khoản theo loại |
 
 > **Tạo index**: Firestore Console → **Indexes** tab → **Composite** → Add index

@@ -12,6 +12,8 @@ import androidx.navigation.Navigation;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseAuth;
 import com.tdtu.mobilebanking.R;
+import com.tdtu.mobilebanking.common.MoneyFormatter;
+import com.tdtu.mobilebanking.common.MoneyTextWatcher;
 import com.tdtu.mobilebanking.databinding.FragmentOpenAccountBinding;
 import com.tdtu.mobilebanking.officer.data.OfficerKycHelper;
 
@@ -39,6 +41,8 @@ public class OpenAccountFragment extends Fragment {
         }
 
         com.tdtu.mobilebanking.common.BackNav.bind(this, binding.btnBack);
+        MoneyTextWatcher.attach(binding.etPrincipal);
+        MoneyTextWatcher.attach(binding.etMortgagePrincipal);
 
         // Chọn loại tài khoản
         binding.rgAccountType.setOnCheckedChangeListener((group, checkedId) -> {
@@ -79,8 +83,19 @@ public class OpenAccountFragment extends Fragment {
             Snackbar.make(requireView(), "Điền đủ thông tin tiết kiệm", Snackbar.LENGTH_SHORT).show();
             setLoading(false); return;
         }
-        long principal = Long.parseLong(principalStr);
-        int term = Integer.parseInt(termStr);
+        long principal = MoneyFormatter.parse(principalStr);
+        if (principal <= 0) {
+            binding.etPrincipal.setError("Số tiền phải lớn hơn 0");
+            setLoading(false); return;
+        }
+        int term;
+        try {
+            term = Integer.parseInt(termStr);
+            if (term < 0) throw new NumberFormatException();
+        } catch (NumberFormatException e) {
+            binding.etTermMonths.setError("Kỳ hạn không hợp lệ");
+            setLoading(false); return;
+        }
         helper.openSavingAccount(ownerId, productId, principal, term, officerUid, makeCallback());
     }
 
@@ -94,8 +109,22 @@ public class OpenAccountFragment extends Fragment {
             Snackbar.make(requireView(), "Điền đủ thông tin vay", Snackbar.LENGTH_SHORT).show();
             setLoading(false); return;
         }
-        helper.openMortgageAccount(ownerId, Long.parseLong(principalStr),
-                Double.parseDouble(rateStr), Integer.parseInt(termStr),
+        long principal = MoneyFormatter.parse(principalStr);
+        if (principal <= 0) {
+            binding.etMortgagePrincipal.setError("Số tiền vay phải lớn hơn 0");
+            setLoading(false); return;
+        }
+        double rate;
+        int term;
+        try {
+            rate = Double.parseDouble(rateStr.replace(',', '.'));
+            term = Integer.parseInt(termStr);
+            if (rate < 0 || term <= 0) throw new NumberFormatException();
+        } catch (NumberFormatException e) {
+            Snackbar.make(requireView(), "Lãi suất hoặc thời hạn vay không hợp lệ", Snackbar.LENGTH_SHORT).show();
+            setLoading(false); return;
+        }
+        helper.openMortgageAccount(ownerId, principal, rate, term,
                 frequency, startDate, officerUid, makeCallback());
     }
 
@@ -104,23 +133,28 @@ public class OpenAccountFragment extends Fragment {
             @Override public void onSuccess(String uid, String accId, String accNum) {
                 if (!isAdded()) return;
                 requireActivity().runOnUiThread(() -> {
+                    if (!isAdded() || binding == null) return;
                     setLoading(false);
                     Snackbar.make(requireView(), "✅ Mở tài khoản thành công. Số TK: " + accNum,
                             Snackbar.LENGTH_LONG).show();
                     requireView().postDelayed(() -> {
-                        if (isAdded()) Navigation.findNavController(requireView()).navigateUp();
+                        if (isAdded() && binding != null) Navigation.findNavController(requireView()).navigateUp();
                     }, 1500);
                 });
             }
             @Override public void onError(String message) {
                 if (!isAdded()) return;
-                requireActivity().runOnUiThread(() -> { setLoading(false);
-                    Snackbar.make(requireView(), message, Snackbar.LENGTH_LONG).show(); });
+                requireActivity().runOnUiThread(() -> {
+                    if (!isAdded() || binding == null) return;
+                    setLoading(false);
+                    Snackbar.make(requireView(), message, Snackbar.LENGTH_LONG).show();
+                });
             }
         };
     }
 
     private void setLoading(boolean on) {
+        if (binding == null) return;
         binding.btnOpenAccount.setEnabled(!on);
         binding.progressBar.setVisibility(on ? View.VISIBLE : View.GONE);
     }

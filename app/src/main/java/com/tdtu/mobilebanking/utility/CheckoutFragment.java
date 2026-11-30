@@ -23,6 +23,7 @@ import com.tdtu.mobilebanking.common.TxNavigator;
 import com.tdtu.mobilebanking.common.model.TxRequest;
 import com.tdtu.mobilebanking.common.model.TxType;
 import com.tdtu.mobilebanking.common.ui.AccountCardAdapter;
+import com.tdtu.mobilebanking.common.ui.ErrorStateView;
 import com.tdtu.mobilebanking.common.ui.ScreenHeader;
 import com.tdtu.mobilebanking.databinding.FragmentCheckoutBinding;
 
@@ -74,12 +75,16 @@ public class CheckoutFragment extends Fragment {
 
     private void loadCategory(String collection) {
         currentCollection = collection;
+        ErrorStateView.hide(b.errorView);
+        b.tvEmpty.setVisibility(View.GONE);
         b.progress.setVisibility(View.VISIBLE);
+        setTabsEnabled(false);
         FirebaseFirestore.getInstance().collection(collection)
                 .get()
                 .addOnSuccessListener(snap -> {
-                    if (b == null) return;
+                    if (!isAdded() || b == null) return;
                     b.progress.setVisibility(View.GONE);
+                    setTabsEnabled(true);
                     docs.clear();
                     List<AccountCardAdapter.CardItem> items = new ArrayList<>();
                     for (DocumentSnapshot d : snap.getDocuments()) {
@@ -90,10 +95,19 @@ public class CheckoutFragment extends Fragment {
                     adapter.submit(items);
                 })
                 .addOnFailureListener(e -> {
-                    if (b == null) return;
+                    if (!isAdded() || b == null) return;
                     b.progress.setVisibility(View.GONE);
-                    Toast.makeText(requireContext(), e.getMessage(), Toast.LENGTH_LONG).show();
+                    setTabsEnabled(true);
+                    b.tvEmpty.setVisibility(View.GONE);
+                    ErrorStateView.show(b.errorView, e.getMessage(), () -> loadCategory(collection));
                 });
+    }
+
+    private void setTabsEnabled(boolean enabled) {
+        b.tabFlights.setEnabled(enabled);
+        b.tabMovies.setEnabled(enabled);
+        b.tabHotels.setEnabled(enabled);
+        b.tabProducts.setEnabled(enabled);
     }
 
     private AccountCardAdapter.CardItem toCard(String collection, DocumentSnapshot d) {

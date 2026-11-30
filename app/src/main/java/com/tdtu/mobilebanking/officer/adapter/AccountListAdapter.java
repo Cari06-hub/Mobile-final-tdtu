@@ -10,11 +10,10 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.card.MaterialCardView;
 import com.tdtu.mobilebanking.R;
+import com.tdtu.mobilebanking.common.MoneyFormatter;
 
-import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * Adapter danh sách tài khoản trong CustomerDetailFragment.
@@ -24,6 +23,7 @@ public class AccountListAdapter extends RecyclerView.Adapter<AccountListAdapter.
 
     public static class AccountRow {
         public String id;
+        public String accountNumber;
         public String type;
         public String status;
         public long balance;
@@ -85,7 +85,7 @@ public class AccountListAdapter extends RecyclerView.Adapter<AccountListAdapter.
     }
 
     private String formatMoney(long amount) {
-        return NumberFormat.getNumberInstance(new Locale("vi", "VN")).format(amount) + " ₫";
+        return MoneyFormatter.format(amount);
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {

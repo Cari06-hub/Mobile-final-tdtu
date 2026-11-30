@@ -22,6 +22,7 @@ import com.tdtu.mobilebanking.common.TxNavigator;
 import com.tdtu.mobilebanking.common.model.TxRequest;
 import com.tdtu.mobilebanking.common.model.TxType;
 import com.tdtu.mobilebanking.common.ui.AccountCardAdapter;
+import com.tdtu.mobilebanking.common.ui.ErrorStateView;
 import com.tdtu.mobilebanking.common.ui.ScreenHeader;
 import com.tdtu.mobilebanking.databinding.FragmentBillPaymentBinding;
 
@@ -68,13 +69,17 @@ public class BillPaymentFragment extends Fragment {
     }
 
     private void loadBills(String filterCode) {
+        ErrorStateView.hide(b.errorView);
+        b.tvEmpty.setVisibility(View.GONE);
         b.progress.setVisibility(View.VISIBLE);
+        setInputsEnabled(false);
         FirebaseFirestore.getInstance().collection("bills")
                 .whereEqualTo("status", "UNPAID")
                 .get()
                 .addOnSuccessListener(snap -> {
-                    if (b == null) return;
+                    if (!isAdded() || b == null) return;
                     b.progress.setVisibility(View.GONE);
+                    setInputsEnabled(true);
                     billDocs.clear();
                     List<AccountCardAdapter.CardItem> items = new ArrayList<>();
                     for (DocumentSnapshot d : snap.getDocuments()) {
@@ -98,10 +103,18 @@ public class BillPaymentFragment extends Fragment {
                     adapter.submit(items);
                 })
                 .addOnFailureListener(e -> {
-                    if (b == null) return;
+                    if (!isAdded() || b == null) return;
                     b.progress.setVisibility(View.GONE);
-                    Toast.makeText(requireContext(), e.getMessage(), Toast.LENGTH_LONG).show();
+                    setInputsEnabled(true);
+                    b.tvEmpty.setVisibility(View.GONE);
+                    ErrorStateView.show(b.errorView, e.getMessage(), () -> loadBills(filterCode));
                 });
+    }
+
+    private void setInputsEnabled(boolean enabled) {
+        b.btnSearch.setEnabled(enabled);
+        b.btnSampleElec.setEnabled(enabled);
+        b.btnSampleWater.setEnabled(enabled);
     }
 
     private void payBill(@Nullable DocumentSnapshot bill) {

@@ -51,12 +51,16 @@ public class ChangePinFragment extends Fragment {
     }
 
     private void changePin(View view) {
-        String currentPin = binding.etCurrentPin.getText().toString().trim();
-        String newPin = binding.etNewPin.getText().toString().trim();
-        String confirmPin = binding.etConfirmPin.getText().toString().trim();
+        String currentPin = binding.etCurrentPin.getText() == null ? "" : binding.etCurrentPin.getText().toString().trim();
+        String newPin = binding.etNewPin.getText() == null ? "" : binding.etNewPin.getText().toString().trim();
+        String confirmPin = binding.etConfirmPin.getText() == null ? "" : binding.etConfirmPin.getText().toString().trim();
 
-        if (newPin.length() != 6 || confirmPin.length() != 6) {
-            Toast.makeText(requireContext(), "PIN phải đúng 6 chữ số", Toast.LENGTH_SHORT).show();
+        binding.etCurrentPin.setError(null);
+        binding.etNewPin.setError(null);
+        binding.etConfirmPin.setError(null);
+
+        if (newPin.length() != 6) {
+            binding.etNewPin.setError("PIN phải đúng 6 chữ số");
             return;
         }
         if (!newPin.equals(confirmPin)) {
@@ -70,7 +74,7 @@ public class ChangePinFragment extends Fragment {
         db.collection("users").document(currentUser.getUid())
                 .get(Source.SERVER)
                 .addOnSuccessListener(doc -> {
-                    if (!isAdded()) return;
+                    if (!isAdded() || binding == null) return;
                     String storedHash = doc.getString("pinHash");
                     if (storedHash != null) {
                         // Existing PIN: verify currentPin
@@ -82,7 +86,7 @@ public class ChangePinFragment extends Fragment {
                         String enteredHash = sha256(currentPin);
                         if (!storedHash.equals(enteredHash)) {
                             setLoading(false);
-                            Toast.makeText(requireContext(), "PIN hiện tại không đúng", Toast.LENGTH_SHORT).show();
+                            binding.etCurrentPin.setError("PIN hiện tại không đúng");
                             return;
                         }
                     }
@@ -93,16 +97,19 @@ public class ChangePinFragment extends Fragment {
                     db.collection("users").document(currentUser.getUid())
                             .update(update)
                             .addOnSuccessListener(u -> {
+                                if (!isAdded() || binding == null) return;
                                 setLoading(false);
                                 Toast.makeText(requireContext(), "Đổi PIN thành công", Toast.LENGTH_SHORT).show();
                                 Navigation.findNavController(view).navigateUp();
                             })
                             .addOnFailureListener(e -> {
+                                if (!isAdded() || binding == null) return;
                                 setLoading(false);
                                 Toast.makeText(requireContext(), "Lỗi lưu PIN: " + e.getMessage(), Toast.LENGTH_LONG).show();
                             });
                 })
                 .addOnFailureListener(e -> {
+                    if (!isAdded() || binding == null) return;
                     setLoading(false);
                     Toast.makeText(requireContext(), "Lỗi tải dữ liệu: " + e.getMessage(), Toast.LENGTH_LONG).show();
                 });
@@ -122,6 +129,7 @@ public class ChangePinFragment extends Fragment {
     }
 
     private void setLoading(boolean loading) {
+        if (binding == null) return;
         binding.progressBar.setVisibility(loading ? View.VISIBLE : View.GONE);
         binding.btnConfirm.setEnabled(!loading);
     }

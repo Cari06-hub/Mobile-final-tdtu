@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.tdtu.mobilebanking.R;
+import com.tdtu.mobilebanking.common.ui.ErrorStateView;
 import com.tdtu.mobilebanking.common.ui.ScreenHeader;
 import com.tdtu.mobilebanking.databinding.DialogEditRateBinding;
 import com.tdtu.mobilebanking.databinding.FragmentRateListBinding;
@@ -52,13 +53,17 @@ public class OfficerRateFragment extends Fragment {
         b.recycler.setAdapter(adapter);
 
         vm.getRates().observe(getViewLifecycleOwner(), list -> {
+            ErrorStateView.hide(b.errorView);
             b.progress.setVisibility(View.GONE);
             adapter.submit(list);
         });
         vm.getError().observe(getViewLifecycleOwner(), msg -> {
+            if (msg == null) return;
             b.progress.setVisibility(View.GONE);
-            Toast.makeText(requireContext(), getString(R.string.common_error_format, msg),
-                    Toast.LENGTH_LONG).show();
+            ErrorStateView.show(b.errorView, msg, () -> {
+                b.progress.setVisibility(View.VISIBLE);
+                vm.reloadRates(false);
+            });
         });
         vm.loadRates(false);  // officer thấy cả sản phẩm đã ngừng
     }

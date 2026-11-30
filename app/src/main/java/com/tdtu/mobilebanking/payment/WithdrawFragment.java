@@ -16,6 +16,7 @@ import com.tdtu.mobilebanking.R;
 import com.tdtu.mobilebanking.common.AccountPicker;
 import com.tdtu.mobilebanking.common.FirestoreUtils;
 import com.tdtu.mobilebanking.common.MoneyFormatter;
+import com.tdtu.mobilebanking.common.MoneyTextWatcher;
 import com.tdtu.mobilebanking.common.TxNavigator;
 import com.tdtu.mobilebanking.common.model.TxRequest;
 import com.tdtu.mobilebanking.common.model.TxType;
@@ -59,6 +60,7 @@ public class WithdrawFragment extends Fragment {
         b.chip5m.setOnClickListener(v -> b.etAmount.setText("5000000"));
 
         b.btnContinue.setOnClickListener(v -> submit());
+        MoneyTextWatcher.attach(b.etAmount);
     }
 
     private void loadSource(@Nullable String preferredId) {

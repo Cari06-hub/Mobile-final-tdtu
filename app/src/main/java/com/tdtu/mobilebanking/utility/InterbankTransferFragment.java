@@ -18,6 +18,7 @@ import com.tdtu.mobilebanking.R;
 import com.tdtu.mobilebanking.common.AccountPicker;
 import com.tdtu.mobilebanking.common.FirestoreUtils;
 import com.tdtu.mobilebanking.common.MoneyFormatter;
+import com.tdtu.mobilebanking.common.MoneyTextWatcher;
 import com.tdtu.mobilebanking.common.TxNavigator;
 import com.tdtu.mobilebanking.common.model.TxRequest;
 import com.tdtu.mobilebanking.common.model.TxType;
@@ -55,6 +56,7 @@ public class InterbankTransferFragment extends Fragment {
         b.btnLookup.setOnClickListener(v -> lookupExternalAccount());
         b.btnSampleVcb.setOnClickListener(v -> fillSample("VCB", "0071000123456"));
         b.btnContinue.setOnClickListener(v -> submit());
+        MoneyTextWatcher.attach(b.etAmount);
     }
 
     private void loadBanks() {

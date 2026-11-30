@@ -4,7 +4,33 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Roof -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M30,30h48v48h-48z" />
+        android:pathData="M54,28 L29,43 L79,43 Z" />
+    <!-- Accent coin in pediment -->
+    <path
+        android:fillColor="#00C853"
+        android:pathData="M54,35.5 A2.5,2.5 0 1,1 53.99,35.5 Z" />
+    <!-- Architrave -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M31,45 h46 v3.5 h-46 z" />
+    <!-- 3 Columns -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M35,51 h6 v19 h-6 z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M51,51 h6 v19 h-6 z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M67,51 h6 v19 h-6 z" />
+    <!-- Base steps -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M31,72 h46 v3.5 h-46 z" />
+    <path
+        android:fillColor="#E8F0FE"
+        android:pathData="M28,77 h52 v4 h-52 z" />
 </vector>

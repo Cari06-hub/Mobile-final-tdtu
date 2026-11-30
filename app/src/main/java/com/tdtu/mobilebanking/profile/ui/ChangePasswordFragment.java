@@ -41,20 +41,28 @@ public class ChangePasswordFragment extends Fragment {
     }
 
     private void changePassword(View view) {
-        String current = binding.etCurrentPassword.getText().toString();
-        String newPwd = binding.etNewPassword.getText().toString();
-        String confirm = binding.etConfirmPassword.getText().toString();
+        String current = binding.etCurrentPassword.getText() == null ? "" : binding.etCurrentPassword.getText().toString();
+        String newPwd = binding.etNewPassword.getText() == null ? "" : binding.etNewPassword.getText().toString();
+        String confirm = binding.etConfirmPassword.getText() == null ? "" : binding.etConfirmPassword.getText().toString();
 
-        if (current.isEmpty() || newPwd.isEmpty() || confirm.isEmpty()) {
-            Toast.makeText(requireContext(), "Vui lòng nhập đầy đủ thông tin", Toast.LENGTH_SHORT).show();
+        binding.etCurrentPassword.setError(null);
+        binding.etNewPassword.setError(null);
+        binding.etConfirmPassword.setError(null);
+
+        if (current.isEmpty()) {
+            binding.etCurrentPassword.setError("Vui lòng nhập mật khẩu hiện tại");
             return;
         }
-        if (!newPwd.equals(confirm)) {
-            binding.etConfirmPassword.setError("Mật khẩu xác nhận không khớp");
+        if (newPwd.isEmpty()) {
+            binding.etNewPassword.setError("Vui lòng nhập mật khẩu mới");
             return;
         }
         if (!isValidPassword(newPwd)) {
             binding.etNewPassword.setError("Mật khẩu phải có ít nhất 8 ký tự, gồm chữ hoa và số");
+            return;
+        }
+        if (!newPwd.equals(confirm)) {
+            binding.etConfirmPassword.setError("Mật khẩu xác nhận không khớp");
             return;
         }
 
@@ -70,17 +78,20 @@ public class ChangePasswordFragment extends Fragment {
         user.reauthenticate(credential)
                 .addOnSuccessListener(unused -> user.updatePassword(newPwd)
                         .addOnSuccessListener(u -> {
+                            if (!isAdded() || binding == null) return;
                             setLoading(false);
                             Toast.makeText(requireContext(), "Đổi mật khẩu thành công", Toast.LENGTH_SHORT).show();
                             Navigation.findNavController(view).navigateUp();
                         })
                         .addOnFailureListener(e -> {
+                            if (!isAdded() || binding == null) return;
                             setLoading(false);
                             Toast.makeText(requireContext(), "Lỗi: " + e.getMessage(), Toast.LENGTH_LONG).show();
                         }))
                 .addOnFailureListener(e -> {
+                    if (!isAdded() || binding == null) return;
                     setLoading(false);
-                    Toast.makeText(requireContext(), "Mật khẩu hiện tại không đúng", Toast.LENGTH_LONG).show();
+                    binding.etCurrentPassword.setError("Mật khẩu hiện tại không đúng");
                 });
     }
 
@@ -96,6 +107,7 @@ public class ChangePasswordFragment extends Fragment {
     }
 
     private void setLoading(boolean loading) {
+        if (binding == null) return;
         binding.progressBar.setVisibility(loading ? View.VISIBLE : View.GONE);
         binding.btnConfirm.setEnabled(!loading);
     }

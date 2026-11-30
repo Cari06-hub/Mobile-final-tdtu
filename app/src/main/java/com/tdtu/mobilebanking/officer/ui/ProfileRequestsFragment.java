@@ -15,6 +15,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.tdtu.mobilebanking.R;
 import com.tdtu.mobilebanking.common.BackNav;
+import com.tdtu.mobilebanking.common.ui.ErrorStateView;
 import com.tdtu.mobilebanking.databinding.FragmentProfileRequestsBinding;
 import com.tdtu.mobilebanking.officer.adapter.ProfileRequestAdapter;
 
@@ -55,22 +56,24 @@ public class ProfileRequestsFragment extends Fragment {
     }
 
     private void loadRequests() {
+        ErrorStateView.hide(binding.errorView);
+        binding.tvEmpty.setVisibility(View.GONE);
         binding.progressBar.setVisibility(View.VISIBLE);
         db.collection("profileRequests")
                 .whereEqualTo("status", "PENDING")
                 .orderBy("createdAt", Query.Direction.DESCENDING)
                 .get()
                 .addOnSuccessListener(query -> {
-                    if (!isAdded()) return;
+                    if (!isAdded() || binding == null) return;
                     binding.progressBar.setVisibility(View.GONE);
                     adapter.submitList(query.getDocuments());
                     binding.tvEmpty.setVisibility(query.isEmpty() ? View.VISIBLE : View.GONE);
                 })
                 .addOnFailureListener(e -> {
-                    if (!isAdded()) return;
+                    if (!isAdded() || binding == null) return;
                     binding.progressBar.setVisibility(View.GONE);
-                    binding.tvEmpty.setText("Lỗi tải dữ liệu: " + e.getMessage());
-                    binding.tvEmpty.setVisibility(View.VISIBLE);
+                    binding.tvEmpty.setVisibility(View.GONE);
+                    ErrorStateView.show(binding.errorView, e.getMessage(), this::loadRequests);
                 });
     }
 

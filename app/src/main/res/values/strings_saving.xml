@@ -10,6 +10,7 @@
     <string name="saving_open_new">Xem lãi suất &amp; mở sổ mới</string>
     <string name="saving_item_title">Sổ tiết kiệm •••%1$s</string>
     <string name="saving_item_profit">Lãi mỗi tháng: %1$s</string>
+    <string name="saving_settled_badge">✅ Đã tất toán</string>
 
     <string name="saving_principal">Tiền gốc</string>
     <string name="saving_product">Sản phẩm</string>

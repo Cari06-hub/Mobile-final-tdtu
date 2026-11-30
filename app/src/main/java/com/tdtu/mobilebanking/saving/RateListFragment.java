@@ -19,7 +19,9 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.tdtu.mobilebanking.R;
 import com.tdtu.mobilebanking.common.AccountPicker;
 import com.tdtu.mobilebanking.common.MoneyFormatter;
+import com.tdtu.mobilebanking.common.MoneyTextWatcher;
 import com.tdtu.mobilebanking.common.TxNavigator;
+import com.tdtu.mobilebanking.common.ui.ErrorStateView;
 import com.tdtu.mobilebanking.common.ui.ScreenHeader;
 import com.tdtu.mobilebanking.databinding.DialogOpenSavingBinding;
 import com.tdtu.mobilebanking.databinding.FragmentRateListBinding;
@@ -54,13 +56,17 @@ public class RateListFragment extends Fragment {
         b.recycler.setAdapter(adapter);
 
         vm.getRates().observe(getViewLifecycleOwner(), list -> {
+            ErrorStateView.hide(b.errorView);
             b.progress.setVisibility(View.GONE);
             adapter.submit(list);
         });
         vm.getError().observe(getViewLifecycleOwner(), msg -> {
+            if (msg == null) return;
             b.progress.setVisibility(View.GONE);
-            Toast.makeText(requireContext(), getString(R.string.common_error_format, msg),
-                    Toast.LENGTH_LONG).show();
+            ErrorStateView.show(b.errorView, msg, () -> {
+                b.progress.setVisibility(View.VISIBLE);
+                vm.reloadRates(true);
+            });
         });
         vm.loadRates(true);   // khách chỉ thấy sản phẩm đang áp dụng
     }
@@ -68,6 +74,7 @@ public class RateListFragment extends Fragment {
     private void showOpenDialog(RateProduct product) {
         DialogOpenSavingBinding d = DialogOpenSavingBinding.inflate(getLayoutInflater());
         updatePreview(d, product, -1);
+        MoneyTextWatcher.attach(d.amountInput);
         d.amountInput.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int c, int e) { }
             @Override public void onTextChanged(CharSequence s, int a, int c, int e) { }

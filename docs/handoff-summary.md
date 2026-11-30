@@ -1,4 +1,4 @@
-# Tổng hợp thay đổi & Handoff phiên làm việc (29/11/2026)
+# Tổng hợp thay đổi & Handoff phiên làm việc (01/12/2026)
 
 > File này lưu toàn bộ ngữ cảnh, danh sách file đã sửa/tạo, trạng thái Git/Build và các bước làm tiếp để phiên sau hoặc AI/thành viên khác tiếp nhận làm việc ngay mà không cần dò lại từ đầu.
 
@@ -6,15 +6,14 @@
 
 ## 1. Trạng thái Git & Build hiện tại
 
-- **Nhánh đang đứng:** `Anh-wip` (HEAD: `6c86fcf`, đã push lên `origin/Anh-wip`).
+- **Nhánh đang đứng:** `Anh-wip`
 - **Nhánh `Anh`:** đang ở `810126d [origin/Anh]` (chưa merge `Anh-wip` vào `Anh`).
-- **Nhánh đồng đội:**
-  - `origin/Hương`: `da218d4` (đã merge C1–C3, C7 vào `Anh` trước đó).
-  - `origin/Sang`: `06ae336` (chưa có code mới; phần Dev B đã được viết bù trên `Anh-wip`).
-- **Working tree hiện tại (chưa commit trên `Anh-wip`):** chứa bản nâng cấp **eKYC khuôn mặt v2 (`mlkit-contour-geometry-v2`)** và cập nhật tài liệu `docs/firebase-schema.md`, `docs/todolist.md`.
-- **Trạng thái biên dịch:**
-  - Lệnh `.\gradlew.bat compileDebugJavaWithJavac --no-daemon --offline` (với `JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"`) → **BUILD SUCCESSFUL in 24s** (đã xác nhận compile sạch cho cả phần trong `6c86fcf` lẫn eKYC v2 trên working tree).
-  - ⚠️ **Lưu ý APK:** File `app/build/outputs/apk/release/app-release.apk` build từ đợt trước (`810126d`) là **bản cũ**, CHƯA có code của `6c86fcf` và eKYC v2. Cần build lại sau khi test xong.
+- **Maps API key:** đã cấu hình trong `local.properties` (`maps.apiKey`) và `app/src/main/res/values/strings.xml` (`maps_api_key`).
+- **Đã tích hợp trên `Anh-wip`:**
+  - `6c86fcf`: Phần Dev B (`otp/`, `transaction/`, `payment/`) & Dev C (`utility/`, `map/`, `chatbot/`), `BackNav`, `firestore.rules`.
+  - `90489da`: eKYC v2 (`mlkit-contour-geometry-v2`, `FaceCaptureController`, `nav_face_verify`, `fragment_kyc_face`) + Maps API key.
+  - `bcb9696`: Chức năng 1.3a/b/c (Officer face enroll, Tất toán sổ tiết kiệm, Nạp tiền tại quầy + bypass officer).
+  - Đợt chốt Bug Fixes + UI Polish + Unit Tests + Docs đồng bộ.
 
 ---
 
@@ -66,44 +65,36 @@
 
 ---
 
-### Đợt B — Đang nằm trên Working Tree của `Anh-wip` (chưa commit)
+### Đợt B — Đã commit trong `90489da` & `bcb9696` trên `Anh-wip`
 
-Nâng cấp eKYC khuôn mặt dùng chuẩn hóa hình học đường viền ML Kit (thay vì `mlkit-landmark-v1` cũ và thay cơ chế mở màn verify sang Navigation graph):
-- **Sửa:**
-  - `app/src/main/java/com/tdtu/mobilebanking/kyc/FaceEmbeddingHelper.java`: chuyển sang `MODEL_NAME = "mlkit-contour-geometry-v2"`, `DEFAULT_THRESHOLD = 0.60`, `embed(Face)` theo 9 `FaceContour` chuẩn hóa theo tâm & khoảng cách 2 mắt + góc xoay, `average`, `similarity` RMS, `readEmbedding` (từ chối `PLACEHOLDER_EMBEDDING` & v1), `toBase64Jpeg`.
-  - `app/src/main/java/com/tdtu/mobilebanking/kyc/RealKycVerifier.java`: đọc `kyc/{uid}` (`Source.SERVER`), kiểm tra `readEmbedding` (báo `FACE_NOT_ENROLLED` nếu chưa có), mở `R.id.nav_face_verify` và nhận kết quả qua `FragmentResult` (`REQUEST_KEY`).
-  - `app/src/main/java/com/tdtu/mobilebanking/kyc/ui/KycFaceVerifyFragment.java`: dùng `FaceCaptureController` + layout chung `fragment_kyc_face`, log điểm dưới tag `FACE`, thử tối đa 3 lần, trả kết quả qua `setFragmentResult` + `popBackStack()`.
-  - `app/src/main/java/com/tdtu/mobilebanking/kyc/ui/KycFaceEnrollFragment.java`: dùng `FaceCaptureController` + `fragment_kyc_face`, ghi batch `kyc/{targetUid}` (merge) + `users/{targetUid}.kycStatus = "VERIFIED"`, xong điều hướng tới `action_face_enroll_to_result` (`KycResultFragment`, fallback `popBackStack()`).
-  - `app/src/main/res/navigation/nav_kyc.xml` & `app/src/main/res/navigation/nav_root.xml`: trỏ `tools:layout` về `@layout/fragment_kyc_face` và include `nav_face_verify`.
-  - `docs/firebase-schema.md` (lên v1.1) & `docs/todolist.md`.
-- **Tạo mới:**
-  - `app/src/main/java/com/tdtu/mobilebanking/kyc/FaceCaptureController.java` (liveness chớp mắt trong 8s + thu 5 khung hình trung bình).
-  - `app/src/main/res/layout/fragment_kyc_face.xml` (layout dùng chung cho enroll & verify).
-  - `app/src/main/res/navigation/nav_face_verify.xml`.
-- **Đã xóa:** `app/src/main/res/layout/fragment_kyc_face_enroll.xml`, `app/src/main/res/layout/fragment_kyc_face_verify.xml`.
+- **eKYC v2 (`90489da`):** `FaceEmbeddingHelper` (`mlkit-contour-geometry-v2`, `DEFAULT_THRESHOLD = 0.60`), `FaceCaptureController` (liveness chớp mắt 8s + 5 khung hình), `RealKycVerifier` (`nav_face_verify`), `KycFaceVerifyFragment`, `KycFaceEnrollFragment`, layout chung `fragment_kyc_face.xml` + `maps_api_key`.
+- **Chức năng 1.3 (`bcb9696`):** Officer đăng ký khuôn mặt cho khách, tất toán sổ tiết kiệm (`SAVING_SETTLE` + nhãn `Đã tất toán`), nạp tiền tại quầy (`COUNTER_DEPOSIT` + bypass eKYC officer).
+
+### Đợt C — Chốt lỗi, UI Polish, Unit Test & Release Build (01/12/2026)
+
+- **Sửa lỗi trọng yếu:**
+  - `AuthRepository.register` (`"customer"`) & `User.isOfficer()` (`"officer"`) khớp `firestore.rules`.
+  - Tạo `nav_face_enroll.xml` mở thẳng `KycFaceEnrollFragment` khi Officer bấm đăng ký khuôn mặt cho khách (không còn đi qua `KycCccdFragment`).
+  - `SavingListFragment` cộng và hiển thị `s.balance` (thay vì `s.principal`) và nhãn `✅ Đã tất toán` khi `balance <= 0`; `SavingDetailFragment` bổ sung `fromLabel`/`toLabel`.
+  - `CustomerDetailFragment` thêm `fromLabel`/`toLabel` cho `COUNTER_DEPOSIT`, dùng `MoneyFormatter.parse`, giữ dialog mở khi lỗi nhập liệu; `AccountListAdapter` dùng `MoneyFormatter`.
+  - Bổ sung guard `!isAdded() || binding == null` ở các Fragment async (`KycCccd`, `KycFaceEnroll`, `CustomerProfile`, `ProfileRequests`, `ProfileRequestDetail`, `ChangePassword`, `ChangePin`, `CreateCustomer`, `OpenAccount`, `TransactionHistory`).
+- **UI Polish:**
+  - `MoneyTextWatcher` cài `DigitsKeyListener("0123456789.")` để dấu chấm phân nhóm hoạt động đúng trên ô `number`, gắn đủ các màn nhập tiền (`Transfer`, `Withdraw`, `Interbank`, `VnPay`, `RateList`, `CustomerDetail`, `OpenAccount`).
+  - Component `view_error_retry.xml` + `ErrorStateView` nút Thử lại cho 8 màn danh sách (+ `reload*` ở `SavingViewModel` / `MortgageViewModel`).
+  - `TransactionHistoryFragment` nhóm theo ngày (`Hôm nay`, `Hôm qua`, `dd/MM/yyyy`), icon loại GD, dấu `−`/`+` theo màu.
+  - App name `TDTU Bank`, launcher icon vector mới, hỗ trợ Dark Mode (`values-night/`), inline `setError`.
+- **Unit Test & Docs:** Thêm `MoneyFormatterTest`, `SavingCalculatorTest`, `MortgageCalculatorTest`; đồng bộ `docs/diagrams.md`, `docs/use-case.md`, `docs/firebase-schema.md`, `docs/todolist.md`.
 
 ---
 
-## 3. Việc cần làm tiếp ở phiên sau (theo thứ tự)
+## 3. Việc thủ công trên Firebase Console & kiểm thử thiết bị
 
-1. **Commit đợt B lên `Anh-wip`** (sau khi rà lại diff):
-   - Lưu các thay đổi eKYC v2 + `docs/` vào Git để không mất khi chuyển nhánh.
-2. **Thao tác thủ công trên Firebase Console (`mobile-banking-tdtu`):**
-   - **Firestore → Rules:** Copy toàn bộ `firestore.rules` hiện tại dán và **Publish**.
-   - **Firestore → Indexes:** Tạo nốt Index #5 cho `profileRequests` (`uid` Ascending, `status` Ascending, `createdAt` Descending).
-   - **Firestore → Data (để test eKYC thật với `customer1`):**
-     - `users/{uid_customer1}`: đổi `kycStatus` thành `PENDING`.
-     - `kyc/{uid_customer1}`: xóa document chứa `"PLACEHOLDER_EMBEDDING"`.
-3. **Cấu hình `local.properties` (tùy chọn trước khi test bản Release / demo đầy đủ):**
-   - `smtp.user` & `smtp.password` (Gmail App Password 16 ký tự nếu cần gửi email OTP thật).
-   - `vnp.tmnCode` & `vnp.hashSecret` (VNPay Sandbox).
-   - `maps.apiKey` (hoặc sửa `maps_api_key` trong `app/src/main/res/values/strings.xml`) và bật Maps SDK + Routes API.
-   - `gemini.apiKey` (nếu dùng Gemini Developer API miễn phí trên gói Spark).
-4. **Chạy app bản Debug để test end-to-end (Android Studio Run hoặc `assembleDebug`):**
-   - Đăng nhập Officer (`officer@bank.tdtu.vn` / `Officer2024!`) → bấm **Nạp dữ liệu mẫu** (`btnSeedData`) để đổ dữ liệu `rates`, `banks`, `externalAccounts`, `bills`, `flights`, `movies`, `hotels`, `products`, `branches`.
-   - Đăng nhập `customer1@test.com` (`Customer2024!`) → vào Hồ sơ → eKYC (CCCD + Face Enroll) → sau đó test Xác thực khuôn mặt và lọc **Logcat tag `FACE`** (5 lần chính chủ + 5 lần người khác) để tinh chỉnh `DEFAULT_THRESHOLD` hoặc trường `threshold` trên Firestore.
-   - Test chuyển khoản `< 10 triệu` (OTP qua Logcat tag `OTP` / email), `>= 10 triệu` (Face + OTP), sai OTP 3 lần, bấm Back khi đang xác nhận / WebView VNPay, gửi tiết kiệm, trả mortgage, hóa đơn, nạp ĐT, checkout, liên ngân hàng, bản đồ, chatbot.
-5. **Chốt phát hành & nộp bài:**
-   - Merge `Anh-wip` → `Anh` và push lên `origin/Anh` (nếu muốn đồng bộ nhánh chính).
-   - Build lại `.\gradlew.bat assembleRelease --no-daemon` để cập nhật `app/build/outputs/apk/release/app-release.apk`.
-   - Cập nhật `docs/diagrams.md` nếu cần + hoàn thiện báo cáo & quay video demo.
+1. **Firebase Console (`mobile-banking-tdtu`):**
+   - **Firestore → Rules:** Copy toàn bộ `firestore.rules` dán và **Publish**.
+   - **Firestore → Indexes:** Tạo Index #5 cho `profileRequests` (`uid` Ascending, `status` Ascending, `createdAt` Descending).
+   - **Firestore → Data (test eKYC thật với `customer1`):** `users/{uid_customer1}.kycStatus = "PENDING"`, xóa doc `kyc/{uid_customer1}` chứa `"PLACEHOLDER_EMBEDDING"`.
+2. **Cấu hình khóa tùy chọn trong `local.properties`:** `smtp.*` (Gmail App Password), `vnp.*` (VNPay Sandbox), `gemini.apiKey` (`maps.apiKey` đã điền).
+3. **Chạy kiểm thử trên Emulator / Máy thật (bản Debug):**
+   - Officer (`officer@bank.tdtu.vn` / `Officer2024!`) → bấm **Nạp dữ liệu mẫu** (`btnSeedData`).
+   - Test đăng ký mới, eKYC CCCD + Face, chuyển tiền `< 10M` / `>= 10M`, VNPay, tất toán tiết kiệm, nạp tại quầy, khoản vay, hóa đơn, bản đồ, chatbot.
+   - Khi xong, merge `Anh-wip` → `Anh` nếu cần đồng bộ nhánh chính.

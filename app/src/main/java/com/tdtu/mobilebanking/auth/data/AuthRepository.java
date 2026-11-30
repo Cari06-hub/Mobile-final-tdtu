@@ -60,7 +60,7 @@ public class AuthRepository {
                 .addOnSuccessListener(result -> {
                     String uid = result.getUser().getUid();
                     userInfo.uid = uid;
-                    userInfo.role = "CUSTOMER";
+                    userInfo.role = "customer";
                     userInfo.kycStatus = "PENDING";
                     db.collection("users").document(uid).set(userInfo)
                             .addOnSuccessListener(v -> callback.onSuccess(userInfo))

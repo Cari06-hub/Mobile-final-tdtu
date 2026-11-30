@@ -41,6 +41,7 @@ public class KycFaceEnrollFragment extends Fragment implements FaceCaptureContro
     private FragmentKycFaceBinding b;
     private FaceCaptureController controller;
     private String targetUid;
+    private boolean officerMode;
 
     private final ActivityResultLauncher<String> cameraPermission =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
@@ -62,10 +63,9 @@ public class KycFaceEnrollFragment extends Fragment implements FaceCaptureContro
         b.tvTitle.setText("Đăng ký khuôn mặt");
         BackNav.bind(this, b.btnBack);
 
-        targetUid = getArguments() != null ? getArguments().getString("customerUid") : null;
-        if (targetUid == null || targetUid.trim().isEmpty()) {
-            targetUid = FirebaseAuth.getInstance().getUid();
-        }
+        String argUid = getArguments() != null ? getArguments().getString("customerUid") : null;
+        officerMode = argUid != null && !argUid.trim().isEmpty();
+        targetUid = officerMode ? argUid.trim() : FirebaseAuth.getInstance().getUid();
 
         if (targetUid == null) {
             Toast.makeText(requireContext(), "Chưa xác định tài khoản để đăng ký khuôn mặt.", Toast.LENGTH_LONG).show();
@@ -112,11 +112,12 @@ public class KycFaceEnrollFragment extends Fragment implements FaceCaptureContro
 
         batch.commit()
                 .addOnSuccessListener(v -> {
-                    if (!isAdded()) return;
+                    if (!isAdded() || b == null) return;
                     Toast.makeText(requireContext(), "Đã đăng ký khuôn mặt thành công", Toast.LENGTH_SHORT).show();
                     onEnrolled();
                 })
                 .addOnFailureListener(e -> {
+                    if (!isAdded() || b == null) return;
                     onStatus("Lưu thất bại: " + e.getMessage() + ". Chớp mắt để thử lại");
                     if (controller != null) controller.reset();
                 });
@@ -124,6 +125,10 @@ public class KycFaceEnrollFragment extends Fragment implements FaceCaptureContro
 
     private void onEnrolled() {
         NavController nav = NavHostFragment.findNavController(this);
+        if (officerMode) {
+            nav.popBackStack();
+            return;
+        }
         Bundle args = new Bundle();
         args.putBoolean("success", true);
         args.putString("message", "Xác thực eKYC (CCCD & Khuôn mặt) thành công!");

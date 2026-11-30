@@ -1,4 +1,4 @@
-# Dev A — Todolist (Cập nhật: 29/11/2026)
+# Dev A — Todolist (Cập nhật: 01/12/2026)
 
 ## ✅ Đã hoàn thành
 
@@ -89,6 +89,16 @@
 - [x] Compile check: `compileDebugJavaWithJavac --no-daemon --offline` **BUILD SUCCESSFUL**
 - [x] Update `docs/firebase-schema.md` (v1.1)
 
+### Chốt lỗi & UI Polish + Release Build (30/11–01/12/2026)
+- [x] Chức năng 1.3a/b/c: Officer đăng ký mặt (`nav_face_enroll` mở thẳng `KycFaceEnrollFragment`), Tất toán sổ tiết kiệm (`SAVING_SETTLE` + nhãn `Đã tất toán` trên `SavingListFragment` & `SavingDetailFragment` & `AccountListFragment`), Nạp tiền tại quầy (`COUNTER_DEPOSIT` + `fromLabel`/`toLabel` + bypass eKYC officer)
+- [x] Sửa lỗi phân quyền chữ hoa/thường `role`: `AuthRepository` (`"customer"`) & `User.isOfficer()` (`"officer"`) khớp `firestore.rules`
+- [x] Thêm guard `!isAdded() || binding == null` chống NPE ở `KycCccdFragment`, `KycFaceEnrollFragment`, `CustomerProfileFragment`, `ProfileRequestsFragment`, `ProfileRequestDetailFragment`, `ChangePasswordFragment`, `ChangePinFragment`, `CreateCustomerFragment`, `OpenAccountFragment`, `TransactionHistoryFragment`
+- [x] UI Polish: `MoneyTextWatcher` + `DigitsKeyListener("0123456789.")` gắn đủ các màn nhập tiền (`Transfer`, `Withdraw`, `Interbank`, `VnPay`, `RateList`, `CustomerDetail`, `OpenAccount`)
+- [x] UI Polish: Component `view_error_retry.xml` + `ErrorStateView` nút Thử lại cho 8 màn danh sách (+ `reload*` ViewModel)
+- [x] UI Polish: Lịch sử giao dịch nhóm theo ngày (`Hôm nay`, `Hôm qua`, `dd/MM/yyyy`), icon loại GD, định dạng `−`/`+`
+- [x] UI Polish: Đổi tên app `TDTU Bank`, icon ngân hàng vector, bảng màu Dark Mode (`values-night/`), inline `setError` trên form & dialog
+- [x] Unit test JVM (`MoneyFormatterTest`, `SavingCalculatorTest`, `MortgageCalculatorTest`) + đồng bộ `docs/diagrams.md` & `docs/use-case.md`
+
 ---
 
 ## 🔧 Cần làm tiếp
@@ -100,14 +110,13 @@
   - `users/{uid_customer1}`: sửa `kycStatus` → `"PENDING"`
   - `kyc/{uid_customer1}`: xóa document chứa `PLACEHOLDER_EMBEDDING`
 
-### D5–D7 — Kiểm thử & Nộp bài
+### D5–D7 — Kiểm thử thiết bị & Nộp bài
 - [ ] **Chạy bản Debug trên emulator/máy thật**:
   - Đăng nhập Officer (`officer@bank.tdtu.vn`) → bấm **Nạp dữ liệu mẫu** (SeedData)
   - Đăng nhập `customer1` → làm eKYC thật → test xác thực khuôn mặt & chỉnh ngưỡng qua Logcat tag `FACE`
-  - Test luồng chuyển tiền < 10M (OTP) và ≥ 10M (Face + OTP), VNPay, tiết kiệm, khoản vay, hóa đơn, bản đồ, chatbot
-- [ ] **Điền API key** (`maps_api_key` trong `strings.xml` hoặc `local.properties`: `maps.apiKey`, `gemini.apiKey`, `smtp.*`, `vnp.*`)
-- [ ] **Build APK release mới** (`assembleRelease`) sau khi test xong + Commit & push lên GitHub
-- [ ] Viết báo cáo & nộp bài
+  - Test luồng chuyển tiền < 10M (OTP) và ≥ 10M (Face + OTP), VNPay, tiết kiệm + tất toán, nạp tại quầy, khoản vay, hóa đơn, bản đồ, chatbot
+- [ ] **(Tùy chọn)** Điền thêm `gemini.apiKey`, `smtp.*`, `vnp.*` trong `local.properties` nếu demo dịch vụ thật thay vì chế độ debug Logcat/giả lập (`maps.apiKey` đã điền)
+- [ ] Merge `Anh-wip` → `Anh` sau khi hài lòng, quay video demo & viết báo cáo nộp bài
 
 ---
 

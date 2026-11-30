@@ -17,6 +17,7 @@ import com.tdtu.mobilebanking.R;
 import com.tdtu.mobilebanking.common.DateUtils;
 import com.tdtu.mobilebanking.common.MoneyFormatter;
 import com.tdtu.mobilebanking.common.ui.AccountCardAdapter;
+import com.tdtu.mobilebanking.common.ui.ErrorStateView;
 import com.tdtu.mobilebanking.common.ui.ScreenHeader;
 import com.tdtu.mobilebanking.databinding.FragmentAccountListBinding;
 
@@ -53,6 +54,7 @@ public class MortgageListFragment extends Fragment {
         b.recycler.setAdapter(adapter);
 
         vm.getMyMortgages().observe(getViewLifecycleOwner(), list -> {
+            ErrorStateView.hide(b.errorView);
             long total = 0;
             List<AccountCardAdapter.CardItem> items = new ArrayList<>();
             for (MortgageInfo m : list) {
@@ -78,9 +80,13 @@ public class MortgageListFragment extends Fragment {
             adapter.submit(items);
         });
         vm.getError().observe(getViewLifecycleOwner(), msg -> {
+            if (msg == null) return;
             b.progress.setVisibility(View.GONE);
-            Toast.makeText(requireContext(), getString(R.string.common_error_format, msg),
-                    Toast.LENGTH_LONG).show();
+            b.emptyText.setVisibility(View.GONE);
+            ErrorStateView.show(b.errorView, msg, () -> {
+                b.progress.setVisibility(View.VISIBLE);
+                vm.reloadMyMortgages();
+            });
         });
         vm.loadMyMortgages();
     }

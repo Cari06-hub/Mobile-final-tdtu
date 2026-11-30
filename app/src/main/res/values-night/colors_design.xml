@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_app">@color/background</color>
+    <color name="text_primary">@color/on_surface</color>
+    <color name="success">#66BB6A</color>
+    <color name="row_done">#64748B</color>
+    <color name="row_next_bg">#3B2F1E</color>
+
+    <color name="md_theme_primary">@color/primary</color>
+    <color name="md_theme_error">@color/error</color>
+    <color name="md_theme_primaryContainer">#1E3A8A</color>
+    <color name="md_theme_onPrimaryContainer">#DBEAFE</color>
+</resources>

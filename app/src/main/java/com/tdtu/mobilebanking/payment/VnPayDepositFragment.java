@@ -22,6 +22,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.tdtu.mobilebanking.BuildConfig;
 import com.tdtu.mobilebanking.R;
 import com.tdtu.mobilebanking.common.MoneyFormatter;
+import com.tdtu.mobilebanking.common.MoneyTextWatcher;
 import com.tdtu.mobilebanking.common.TxNavigator;
 import com.tdtu.mobilebanking.common.model.TxRequest;
 import com.tdtu.mobilebanking.common.model.TxType;
@@ -65,6 +66,7 @@ public class VnPayDepositFragment extends Fragment {
         b.chip1m.setOnClickListener(v -> b.etAmount.setText("1000000"));
         b.chip5m.setOnClickListener(v -> b.etAmount.setText("5000000"));
         b.btnPay.setOnClickListener(v -> startDeposit());
+        MoneyTextWatcher.attach(b.etAmount);
 
         requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
                 new OnBackPressedCallback(true) {

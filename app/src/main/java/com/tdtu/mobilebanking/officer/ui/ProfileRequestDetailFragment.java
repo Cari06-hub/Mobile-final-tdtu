@@ -60,7 +60,7 @@ public class ProfileRequestDetailFragment extends Fragment {
         db.collection("profileRequests").document(requestId)
                 .get(Source.SERVER)
                 .addOnSuccessListener(reqDoc -> {
-                    if (!isAdded()) return;
+                    if (!isAdded() || binding == null) return;
                     customerUid = reqDoc.getString("uid");
                     Map<String, String> changes = (Map<String, String>) reqDoc.get("requestedChanges");
 
@@ -69,7 +69,7 @@ public class ProfileRequestDetailFragment extends Fragment {
                     db.collection("users").document(customerUid)
                             .get(Source.SERVER)
                             .addOnSuccessListener(userDoc -> {
-                                if (!isAdded()) return;
+                                if (!isAdded() || binding == null) return;
                                 setLoading(false);
 
                                 // Current values
@@ -87,9 +87,15 @@ public class ProfileRequestDetailFragment extends Fragment {
 
                                 binding.btnApprove.setOnClickListener(v -> approve(changes, view));
                                 binding.btnReject.setOnClickListener(v -> showRejectDialog(view));
+                            })
+                            .addOnFailureListener(e -> {
+                                if (!isAdded() || binding == null) return;
+                                setLoading(false);
+                                Toast.makeText(requireContext(), "Lỗi: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                             });
                 })
                 .addOnFailureListener(e -> {
+                    if (!isAdded() || binding == null) return;
                     setLoading(false);
                     Toast.makeText(requireContext(), "Lỗi: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 });
@@ -114,11 +120,13 @@ public class ProfileRequestDetailFragment extends Fragment {
 
         batch.commit()
                 .addOnSuccessListener(u -> {
+                    if (!isAdded() || binding == null) return;
                     setLoading(false);
                     Toast.makeText(requireContext(), "Đã duyệt yêu cầu", Toast.LENGTH_SHORT).show();
                     Navigation.findNavController(view).navigateUp();
                 })
                 .addOnFailureListener(e -> {
+                    if (!isAdded() || binding == null) return;
                     setLoading(false);
                     Toast.makeText(requireContext(), "Lỗi: " + e.getMessage(), Toast.LENGTH_LONG).show();
                 });
@@ -127,19 +135,22 @@ public class ProfileRequestDetailFragment extends Fragment {
     private void showRejectDialog(View view) {
         EditText etReason = new EditText(requireContext());
         etReason.setHint("Lý do từ chối");
-        new AlertDialog.Builder(requireContext())
+        AlertDialog dlg = new AlertDialog.Builder(requireContext())
                 .setTitle("Từ chối yêu cầu")
                 .setView(etReason)
-                .setPositiveButton("Xác nhận", (d, w) -> {
-                    String reason = etReason.getText().toString().trim();
-                    if (reason.isEmpty()) {
-                        Toast.makeText(requireContext(), "Vui lòng nhập lý do", Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                    reject(reason, view);
-                })
+                .setPositiveButton("Xác nhận", null)
                 .setNegativeButton("Hủy", null)
-                .show();
+                .create();
+        dlg.show();
+        dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String reason = etReason.getText().toString().trim();
+            if (reason.isEmpty()) {
+                etReason.setError("Vui lòng nhập lý do");
+                return;
+            }
+            dlg.dismiss();
+            reject(reason, view);
+        });
     }
 
     private void reject(String reason, View view) {
@@ -151,17 +162,20 @@ public class ProfileRequestDetailFragment extends Fragment {
                         "reviewedAt", FieldValue.serverTimestamp(),
                         "reason", reason)
                 .addOnSuccessListener(u -> {
+                    if (!isAdded() || binding == null) return;
                     setLoading(false);
                     Toast.makeText(requireContext(), "Đã từ chối yêu cầu", Toast.LENGTH_SHORT).show();
                     Navigation.findNavController(view).navigateUp();
                 })
                 .addOnFailureListener(e -> {
+                    if (!isAdded() || binding == null) return;
                     setLoading(false);
                     Toast.makeText(requireContext(), "Lỗi: " + e.getMessage(), Toast.LENGTH_LONG).show();
                 });
     }
 
     private void setLoading(boolean loading) {
+        if (binding == null) return;
         binding.progressBar.setVisibility(loading ? View.VISIBLE : View.GONE);
         binding.btnApprove.setEnabled(!loading);
         binding.btnReject.setEnabled(!loading);

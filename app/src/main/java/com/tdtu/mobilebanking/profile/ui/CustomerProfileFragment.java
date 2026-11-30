@@ -96,7 +96,7 @@ public class CustomerProfileFragment extends Fragment {
         db.collection("users").document(currentUser.getUid())
                 .get(Source.SERVER)
                 .addOnSuccessListener(doc -> {
-                    if (!isAdded()) return;
+                    if (!isAdded() || binding == null) return;
                     setLoading(false);
                     if (!doc.exists()) return;
 
@@ -123,15 +123,16 @@ public class CustomerProfileFragment extends Fragment {
                     binding.tvKycStatus.setText("KYC: " + (kycStatus != null ? kycStatus : "PENDING"));
                 })
                 .addOnFailureListener(e -> {
+                    if (!isAdded() || binding == null) return;
                     setLoading(false);
                     Toast.makeText(requireContext(), "Lỗi tải hồ sơ: " + e.getMessage(), Toast.LENGTH_LONG).show();
                 });
     }
 
     private void submitChanges() {
-        String newPhone = binding.etPhone.getText().toString().trim();
-        String newEmail = binding.etEmail.getText().toString().trim();
-        String newAddress = binding.etAddress.getText().toString().trim();
+        String newPhone = binding.etPhone.getText() == null ? "" : binding.etPhone.getText().toString().trim();
+        String newEmail = binding.etEmail.getText() == null ? "" : binding.etEmail.getText().toString().trim();
+        String newAddress = binding.etAddress.getText() == null ? "" : binding.etAddress.getText().toString().trim();
 
         boolean changed = !newPhone.equals(originalPhone)
                 || !newEmail.equals(originalEmail)
@@ -141,10 +142,17 @@ public class CustomerProfileFragment extends Fragment {
             Toast.makeText(requireContext(), "Không có thay đổi nào", Toast.LENGTH_SHORT).show();
             return;
         }
-        if (newPhone.isEmpty() || newEmail.isEmpty()) {
-            Toast.makeText(requireContext(), "Điện thoại và email không được để trống", Toast.LENGTH_SHORT).show();
+        binding.etPhone.setError(null);
+        binding.etEmail.setError(null);
+        if (newPhone.isEmpty()) {
+            binding.etPhone.setError("Số điện thoại không được để trống");
             return;
         }
+        if (newEmail.isEmpty() || !android.util.Patterns.EMAIL_ADDRESS.matcher(newEmail).matches()) {
+            binding.etEmail.setError("Email không hợp lệ");
+            return;
+        }
+        if (currentUser == null) return;
 
         setLoading(true);
 
@@ -163,18 +171,21 @@ public class CustomerProfileFragment extends Fragment {
 
         db.collection("profileRequests").add(request)
                 .addOnSuccessListener(ref -> {
+                    if (!isAdded() || binding == null) return;
                     setLoading(false);
                     Toast.makeText(requireContext(),
                             "Đã gửi yêu cầu. Nhân viên sẽ duyệt trong thời gian sớm nhất.",
                             Toast.LENGTH_LONG).show();
                 })
                 .addOnFailureListener(e -> {
+                    if (!isAdded() || binding == null) return;
                     setLoading(false);
                     Toast.makeText(requireContext(), "Lỗi gửi yêu cầu: " + e.getMessage(), Toast.LENGTH_LONG).show();
                 });
     }
 
     private void setLoading(boolean loading) {
+        if (binding == null) return;
         binding.progressBar.setVisibility(loading ? View.VISIBLE : View.GONE);
         binding.btnSave.setEnabled(!loading);
     }

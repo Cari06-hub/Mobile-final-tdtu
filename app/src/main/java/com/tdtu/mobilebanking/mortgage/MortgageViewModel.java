@@ -24,11 +24,21 @@ public class MortgageViewModel extends ViewModel {
 
     public void loadMyMortgages() {
         if (listReg != null) return;
+        error.setValue(null);
         listReg = repo.listenMyMortgages(callback(myMortgages));
+    }
+
+    public void reloadMyMortgages() {
+        if (listReg != null) {
+            listReg.remove();
+            listReg = null;
+        }
+        loadMyMortgages();
     }
 
     public void loadDetail(String accountId) {
         if (detailReg != null) return;
+        error.setValue(null);
         detailReg = repo.listenMortgage(accountId, callback(detail));
     }
 

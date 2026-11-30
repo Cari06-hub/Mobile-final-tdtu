@@ -82,5 +82,9 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:visibility="gone" />
+
+        <include
+            android:id="@+id/errorView"
+            layout="@layout/view_error_retry" />
     </FrameLayout>
 </LinearLayout>

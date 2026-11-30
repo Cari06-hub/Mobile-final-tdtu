@@ -5,7 +5,7 @@ import java.util.Date;
 
 public class User {
     public String uid;
-    public String role;         // CUSTOMER | OFFICER
+    public String role;         // customer | officer
     public String fullName;
     public String cccd;         // Số CCCD - bị khóa sau eKYC
     public String dob;          // Ngày sinh - bị khóa sau eKYC
@@ -21,6 +21,6 @@ public class User {
     }
 
     public boolean isOfficer() {
-        return "OFFICER".equals(role);
+        return "officer".equals(role);
     }
 }
