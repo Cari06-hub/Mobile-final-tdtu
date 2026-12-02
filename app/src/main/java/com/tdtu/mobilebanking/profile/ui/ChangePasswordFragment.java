@@ -6,6 +6,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -15,6 +16,7 @@ import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.EmailAuthProvider;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.tdtu.mobilebanking.R;
 import com.tdtu.mobilebanking.common.ui.ScreenHeader;
 import com.tdtu.mobilebanking.databinding.FragmentChangePasswordBinding;
@@ -23,6 +25,7 @@ import com.tdtu.mobilebanking.databinding.FragmentChangePasswordBinding;
 public class ChangePasswordFragment extends Fragment {
 
     private FragmentChangePasswordBinding binding;
+    private boolean forced;
 
     @Nullable
     @Override
@@ -37,6 +40,20 @@ public class ChangePasswordFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         ScreenHeader.bind(this, binding.header, R.string.profile_change_password);
+        forced = getArguments() != null && getArguments().getBoolean("forced", false);
+        if (forced) {
+            // Mật khẩu tạm: không cho vào app khi chưa đổi. Back = đăng xuất, quay về màn Đăng nhập.
+            Toast.makeText(requireContext(),
+                    "Bạn đang dùng mật khẩu tạm. Vui lòng đổi mật khẩu để tiếp tục.", Toast.LENGTH_LONG).show();
+            requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
+                    new OnBackPressedCallback(true) {
+                        @Override
+                        public void handleOnBackPressed() {
+                            FirebaseAuth.getInstance().signOut();
+                            Navigation.findNavController(view).popBackStack();
+                        }
+                    });
+        }
         binding.btnConfirm.setOnClickListener(v -> changePassword(view));
     }
 
@@ -79,9 +96,27 @@ public class ChangePasswordFragment extends Fragment {
                 .addOnSuccessListener(unused -> user.updatePassword(newPwd)
                         .addOnSuccessListener(u -> {
                             if (!isAdded() || binding == null) return;
-                            setLoading(false);
-                            Toast.makeText(requireContext(), "Đổi mật khẩu thành công", Toast.LENGTH_SHORT).show();
-                            Navigation.findNavController(view).navigateUp();
+                            // Tắt cờ mật khẩu tạm (rules chỉ cho khách đặt về false)
+                            FirebaseFirestore.getInstance().collection("users").document(user.getUid())
+                                    .update("mustChangePassword", false)
+                                    .addOnCompleteListener(t -> {
+                                        if (!isAdded() || binding == null) return;
+                                        if (forced && !t.isSuccessful()) {
+                                            setLoading(false);
+                                            Toast.makeText(requireContext(),
+                                                    "Đã đổi mật khẩu nhưng chưa cập nhật được hồ sơ. Vui lòng thử lại.",
+                                                    Toast.LENGTH_LONG).show();
+                                            return;
+                                        }
+                                        setLoading(false);
+                                        Toast.makeText(requireContext(), "Đổi mật khẩu thành công", Toast.LENGTH_SHORT).show();
+                                        if (forced) {
+                                            Navigation.findNavController(view)
+                                                    .navigate(R.id.action_force_change_to_home);
+                                        } else {
+                                            Navigation.findNavController(view).navigateUp();
+                                        }
+                                    });
                         })
                         .addOnFailureListener(e -> {
                             if (!isAdded() || binding == null) return;

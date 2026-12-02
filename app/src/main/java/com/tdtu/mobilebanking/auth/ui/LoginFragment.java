@@ -80,9 +80,11 @@ public class LoginFragment extends Fragment {
             if (result == null) return;
             switch (result.type) {
                 case SUCCESS:
-                    routeByRole(result.user.role);
+                    viewModel.consumeResult();
+                    route(result.user.role, result.user.mustChangePassword);
                     break;
                 case FAILURE:
+                    viewModel.consumeResult();
                     Snackbar.make(requireView(),
                             result.error != null ? result.error : getString(R.string.auth_error_wrong_credentials),
                             Snackbar.LENGTH_LONG).show();
@@ -95,14 +97,30 @@ public class LoginFragment extends Fragment {
     private void fetchRoleAndRoute() {
         binding.progressBar.setVisibility(View.VISIBLE);
         binding.btnLogin.setEnabled(false);
-        viewModel.fetchCurrentUserRole(role -> {
+        viewModel.fetchCurrentUserRole((role, mustChangePassword) -> {
             if (!isAdded()) return;
             requireActivity().runOnUiThread(() -> {
                 binding.progressBar.setVisibility(View.GONE);
                 binding.btnLogin.setEnabled(true);
-                if (role != null) routeByRole(role);
+                if (role != null) route(role, mustChangePassword);
+                else {
+                    // Không đọc được hồ sơ (đã signOut) → hiện form đăng nhập bình thường
+                    setupClickListeners();
+                    observeViewModel();
+                }
             });
         });
+    }
+
+    private void route(String role, boolean mustChangePassword) {
+        if (!isAdded()) return;
+        // AUTH-12: khách do officer tạo (mật khẩu tạm) phải đổi mật khẩu trước khi vào app
+        if (mustChangePassword && !"officer".equals(role)) {
+            Navigation.findNavController(requireView())
+                    .navigate(R.id.action_login_to_force_change_password);
+            return;
+        }
+        routeByRole(role);
     }
 
     private void routeByRole(String role) {
