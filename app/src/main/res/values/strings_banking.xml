@@ -66,4 +66,7 @@
     <string name="bot_input_hint">Hỏi về dịch vụ, hóa đơn, chi nhánh…</string>
     <string name="bot_send">Gửi</string>
     <string name="bot_open_route">Mở ngay →</string>
+    <string name="tx_otp_title">Nhập mã OTP</string>
+    <string name="pay_fee_label">Phí giao dịch</string>
+    <string name="pay_fee_free">Miễn phí</string>
 </resources>

@@ -1,13 +1,11 @@
 package com.tdtu.mobilebanking.transaction;
 
 import android.os.Bundle;
-import android.text.InputFilter;
-import android.text.InputType;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
-import android.widget.FrameLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
@@ -204,18 +202,14 @@ public class ConfirmTransactionFragment extends Fragment {
 
     private void showOtpDialog(String email) {
         setBusy(true, "Chờ nhập mã OTP...");
-        EditText input = new EditText(requireContext());
-        input.setInputType(InputType.TYPE_CLASS_NUMBER);
-        input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(6)});
-        input.setHint("Nhập 6 chữ số");
-        FrameLayout box = new FrameLayout(requireContext());
-        int pad = (int) (24 * getResources().getDisplayMetrics().density);
-        box.setPadding(pad, 0, pad, 0);
-        box.addView(input);
+        // Giao diện "Nhập mã Smart OTP" theo Figma (res/layout/dialog_otp.xml)
+        View box = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_otp, null, false);
+        EditText input = box.findViewById(R.id.etOtp);
+        TextView message = box.findViewById(R.id.tvOtpMessage);
+        message.setText("Mã xác thực đã gửi tới " + maskEmail(email)
+                + ". Mã có hiệu lực trong 60 giây.\nBản debug: xem Logcat tag OTP.");
 
         AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Nhập mã OTP")
-                .setMessage("Mã đã gửi tới " + maskEmail(email) + " (hiệu lực 60 giây).\nBản debug: xem Logcat tag OTP.")
                 .setView(box)
                 .setPositiveButton("Xác nhận", null)
                 .setNeutralButton("Gửi lại", null)

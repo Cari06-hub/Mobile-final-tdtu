@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma: "transferOtp · Nhập mã Smart OTP" - nội dung hộp thoại nhập OTP -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="24dp"
+    android:paddingTop="24dp"
+    android:paddingEnd="24dp"
+    android:paddingBottom="8dp">
+
+    <ImageView
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_sha_shield"
+        app:tint="@color/on_surface" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:fontFamily="@font/inter_semibold"
+        android:text="@string/tx_otp_title"
+        android:textColor="@color/on_surface"
+        android:textSize="24sp" />
+
+    <TextView
+        android:id="@+id/tvOtpMessage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:lineSpacingExtra="2dp"
+        android:textColor="@color/text_secondary"
+        android:textSize="13sp" />
+
+    <EditText
+        android:id="@+id/etOtp"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:layout_marginTop="20dp"
+        android:background="@drawable/bg_sha_otp_input"
+        android:fontFamily="@font/inter_semibold"
+        android:gravity="center"
+        android:hint="••••••"
+        android:importantForAutofill="no"
+        android:inputType="number"
+        android:letterSpacing="0.6"
+        android:maxLength="6"
+        android:textColor="@color/on_surface"
+        android:textColorHint="@color/sha_border"
+        android:textSize="26sp" />
+</LinearLayout>

@@ -46,6 +46,21 @@
         <item name="materialButtonStyle">@style/Widget.App.Button.Primary</item>
         <item name="textInputStyle">@style/Widget.App.TextInputLayout</item>
         <item name="materialCardViewStyle">@style/Widget.MB.Card</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.SHA.Dialog</item>
+    </style>
+
+    <!-- Hộp thoại: bo 24dp, nút chữ màu hồng đậm cho dễ đọc -->
+    <style name="ThemeOverlay.SHA.Dialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="colorPrimary">@color/sha_rose</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.SHA.Dialog</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.App.Button.Text</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.App.Button.Text</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.App.Button.Text</item>
+    </style>
+
+    <style name="ShapeAppearance.SHA.Dialog" parent="ShapeAppearance.MaterialComponents.MediumComponent">
+        <item name="cornerSize">24dp</item>
     </style>
 
     <style name="Theme.MobileBankingApp.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
