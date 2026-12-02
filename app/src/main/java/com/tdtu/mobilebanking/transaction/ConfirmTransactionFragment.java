@@ -21,6 +21,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.tdtu.mobilebanking.R;
 import com.tdtu.mobilebanking.common.BackNav;
 import com.tdtu.mobilebanking.common.MoneyFormatter;
@@ -109,11 +110,10 @@ public class ConfirmTransactionFragment extends Fragment {
             @Override
             public void onSuccess(Long threshold) {
                 if (!isAdded()) return;
-                // Nạp tại quầy: officer nhận tiền mặt trực tiếp, đã qua precheck role officer
-                // → không gửi OTP (email officer là tài khoản nội bộ, không phải của khách)
+                // Nạp tại quầy: chỉ officer được làm (precheck trả Long.MAX_VALUE khi là officer),
+                // bỏ qua khuôn mặt nhưng vẫn gửi OTP tới email của KHÁCH để khách xác nhận tại quầy
                 if (req.type == TxType.COUNTER_DEPOSIT) {
-                    // precheck trả Long.MAX_VALUE chỉ khi người dùng hiện tại là officer
-                    if (threshold == Long.MAX_VALUE) commit();
+                    if (threshold == Long.MAX_VALUE) sendOrReopenOtp();
                     else fail("Chỉ nhân viên ngân hàng mới được nạp tiền tại quầy.");
                     return;
                 }
@@ -152,12 +152,38 @@ public class ConfirmTransactionFragment extends Fragment {
     }
 
     private void sendOrReopenOtp() {
+        if (req.type == TxType.COUNTER_DEPOSIT) {
+            // OTP gửi tới email của khách sở hữu tài khoản nhận (không phải email officer)
+            String ownerId = meta("toOwnerId", null);
+            if (ownerId == null || ownerId.isEmpty()) {
+                fail("Không xác định được khách hàng để gửi OTP.");
+                return;
+            }
+            setBusy(true, "Đang lấy email khách hàng...");
+            FirebaseFirestore.getInstance().collection("users").document(ownerId).get()
+                    .addOnSuccessListener(doc -> {
+                        if (!isAdded()) return;
+                        String email = doc.getString("email");
+                        if (email == null || email.trim().isEmpty()) {
+                            fail("Khách hàng chưa có email để nhận OTP.");
+                        } else {
+                            sendOtpTo(email.trim());
+                        }
+                    })
+                    .addOnFailureListener(e -> {
+                        if (isAdded()) fail("Không lấy được email khách hàng: " + e.getMessage());
+                    });
+            return;
+        }
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null || user.getEmail() == null) {
             fail("Không tìm thấy email tài khoản để nhận OTP.");
             return;
         }
-        String email = user.getEmail();
+        sendOtpTo(user.getEmail());
+    }
+
+    private void sendOtpTo(String email) {
         if (otp.hasActiveSession(req.idempotencyKey)) {
             showOtpDialog(email);
             return;
