@@ -67,7 +67,10 @@ public class ProfileRequestAdapter extends RecyclerView.Adapter<ProfileRequestAd
             @SuppressWarnings("unchecked")
             Map<String, String> changes = (Map<String, String>) doc.get("requestedChanges");
             String uid = doc.getString("uid");
-            b.tvCustomerName.setText(uid != null ? "Khách: " + uid.substring(0, 8) + "..." : "Khách hàng");
+            String displayUid = uid != null && !uid.isEmpty()
+                    ? "Khách: " + (uid.length() > 8 ? uid.substring(0, 8) + "..." : uid)
+                    : "Khách hàng";
+            b.tvCustomerName.setText(displayUid);
             b.tvRequestType.setText("Yêu cầu sửa hồ sơ");
 
             Date createdAt = doc.getDate("createdAt");
