@@ -57,6 +57,10 @@ android {
         buildConfig true
     }
 
+    androidResources {
+        noCompress 'tflite'
+    }
+
     packaging {
         resources {
             excludes += '/META-INF/{AL2.0,LGPL2.1,LICENSE.md,LICENSE-notice.md,NOTICE.md}'        }
@@ -91,6 +95,9 @@ dependencies {
     // ML Kit
     implementation 'com.google.mlkit:face-detection:16.1.6'
     implementation 'com.google.mlkit:text-recognition:16.0.0'
+
+    // TensorFlow Lite (FaceNet on-device face recognition)
+    implementation 'org.tensorflow:tensorflow-lite:2.16.1'
 
     // JavaMail (OTP email)
     implementation 'com.sun.mail:android-mail:1.6.7'

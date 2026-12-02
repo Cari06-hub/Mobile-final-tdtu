@@ -354,9 +354,9 @@ package "officer" {
 package "kyc" {
 
   class FaceEmbeddingHelper {
-    + MODEL_NAME = "mlkit-contour-geometry-v2"
-    + DEFAULT_THRESHOLD = 0.60
-    + embed(Face) : float[]
+    + MODEL_NAME = "facenet-tflite-v1"
+    + DEFAULT_THRESHOLD = 0.55
+    + cropFace(Bitmap, Rect) : Bitmap
     + average(List<float[]>) : float[]
     + similarity(float[], float[]) : double
     + readEmbedding(DocumentSnapshot) : float[]
@@ -562,11 +562,11 @@ erDiagram
 
     KYC {
         string uid PK
-        array embedding "9 normalized ML Kit FaceContours"
+        array embedding "128-dim FaceNet L2-normalized embedding"
         string photoBase64 "JPEG <= 40KB Base64"
         string enrolledBy FK
-        string modelName "mlkit-contour-geometry-v2"
-        float threshold "0.60"
+        string modelName "facenet-tflite-v1"
+        float threshold "0.55"
         timestamp enrolledAt
     }
 
@@ -637,9 +637,9 @@ erDiagram
 ### `kyc/{uid}`
 | Field | Type | Ràng buộc | Ghi chú |
 |-------|------|-----------|---------|
-| embedding | array(float) | Normalized contours | ML Kit FaceContour geometry (`mlkit-contour-geometry-v2`) |
+| embedding | array(float) | 128-dim L2-normalized | FaceNet TFLite (`facenet-tflite-v1`) |
 | photoBase64 | string | ≤ 40KB JPEG | Spark plan — không dùng Firebase Storage |
-| threshold | float | default 0.60 | Độ tương đồng RMS cutoff cho verify |
+| threshold | float | default 0.55 | Ngưỡng cosine similarity cho verify |
 
 ---
 

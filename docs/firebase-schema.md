@@ -98,13 +98,13 @@ Mô tả: Dữ liệu eKYC của khách. Khách (khi đăng ký eKYC) hoặc Off
 | Field | Type | Mô tả |
 |-------|------|--------|
 | uid | string | UID khách hàng |
-| embedding | number[] | Vector tọa độ hình học chuẩn hóa từ ML Kit Face Contours |
+| embedding | number[] | Vector embedding 128 chiều L2-normalized từ FaceNet TFLite (`facenet.tflite`) |
 | photoBase64 | string | Ảnh khuôn mặt nén JPEG ≤ 40KB, Base64 |
 | cccdPhotoBase64 | string? | Ảnh CCCD nén, Base64 |
 | enrolledAt | timestamp | Thời điểm đăng ký |
 | enrolledBy | string | UID người thực hiện (khách hoặc officer) |
-| modelName | string | Tên phiên bản (`mlkit-contour-geometry-v2`) |
-| threshold | number | Ngưỡng tương đồng hình học (mặc định `0.60`) |
+| modelName | string | Tên phiên bản (`facenet-tflite-v1`) |
+| threshold | number | Ngưỡng cosine similarity (mặc định `0.55`) |
 
 ---
 

@@ -89,7 +89,7 @@ UC-OFF-09: Quản lý lãi suất tiết kiệm
 ```
 UC-KYC-01: Đăng ký khuôn mặt (Officer hỗ trợ)
   Actor: Officer + Customer
-  Flow: Officer mở Chi tiết khách → bấm Đăng ký khuôn mặt (nav_face_enroll) → CameraX chụp mặt (Liveness chớp mắt + 5 frames ML Kit Face Contours) → Lưu kyc/{uid} + set kycStatus=VERIFIED
+  Flow: Officer mở Chi tiết khách → bấm Đăng ký khuôn mặt (nav_face_enroll) → CameraX chụp mặt (Liveness chớp mắt ML Kit + 3 frames FaceNet TFLite 160x160) → Lưu kyc/{uid} + set kycStatus=VERIFIED
 
 UC-KYC-02: Chụp CCCD và xác minh (A7)
   Actor: Customer
@@ -98,7 +98,7 @@ UC-KYC-02: Chụp CCCD và xác minh (A7)
 UC-KYC-03: Xác thực khuôn mặt cho giao dịch lớn
   Actor: Customer
   Trigger: amount >= config/limits.highValueThreshold (10.000.000đ)
-  Flow: Mở camera → Liveness chớp mắt + 5 frames → So khớp hình học contour với kyc/{uid} → điểm ≥ threshold (0.60) → Pass/Fail (tối đa 3 lần)
+  Flow: Mở camera → Liveness chớp mắt + 3 frames FaceNet TFLite → So khớp cosine similarity với kyc/{uid} → điểm ≥ threshold (0.55) → Pass/Fail (tối đa 3 lần)
 
 UC-KYC-04: Yêu cầu sửa hồ sơ (Customer)
   Actor: Customer
