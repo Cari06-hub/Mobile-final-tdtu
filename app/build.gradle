@@ -27,6 +27,7 @@ android {
         buildConfigField "String", "VNP_HASH_SECRET", "\"${localProps.getProperty('vnp.hashSecret', '')}\""
         buildConfigField "String", "MAPS_API_KEY", "\"${localProps.getProperty('maps.apiKey', '')}\""
         buildConfigField "String", "GEMINI_API_KEY", "\"${localProps.getProperty('gemini.apiKey', '')}\""
+        buildConfigField "String", "GEMINI_MODEL", "\"${localProps.getProperty('gemini.model', '')}\""
     }
 
     signingConfigs {

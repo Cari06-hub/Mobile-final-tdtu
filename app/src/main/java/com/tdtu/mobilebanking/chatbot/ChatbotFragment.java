@@ -1,5 +1,6 @@
 package com.tdtu.mobilebanking.chatbot;
 
+import android.util.Log;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -53,6 +54,8 @@ import java.util.concurrent.Executors;
  * pay_phone, pay_bills, history, transfer, branches.
  */
 public class ChatbotFragment extends Fragment {
+
+    private static final String TAG = "CHATBOT";
 
     private static final String SYSTEM_PROMPT =
             "Bạn là trợ lý ảo của ứng dụng ngân hàng TDTU Bank. Trả lời bằng tiếng Việt, ngắn gọn, thân thiện. "
@@ -111,7 +114,7 @@ public class ChatbotFragment extends Fragment {
 
     private void askFirebaseVertexAi(String userMessage) {
         try {
-            GenerativeModel gm = FirebaseVertexAI.getInstance().generativeModel("gemini-2.0-flash");
+            GenerativeModel gm = FirebaseVertexAI.getInstance().generativeModel(geminiModels()[0]);
             GenerativeModelFutures model = GenerativeModelFutures.from(gm);
             Content prompt = new Content.Builder()
                     .addText(SYSTEM_PROMPT + "\nNgười dùng: " + userMessage)
@@ -137,56 +140,77 @@ public class ChatbotFragment extends Fragment {
         }
     }
 
+    /**
+     * Thứ tự model thử: gemini.model trong local.properties (nếu có) rồi các model dự phòng.
+     * Google ngừng model cũ khá nhanh (2.0/2.5-flash đã trả 404), nên gặp 404 thì thử model kế tiếp.
+     */
+    private static String[] geminiModels() {
+        String configured = BuildConfig.GEMINI_MODEL.trim();
+        String[] fallback = {"gemini-3.5-flash-lite", "gemini-3.8-flash"};
+        if (configured.isEmpty()) return fallback;
+        return new String[]{configured, fallback[0], fallback[1]};
+    }
+
     private void askGeminiRestApi(String userMessage) {
         io.execute(() -> {
-            HttpURLConnection conn = null;
+            String text = null;
             try {
-                String urlStr = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key="
-                        + BuildConfig.GEMINI_API_KEY.trim();
-                conn = (HttpURLConnection) new URL(urlStr).openConnection();
-                conn.setRequestMethod("POST");
-                conn.setConnectTimeout(8000);
-                conn.setReadTimeout(8000);
-                conn.setDoOutput(true);
-                conn.setRequestProperty("Content-Type", "application/json");
-
                 JSONObject part = new JSONObject().put("text", SYSTEM_PROMPT + "\nNgười dùng: " + userMessage);
                 JSONObject content = new JSONObject().put("parts", new JSONArray().put(part));
-                JSONObject payload = new JSONObject().put("contents", new JSONArray().put(content));
-
-                try (OutputStream os = conn.getOutputStream()) {
-                    os.write(payload.toString().getBytes(StandardCharsets.UTF_8));
+                byte[] payload = new JSONObject().put("contents", new JSONArray().put(content))
+                        .toString().getBytes(StandardCharsets.UTF_8);
+                for (String model : geminiModels()) {
+                    HttpURLConnection conn = null;
+                    try {
+                        URL url = new URL("https://generativelanguage.googleapis.com/v1beta/models/"
+                                + model + ":generateContent");
+                        conn = (HttpURLConnection) url.openConnection();
+                        conn.setRequestMethod("POST");
+                        conn.setConnectTimeout(8000);
+                        conn.setReadTimeout(15000);
+                        conn.setDoOutput(true);
+                        conn.setRequestProperty("Content-Type", "application/json");
+                        // Header thay cho ?key=: dùng được cho cả key AIza... lẫn key AQ. mới
+                        conn.setRequestProperty("x-goog-api-key", BuildConfig.GEMINI_API_KEY.trim());
+                        try (OutputStream os = conn.getOutputStream()) {
+                            os.write(payload);
+                        }
+                        int code = conn.getResponseCode();
+                        if (code == 404) {
+                            Log.w(TAG, "Model " + model + " không còn khả dụng, thử model kế tiếp");
+                            continue;
+                        }
+                        if (code != 200) {
+                            Log.w(TAG, "Gemini " + model + " trả HTTP " + code);
+                            break;
+                        }
+                        StringBuilder sb = new StringBuilder();
+                        try (BufferedReader br = new BufferedReader(
+                                new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
+                            String line;
+                            while ((line = br.readLine()) != null) sb.append(line);
+                        }
+                        text = new JSONObject(sb.toString()).getJSONArray("candidates")
+                                .getJSONObject(0)
+                                .getJSONObject("content")
+                                .getJSONArray("parts")
+                                .getJSONObject(0)
+                                .optString("text", "");
+                        Log.d(TAG, "Gemini trả lời bằng model " + model);
+                        break;
+                    } finally {
+                        if (conn != null) conn.disconnect();
+                    }
                 }
-                if (conn.getResponseCode() != 200) {
-                    mainHandler.post(() -> fallbackLocalAssistant(userMessage));
-                    return;
-                }
-                StringBuilder sb = new StringBuilder();
-                try (BufferedReader br = new BufferedReader(
-                        new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
-                    String line;
-                    while ((line = br.readLine()) != null) sb.append(line);
-                }
-                JSONObject root = new JSONObject(sb.toString());
-                String text = root.getJSONArray("candidates")
-                        .getJSONObject(0)
-                        .getJSONObject("content")
-                        .getJSONArray("parts")
-                        .getJSONObject(0)
-                        .optString("text", "");
-
-                mainHandler.post(() -> {
-                    if (b == null) return;
-                    if (text.trim().isEmpty()) fallbackLocalAssistant(userMessage);
-                    else finishBotResponse(text);
-                });
             } catch (Exception e) {
-                mainHandler.post(() -> {
-                    if (b != null) fallbackLocalAssistant(userMessage);
-                });
-            } finally {
-                if (conn != null) conn.disconnect();
+                Log.w(TAG, "Gọi Gemini thất bại", e);
             }
+            final String reply = text;
+            mainHandler.post(() -> {
+                if (b == null) return;
+                if (reply == null || reply.trim().isEmpty()) fallbackLocalAssistant(userMessage);
+                else finishBotResponse(reply);
+            });
         });
     }
 
