@@ -2,12 +2,12 @@
 <resources>
     <color name="bg_app">@color/background</color>
     <color name="text_primary">@color/on_surface</color>
-    <color name="success">#66BB6A</color>
-    <color name="row_done">#64748B</color>
-    <color name="row_next_bg">#3B2F1E</color>
+    <color name="success">#4CB58A</color>
+    <color name="row_done">#7D7179</color>
+    <color name="row_next_bg">#3A2731</color>
 
-    <color name="md_theme_primary">@color/primary</color>
+    <color name="md_theme_primary">@color/sha_rose</color>
     <color name="md_theme_error">@color/error</color>
-    <color name="md_theme_primaryContainer">#1E3A8A</color>
-    <color name="md_theme_onPrimaryContainer">#DBEAFE</color>
+    <color name="md_theme_primaryContainer">#3A2731</color>
+    <color name="md_theme_onPrimaryContainer">#F7E6EC</color>
 </resources>

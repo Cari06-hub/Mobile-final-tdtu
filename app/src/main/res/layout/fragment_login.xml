@@ -83,7 +83,7 @@
             android:layout_gravity="end"
             android:layout_marginTop="@dimen/spacing_sm"
             android:text="@string/auth_forgot_password"
-            android:textColor="@color/primary"
+            android:textColor="@color/sha_rose"
             android:clickable="true"
             android:focusable="true" />
 
@@ -111,7 +111,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_md"
             android:text="@string/auth_no_account"
-            android:textColor="@color/primary"
+            android:textColor="@color/sha_rose"
             android:clickable="true"
             android:focusable="true" />
 

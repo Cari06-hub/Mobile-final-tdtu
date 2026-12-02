@@ -8,26 +8,38 @@
 
     <!-- Thẻ bo góc 16dp, không padding sẵn (layout bên trong tự padding) -->
     <style name="Widget.MB.Card" parent="Widget.MaterialComponents.CardView">
-        <item name="cardCornerRadius">16dp</item>
+        <item name="cardCornerRadius">20dp</item>
         <item name="cardBackgroundColor">@color/surface</item>
-        <item name="cardElevation">1dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">@color/sha_border</item>
+        <item name="strokeWidth">1dp</item>
     </style>
 
     <style name="TextAppearance.MB.Amount" parent="TextAppearance.MaterialComponents.Headline5">
-        <item name="android:textStyle">bold</item>
+        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
         <item name="android:textColor">@color/primary_dark</item>
     </style>
 
     <style name="TextAppearance.MB.Title" parent="TextAppearance.MaterialComponents.Subtitle1">
-        <item name="android:textStyle">bold</item>
+        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
         <item name="android:textColor">@color/on_surface</item>
     </style>
 
     <style name="TextAppearance.MB.Label" parent="TextAppearance.MaterialComponents.Body2">
+        <item name="fontFamily">@font/inter_medium</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0</item>
         <item name="android:textColor">@color/text_secondary</item>
     </style>
 
     <style name="TextAppearance.MB.Value" parent="TextAppearance.MaterialComponents.Body1">
+        <item name="fontFamily">@font/inter_medium</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:letterSpacing">0</item>
         <item name="android:textColor">@color/on_surface</item>
     </style>
 </resources>

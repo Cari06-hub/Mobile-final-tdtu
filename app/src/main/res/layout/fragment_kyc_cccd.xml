@@ -83,6 +83,7 @@
                 style="@style/Widget.App.Button.Outlined"
                 android:textColor="@android:color/white"
                 xmlns:app="http://schemas.android.com/apk/res-auto"
+                app:backgroundTint="@android:color/transparent"
                 app:strokeColor="@android:color/white" />
 
             <com.google.android.material.button.MaterialButton

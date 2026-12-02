@@ -27,7 +27,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textAppearance="@style/TextAppearance.MB.Label"
-                android:textColor="@color/brand_primary_container" />
+                android:textColor="@color/brand_on_primary_muted" />
 
             <TextView
                 android:id="@+id/tvBalance"
@@ -42,7 +42,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_s"
-                android:textColor="@color/brand_primary_container"
+                android:textColor="@color/brand_on_primary_muted"
                 android:textSize="13sp" />
 
             <TextView
@@ -50,7 +50,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:textColor="@color/brand_primary_container"
+                android:textColor="@color/brand_on_primary_muted"
                 android:textSize="13sp" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>

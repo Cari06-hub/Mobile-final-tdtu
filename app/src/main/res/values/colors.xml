@@ -1,22 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Bảng màu SHA Bank, lấy từ frame "SHA · Composants réutilisables" trong Figma.
+    Giữ nguyên TÊN màu cũ (code Java và layout đang dùng), chỉ đổi giá trị.
+-->
 <resources>
-    <color name="primary">#1A56DB</color>
-    <color name="primary_dark">#1239A6</color>
-    <color name="primary_light">#E8F0FE</color>
-    <color name="accent">#00C853</color>
-    <color name="error">#D32F2F</color>
-    <color name="warning">#F57C00</color>
+    <color name="primary">#E7A1B2</color>          <!-- hồng SHA: nút chính -->
+    <color name="primary_dark">#171217</color>     <!-- đen SHA: chữ chính, số tiền -->
+    <color name="primary_light">#F7E6EC</color>    <!-- hồng nhạt: nút phụ, hộp thông báo -->
+    <color name="accent">#167451</color>           <!-- xanh: thành công / tiền vào -->
+    <color name="error">#B43C51</color>            <!-- đỏ đô: lỗi / tiền ra -->
+    <color name="warning">#B26A00</color>
     <color name="surface">#FFFFFF</color>
-    <color name="background">#F5F7FA</color>
-    <color name="on_primary">#FFFFFF</color>
-    <color name="on_surface">#1A1A2E</color>
-    <color name="text_secondary">#6B7280</color>
-    <color name="divider">#E5E7EB</color>
+    <color name="background">#F9F5F6</color>
+    <color name="on_primary">#171217</color>       <!-- chữ trên nút hồng (Figma dùng đen) -->
+    <color name="on_surface">#171217</color>
+    <color name="text_secondary">#756A73</color>
+    <color name="divider">#EDE5E9</color>
 
-    <!-- md_theme_primary/error/primaryContainer/onPrimaryContainer định nghĩa trong colors_design.xml (C1) -->
-    <!-- md_theme_* bổ sung chưa có trong colors_design.xml -->
-    <color name="md_theme_on_primary">#FFFFFF</color>
+    <!-- Token bổ sung của SHA -->
+    <color name="sha_rose">#91455C</color>         <!-- link, chữ nhấn -->
+    <color name="sha_border">#EDE5E9</color>       <!-- viền ô nhập, card -->
+    <color name="sha_card_dark">#171217</color>    <!-- card số dư màu đen -->
+    <color name="sha_on_card_muted">#CFC4CB</color><!-- chữ phụ trên card đen -->
+
+    <color name="md_theme_on_primary">#171217</color>
     <color name="md_theme_surface">#FFFFFF</color>
-    <color name="md_theme_background">#F5F7FA</color>
-    <color name="md_theme_on_surface">#1A1A2E</color>
+    <color name="md_theme_background">#F9F5F6</color>
+    <color name="md_theme_on_surface">#171217</color>
 </resources>

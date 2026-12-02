@@ -13,11 +13,11 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnBack"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
+            style="@style/Widget.App.Button.Text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="← Quay lại"
-            android:textColor="@color/primary" />
+            android:textColor="@color/sha_rose" />
 
         <TextView
             android:layout_width="wrap_content"
