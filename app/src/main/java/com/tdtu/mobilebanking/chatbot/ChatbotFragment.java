@@ -3,6 +3,7 @@ package com.tdtu.mobilebanking.chatbot;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -53,6 +54,14 @@ import java.util.concurrent.Executors;
  * pay_phone, pay_bills, history, transfer, branches.
  */
 public class ChatbotFragment extends Fragment {
+
+    private static final String TAG = "BOT";
+    private static final String VERTEX_MODEL = "gemini-2.5-flash";
+    private static final String[] GEMINI_REST_MODELS = {
+            "gemini-2.5-flash",
+            "gemini-3.5-flash-lite",
+            "gemini-3-flash-preview"
+    };
 
     private static final String SYSTEM_PROMPT =
             "Bạn là trợ lý ảo của ứng dụng ngân hàng TDTU Bank. Trả lời bằng tiếng Việt, ngắn gọn, thân thiện. "
@@ -111,7 +120,7 @@ public class ChatbotFragment extends Fragment {
 
     private void askFirebaseVertexAi(String userMessage) {
         try {
-            GenerativeModel gm = FirebaseVertexAI.getInstance().generativeModel("gemini-2.0-flash");
+            GenerativeModel gm = FirebaseVertexAI.getInstance().generativeModel(VERTEX_MODEL);
             GenerativeModelFutures model = GenerativeModelFutures.from(gm);
             Content prompt = new Content.Builder()
                     .addText(SYSTEM_PROMPT + "\nNgười dùng: " + userMessage)
@@ -129,78 +138,124 @@ public class ChatbotFragment extends Fragment {
                         fallbackLocalAssistant(userMessage);
                     }
                 } catch (Exception e) {
+                    Log.w(TAG, "VertexAI failed: " + e.getMessage());
                     fallbackLocalAssistant(userMessage);
                 }
             }, ContextCompat.getMainExecutor(requireContext()));
         } catch (Exception e) {
+            Log.w(TAG, "VertexAI init failed: " + e.getMessage());
             fallbackLocalAssistant(userMessage);
         }
     }
 
     private void askGeminiRestApi(String userMessage) {
+        String apiKey = BuildConfig.GEMINI_API_KEY.trim();
         io.execute(() -> {
-            HttpURLConnection conn = null;
-            try {
-                String urlStr = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key="
-                        + BuildConfig.GEMINI_API_KEY.trim();
-                conn = (HttpURLConnection) new URL(urlStr).openConnection();
-                conn.setRequestMethod("POST");
-                conn.setConnectTimeout(8000);
-                conn.setReadTimeout(8000);
-                conn.setDoOutput(true);
-                conn.setRequestProperty("Content-Type", "application/json");
-
-                JSONObject part = new JSONObject().put("text", SYSTEM_PROMPT + "\nNgười dùng: " + userMessage);
-                JSONObject content = new JSONObject().put("parts", new JSONArray().put(part));
-                JSONObject payload = new JSONObject().put("contents", new JSONArray().put(content));
-
-                try (OutputStream os = conn.getOutputStream()) {
-                    os.write(payload.toString().getBytes(StandardCharsets.UTF_8));
+            String replyText = null;
+            for (String modelName : GEMINI_REST_MODELS) {
+                RestResult result = requestGeminiModel(apiKey, modelName, userMessage);
+                if (result.text != null && !result.text.trim().isEmpty()) {
+                    replyText = result.text;
+                    break;
                 }
-                if (conn.getResponseCode() != 200) {
-                    mainHandler.post(() -> fallbackLocalAssistant(userMessage));
-                    return;
+                if (result.authDenied) {
+                    break;
                 }
-                StringBuilder sb = new StringBuilder();
-                try (BufferedReader br = new BufferedReader(
-                        new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
-                    String line;
-                    while ((line = br.readLine()) != null) sb.append(line);
-                }
-                JSONObject root = new JSONObject(sb.toString());
-                String text = root.getJSONArray("candidates")
-                        .getJSONObject(0)
-                        .getJSONObject("content")
-                        .getJSONArray("parts")
-                        .getJSONObject(0)
-                        .optString("text", "");
-
-                mainHandler.post(() -> {
-                    if (b == null) return;
-                    if (text.trim().isEmpty()) fallbackLocalAssistant(userMessage);
-                    else finishBotResponse(text);
-                });
-            } catch (Exception e) {
-                mainHandler.post(() -> {
-                    if (b != null) fallbackLocalAssistant(userMessage);
-                });
-            } finally {
-                if (conn != null) conn.disconnect();
             }
+            final String finalReply = replyText;
+            mainHandler.post(() -> {
+                if (b == null) return;
+                if (finalReply == null || finalReply.trim().isEmpty()) {
+                    fallbackLocalAssistant(userMessage);
+                } else {
+                    finishBotResponse(finalReply);
+                }
+            });
         });
+    }
+
+    private RestResult requestGeminiModel(String apiKey, String modelName, String userMessage) {
+        HttpURLConnection conn = null;
+        try {
+            String urlStr = "https://generativelanguage.googleapis.com/v1beta/models/"
+                    + modelName + ":generateContent?key=" + apiKey;
+            conn = (HttpURLConnection) new URL(urlStr).openConnection();
+            conn.setRequestMethod("POST");
+            conn.setConnectTimeout(8000);
+            conn.setReadTimeout(8000);
+            conn.setDoOutput(true);
+            conn.setRequestProperty("Content-Type", "application/json");
+
+            JSONObject part = new JSONObject().put("text", SYSTEM_PROMPT + "\nNgười dùng: " + userMessage);
+            JSONObject content = new JSONObject().put("parts", new JSONArray().put(part));
+            JSONObject payload = new JSONObject().put("contents", new JSONArray().put(content));
+
+            try (OutputStream os = conn.getOutputStream()) {
+                os.write(payload.toString().getBytes(StandardCharsets.UTF_8));
+            }
+            int code = conn.getResponseCode();
+            if (code != 200) {
+                Log.w(TAG, "Gemini REST [" + modelName + "] HTTP " + code);
+                return new RestResult(null, code == 401 || code == 403);
+            }
+            StringBuilder sb = new StringBuilder();
+            try (BufferedReader br = new BufferedReader(
+                    new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = br.readLine()) != null) sb.append(line);
+            }
+            JSONObject root = new JSONObject(sb.toString());
+            String text = root.getJSONArray("candidates")
+                    .getJSONObject(0)
+                    .getJSONObject("content")
+                    .getJSONArray("parts")
+                    .getJSONObject(0)
+                    .optString("text", "");
+            return new RestResult(text, false);
+        } catch (Exception e) {
+            Log.w(TAG, "Gemini REST [" + modelName + "] error: " + e.getMessage());
+            return new RestResult(null, false);
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
     }
 
     private void finishBotResponse(String raw) {
         b.progress.setVisibility(View.GONE);
         b.btnSend.setEnabled(true);
-        String cleaned = raw.replace("```json", "").replace("```", "").trim();
+        BotResponse parsed = parseBotResponse(raw);
+        addBotMessage(parsed.reply, parsed.route);
+    }
+
+    static BotResponse parseBotResponse(String raw) {
+        String cleaned = raw == null ? "" : raw.replace("```json", "").replace("```", "").trim();
         try {
             JSONObject json = new JSONObject(cleaned);
             String reply = json.optString("reply", cleaned);
             String route = json.optString("route", "none");
-            addBotMessage(reply, route);
+            return new BotResponse(reply, route);
         } catch (JSONException e) {
-            addBotMessage(cleaned, "none");
+            return new BotResponse(cleaned, "none");
+        }
+    }
+
+    private static final class RestResult {
+        final String text;
+        final boolean authDenied;
+
+        RestResult(String text, boolean authDenied) {
+            this.text = text;
+            this.authDenied = authDenied;
+        }
+    }
+
+    static final class BotResponse {
+        final String reply;
+        final String route;
+
+        BotResponse(String reply, String route) {
+            this.reply = reply;
+            this.route = route;
         }
     }
 

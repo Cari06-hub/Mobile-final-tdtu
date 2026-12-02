@@ -40,7 +40,7 @@ rectangle "Customer Profile (A5)" {
 rectangle "eKYC (A4, A7)" {
   usecase "UC-20\nChụp CCCD\n(ML Kit OCR)" as UC20
   usecase "UC-21\nXác minh CCCD\nvới hồ sơ" as UC21
-  usecase "UC-22\nĐăng ký khuôn mặt\n(Liveness + Contour)" as UC22
+  usecase "UC-22\nĐăng ký khuôn mặt\n(Liveness + FaceNet TFLite)" as UC22
   usecase "UC-23\nXác thực khuôn mặt\n(giao dịch >= 10M)" as UC23
 }
 
@@ -653,3 +653,187 @@ erDiagram
 | `accounts` | `ownerId` ASC | `type` ASC | — | Composite | List tài khoản theo loại |
 
 > **Tạo index**: Firestore Console → **Indexes** tab → **Composite** → Add index
+
+---
+
+## 6. Architecture & Component Diagram
+
+> Render bằng PlantUML (paste vào https://www.plantuml.com/plantuml/uml/)
+
+```plantuml
+@startuml MobileBankingArchitecture
+top to bottom direction
+skinparam componentStyle rectangle
+skinparam packageStyle frame
+
+package "Presentation Layer (Single-Activity + Navigation Component)" {
+  [MainActivity\n(nav_root.xml + BottomNav + DeepLink)] as MainAct
+  package "Auth & Profile (Dev A)" {
+    [Login / Register / ForgotPassword\n(nav_auth)] as AuthUI
+    [CustomerProfile / ChangePassword / ChangePin] as ProfileUI
+  }
+  package "Officer & eKYC (Dev A)" {
+    [OfficerHome / CustomerDetail\nOpenAccount / ProfileRequests] as OfficerUI
+    [KycCccdFragment\nKycFaceEnroll / KycFaceVerify] as KycUI
+  }
+  package "Banking Core & Payments (Dev B)" {
+    [AccountList / CheckingDetail\nTransfer / Withdraw / History] as AccountUI
+    [ConfirmTransactionFragment\n(Facade Pipeline)] as ConfirmUI
+    [VnPayDepositFragment\n(WebView Return Handler)] as VnPayUI
+  }
+  package "Saving, Mortgage & Utilities (Dev C)" {
+    [SavingList / SavingDetail / Rates\nMortgageList / MortgageDetail] as FinanceUI
+    [BillPayment / PhoneTopup\nCheckout / InterbankTransfer] as UtilityUI
+    [BranchMapFragment\nChatbotFragment] as SmartUI
+  }
+}
+
+package "Domain & Application Services (MVVM + Repository)" {
+  package "Shared Contracts (common/contract)" {
+    interface KycVerifier
+    interface OtpService
+    interface AccountRepository
+    interface TransactionService
+    component "TxNavigator & DeepLinkRouter" as Router
+  }
+  [AuthRepository & AuthViewModel] as AuthRepo
+  [OfficerKycHelper] as OfficerRepo
+  [FaceCaptureController\n& FaceEmbeddingHelper] as FaceEngine
+  [RealKycVerifier] as RealKyc
+  [TransactionRepository] as TxRepo
+  [EmailOtpService] as OtpSvc
+  [VnPayHelper\n(HMAC-SHA512)] as VnPayLib
+  [SavingViewModel & SavingCalculator\nMortgageViewModel & MortgageCalculator] as CalcVM
+}
+
+package "On-Device AI & External Services" {
+  database "assets/facenet.tflite\n(TFLite Interpreter + XNNPACK)" as TFLite
+  cloud "ML Kit\nFace Detection & Text OCR" as MLKit
+  cloud "Firebase Auth" as FBAuth
+  database "Cloud Firestore\n(+ firestore.rules)" as Firestore
+  cloud "Gmail SMTP\n(JavaMail TLS)" as SMTP
+  cloud "VNPay Sandbox\nGateway" as VNPay
+  cloud "Google Maps SDK\n& Routes API (WALK)" as GMaps
+  cloud "Gemini REST API /\nFirebase AI Logic" as Gemini
+}
+
+MainAct --> AuthUI
+MainAct --> OfficerUI
+MainAct --> AccountUI
+MainAct --> FinanceUI
+MainAct --> SmartUI
+SmartUI ..> Router : bankapp://navigate/*
+
+AuthUI --> AuthRepo
+ProfileUI --> OfficerRepo
+OfficerUI --> OfficerRepo
+KycUI --> FaceEngine
+KycUI --> MLKit
+AccountUI --> Router
+UtilityUI --> Router
+FinanceUI --> CalcVM
+FinanceUI --> Router
+VnPayUI --> VnPayLib
+VnPayUI --> Router
+
+Router --> ConfirmUI : TxRequest (Serializable)
+ConfirmUI --> TxRepo
+ConfirmUI --> KycVerifier
+ConfirmUI --> OtpService
+RealKyc ..|> KycVerifier
+RealKyc --> KycUI
+OtpSvc ..|> OtpService
+
+FaceEngine --> MLKit
+FaceEngine --> TFLite
+AuthRepo --> FBAuth
+AuthRepo --> Firestore
+OfficerRepo --> FBAuth
+OfficerRepo --> Firestore
+TxRepo --> Firestore
+CalcVM --> Firestore
+OtpSvc --> SMTP
+VnPayUI --> VNPay
+SmartUI --> GMaps
+SmartUI --> Gemini
+@enduml
+```
+
+### Bảng giải thích lựa chọn công nghệ (Ch.1 Báo cáo)
+
+| Thành phần | Công nghệ sử dụng | Lý do lựa chọn |
+|---|---|---|
+| Giao diện & Điều hướng | Android Java, XML ViewBinding, Single-Activity + Navigation Component | Ổn định, compile nhanh, chia tách graph độc lập (`nav_auth`, `nav_customer`, `nav_officer`, `nav_kyc`) theo package-by-feature giúp 3 thành viên tránh conflict |
+| Kiến trúc & Pattern | MVVM + Repository + Facade (`ConfirmTransactionFragment`) + Đa hình (`Account`) + Interface (`KycVerifier`, `OtpService`) | Mọi luồng tiền đi qua một cửa giao dịch duy nhất (`TxRequest`), tách biệt hợp đồng giúp ghép nối song song và viết unit test JVM cho logic tính lãi/trả nợ/tiền tệ |
+| Backend & Phân quyền | Firebase Auth + Cloud Firestore + Security Rules | Miễn phí trên gói Spark; `db.runTransaction` đảm bảo tính nguyên tử cộng/trừ số dư kèm idempotency (`lastTxId`) và kiểm soát quyền ở server qua Rules |
+| eKYC Khuôn mặt & CCCD | CameraX + ML Kit (OCR + Face Detection) + FaceNet (`facenet.tflite`, TFLite + XNNPACK) | Chạy 100% trên thiết bị (on-device): ML Kit lo liveness chớp mắt + crop mặt chuẩn, FaceNet trích xuất vector 128 chiều huấn luyện bằng *triplet loss* và so khớp cosine similarity |
+| Bản đồ & Tìm đường | Google Maps SDK + Routes API (`WALK`) + Haversine | Lọc nhanh 3 chi nhánh gần nhất bằng Haversine trước khi gọi Routes API (`computeRoutes`) thay thế cho Directions API đã legacy |
+| Chatbot AI | Gemini REST API (`gemini-2.5-flash` / fallback) + Firebase AI Logic + Local Intent Fallback | Hỗ trợ JSON `{reply, route}` điều hướng thẳng tới 5 màn hình qua `DeepLinkRouter` và tự lùi về phân tích ý định cục bộ khi thiếu kết nối/key |
+
+---
+
+## 7. Sequence Diagram — Chuyển tiền nội bộ giá trị cao (eKYC FaceNet + OTP + Commit)
+
+> Render bằng PlantUML (paste vào https://www.plantuml.com/plantuml/uml/)
+
+```plantuml
+@startuml HighValueTransferSequence
+autonumber
+actor Customer
+participant "TransferFragment" as Transfer
+participant "ConfirmTransactionFragment" as Confirm
+participant "TransactionRepository" as TxRepo
+participant "RealKycVerifier" as Verifier
+participant "KycFaceVerifyFragment\n& FaceCaptureController" as FaceUI
+participant "FaceEmbeddingHelper\n(facenet.tflite)" as FaceNet
+participant "EmailOtpService" as Otp
+database "Cloud Firestore" as DB
+
+Customer -> Transfer : Nhập STK đích, số tiền (>= 10M), bấm Chuyển
+Transfer -> Transfer : Lookup accountDirectory/{accountNumber}
+Transfer -> Confirm : Điều hướng kèm TxRequest(idempotencyKey, amount)
+
+Confirm -> TxRepo : precheck(TxRequest)
+TxRepo -> DB : Đọc users/{uid}, config/limits, accounts/{fromId}
+DB --> TxRepo : kycStatus == VERIFIED, highValueThreshold, balance, dailyLimit
+TxRepo --> Confirm : onSuccess(threshold)
+
+alt amount >= threshold (giao dịch giá trị cao)
+  Confirm -> Verifier : verify(Confirm, callback)
+  Verifier -> DB : Đọc kyc/{uid} (Source.SERVER)
+  DB --> Verifier : embedding(128), modelName="facenet-tflite-v1", threshold=0.55
+  Verifier -> FaceUI : Mở màn nav_face_verify
+  Customer -> FaceUI : Nhìn thẳng + chớp mắt (ML Kit Liveness)
+  FaceUI -> FaceNet : Cắt 3 khung mặt 160x160 -> chạy Interpreter -> average + L2
+  FaceNet --> FaceUI : embedding mới (128 số)
+  FaceUI -> FaceNet : similarity(enrolled, embedding) [Cosine]
+  FaceNet --> FaceUI : score
+  alt score >= threshold (tối đa 3 lần thử)
+    FaceUI --> Verifier : FragmentResult(ok = true)
+    Verifier --> Confirm : onResult(true)
+  else Sai >= 3 lần hoặc hủy
+    FaceUI --> Verifier : FragmentResult(ok = false)
+    Verifier --> Confirm : Dừng giao dịch, giữ nguyên số dư
+  end
+end
+
+Confirm -> Otp : sendOtp(idempotencyKey, amount, email)
+Otp -> Otp : Sinh OTP 6 số, hash SHA-256(code|key|amount), TTL 60s
+Otp --> Customer : Gửi Gmail SMTP (hoặc Logcat tag OTP ở bản debug)
+Confirm -> Customer : Hiện hộp thoại nhập OTP
+
+Customer -> Confirm : Nhập 6 chữ số + bấm Xác nhận
+Confirm -> Otp : verifyOtp(idempotencyKey, otpInput)
+alt OTP đúng trong 60s (sai < 3 lần)
+  Otp --> Confirm : onSuccess()
+  Confirm -> TxRepo : commit(TxRequest)
+  TxRepo -> DB : runTransaction(Source: -amount, Dest: +amount,\nlastTxId = idempotencyKey, tạo transactions/{idempotencyKey})
+  DB --> TxRepo : Commit thành công (đối chiếu Firestore Rules)
+  TxRepo --> Confirm : onSuccess(txId)
+  Confirm --> Customer : Hiện biên lai giao dịch thành công
+else OTP sai 3 lần / hết hạn
+  Otp --> Confirm : OTP_FAILED / OTP_LOCKED / OTP_EXPIRED
+  Confirm --> Customer : Hủy giao dịch, số dư không đổi
+end
+@enduml
+```
