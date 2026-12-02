@@ -1,42 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Figma: "login · Đăng nhập" (SHA Bank). Giữ nguyên các id mà LoginFragment dùng. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="@color/surface"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="@dimen/spacing_lg"
-        android:gravity="center_horizontal">
+        android:paddingStart="24dp"
+        android:paddingTop="40dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="24dp">
 
-        <!-- Logo / Icon -->
-        <ImageView
-            android:layout_width="80dp"
-            android:layout_height="80dp"
-            android:layout_marginTop="@dimen/spacing_xxl"
-            android:src="@mipmap/ic_launcher_round"
-            android:contentDescription="App logo" />
+        <!-- Logo chữ SHA BANK -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/inter_bold"
+                android:includeFontPadding="false"
+                android:text="SHA"
+                android:textColor="@color/on_surface"
+                android:textSize="36sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_marginTop="6dp"
+                android:fontFamily="@font/inter_semibold"
+                android:text="BANK"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:fontFamily="@font/inter_semibold"
+            android:lineSpacingExtra="4dp"
+            android:text="Ngân hàng của bạn,\ntheo cách của bạn."
+            android:textColor="@color/on_surface"
+            android:textSize="30sp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_md"
-            android:text="@string/auth_login_title"
-            android:textSize="@dimen/text_header"
-            android:textStyle="bold"
-            android:textColor="@color/on_surface" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_xs"
+            android:layout_marginTop="12dp"
             android:text="@string/auth_login_subtitle"
-            android:textSize="@dimen/text_md"
-            android:textColor="@color/text_secondary" />
+            android:textColor="@color/text_secondary"
+            android:textSize="15sp" />
 
         <!-- Email -->
         <com.google.android.material.textfield.TextInputLayout
@@ -44,76 +66,126 @@
             style="@style/Widget.App.TextInputLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_xl"
-            android:hint="@string/auth_email_hint"
-            app:startIconDrawable="@android:drawable/ic_dialog_email">
+            android:layout_marginTop="28dp"
+            android:hint="@string/auth_email_hint">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etEmail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:fontFamily="@font/inter_medium"
+                android:imeOptions="actionNext"
                 android:inputType="textEmailAddress"
-                android:imeOptions="actionNext" />
+                android:minHeight="60dp"
+                android:textSize="15sp" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Password -->
+        <!-- Mật khẩu -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilPassword"
             style="@style/Widget.App.TextInputLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_md"
+            android:layout_marginTop="16dp"
             android:hint="@string/auth_password_hint"
-            app:startIconDrawable="@android:drawable/ic_lock_idle_lock"
             app:endIconMode="password_toggle">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etPassword"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:fontFamily="@font/inter_medium"
+                android:imeOptions="actionDone"
                 android:inputType="textPassword"
-                android:imeOptions="actionDone" />
+                android:minHeight="60dp"
+                android:textSize="15sp" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Forgot Password -->
+        <!-- Quên mật khẩu -->
         <TextView
             android:id="@+id/tvForgotPassword"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="end"
-            android:layout_marginTop="@dimen/spacing_sm"
-            android:text="@string/auth_forgot_password"
-            android:textColor="@color/sha_rose"
+            android:layout_marginTop="12dp"
+            android:background="?attr/selectableItemBackground"
             android:clickable="true"
-            android:focusable="true" />
+            android:focusable="true"
+            android:fontFamily="@font/inter_semibold"
+            android:padding="4dp"
+            android:text="@string/auth_forgot_password"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp" />
 
-        <!-- Progress -->
         <ProgressBar
             android:id="@+id/progressBar"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_md"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:indeterminateTint="@color/sha_rose"
             android:visibility="gone" />
 
-        <!-- Login Button -->
+        <!-- Nút đăng nhập -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnLogin"
             style="@style/Widget.App.Button.Primary"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="@dimen/spacing_lg"
+            android:layout_height="52dp"
+            android:layout_marginTop="20dp"
             android:text="@string/auth_btn_login" />
 
-        <!-- Register link -->
+        <!-- Đăng ký -->
         <TextView
             android:id="@+id/tvRegister"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_md"
-            android:text="@string/auth_no_account"
-            android:textColor="@color/sha_rose"
+            android:layout_marginTop="20dp"
+            android:background="?attr/selectableItemBackground"
             android:clickable="true"
-            android:focusable="true" />
+            android:focusable="true"
+            android:fontFamily="@font/inter_medium"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:text="@string/auth_no_account"
+            android:textColor="@color/on_surface"
+            android:textSize="13sp" />
+
+        <!-- Thông báo bảo mật -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_sha_notice"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_sha_shield"
+                app:tint="@color/text_secondary" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:text="SHA Bank không yêu cầu cung cấp mật khẩu hoặc OTP qua điện thoại."
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:fontFamily="@font/inter_medium"
+            android:text="Trợ giúp  •  1900 1908"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp" />
 
     </LinearLayout>
 </ScrollView>

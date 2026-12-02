@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon "logout" xuất từ Figma SHA Bank. Đổi màu bằng app:tint / android:tint. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48"
+    android:tint="?attr/colorOnSurface">
+    <path
+        android:pathData="M20 6H6V42H20M16 24H44M34 34L44 24L34 14"
+        android:strokeColor="#FF171217"
+        android:strokeWidth="1.65"
+        android:fillColor="#00000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

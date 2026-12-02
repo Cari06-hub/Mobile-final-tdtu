@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon "wallet" xuất từ Figma SHA Bank. Đổi màu bằng app:tint / android:tint. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="22dp"
+    android:height="22dp"
+    android:viewportWidth="22"
+    android:viewportHeight="22"
+    android:tint="?attr/colorOnSurface">
+    <path
+        android:pathData="M2.75 5.5H18.3333V10.0833M2.75 5.5V18.3333H18.3333V14.6667M2.75 5.5V2.75H15.5833M18.3333 10.0833V14.6667M18.3333 10.0833H13.75V14.6667H18.3333M18.3333 10.0833H19.25V14.6667H18.3333"
+        android:strokeColor="#FF171217"
+        android:strokeWidth="1.65"
+        android:fillColor="#00000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

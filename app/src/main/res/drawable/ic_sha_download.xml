@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon "download" xuất từ Figma SHA Bank. Đổi màu bằng app:tint / android:tint. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="18dp"
+    android:height="18dp"
+    android:viewportWidth="18"
+    android:viewportHeight="18"
+    android:tint="?attr/colorOnSurface">
+    <path
+        android:pathData="M9 1.5V12M13.5 7.5L9 12L4.5 7.5M2.25 12.75V16.5H15.75V12.75"
+        android:strokeColor="#FF171217"
+        android:strokeWidth="1.65"
+        android:fillColor="#00000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

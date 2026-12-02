@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon "transfer" xuất từ Figma SHA Bank. Đổi màu bằng app:tint / android:tint. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="22dp"
+    android:height="22dp"
+    android:viewportWidth="22"
+    android:viewportHeight="22"
+    android:tint="?attr/colorOnSurface">
+    <path
+        android:pathData="M2.75 6.41667H18.3333L14.6667 2.75M19.25 15.5833H3.66667L7.33333 19.25"
+        android:strokeColor="#FF171217"
+        android:strokeWidth="1.65"
+        android:fillColor="#00000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon "grid" xuất từ Figma SHA Bank. Đổi màu bằng app:tint / android:tint. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="22dp"
+    android:height="22dp"
+    android:viewportWidth="22"
+    android:viewportHeight="22"
+    android:tint="?attr/colorOnSurface">
+    <path
+        android:pathData="M2.75 2.75H8.25V8.25H2.75V2.75ZM13.75 2.75H19.25V8.25H13.75V2.75ZM2.75 13.75H8.25V19.25H2.75V13.75ZM13.75 13.75H19.25V19.25H13.75V13.75Z"
+        android:strokeColor="#FF171217"
+        android:strokeWidth="1.65"
+        android:fillColor="#00000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

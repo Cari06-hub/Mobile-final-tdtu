@@ -13,13 +13,22 @@
     <string name="tile_rates">Lãi suất</string>
     <string name="tile_mortgage">Khoản vay</string>
     <string name="tile_bills">Hóa đơn</string>
-    <string name="tile_phone">Nạp ĐT</string>
-    <string name="tile_booking">Vé &amp; đặt phòng</string>
+    <string name="tile_phone">Nạp điện thoại</string>
+    <string name="tile_booking">Vé &amp; du lịch</string>
     <string name="tile_branches">Chi nhánh</string>
-    <string name="tile_chatbot">Trợ lý AI</string>
+    <string name="tile_chatbot">SHA AI</string>
     <string name="tile_profile">Hồ sơ</string>
 
     <string name="seed_button">Nạp dữ liệu mẫu (chỉ bản debug)</string>
     <string name="seed_confirm">Ghi dữ liệu mẫu (ngân hàng, hóa đơn, chi nhánh, lãi suất…) lên Firestore? Chạy lại nhiều lần vẫn an toàn vì dùng ID cố định.</string>
     <string name="seed_done">Đã nạp %1$d bản ghi mẫu</string>
+    <string name="home_total_assets">Tổng tài sản</string>
+    <string name="home_toggle_balance">Ẩn/hiện số dư</string>
+    <string name="home_copy_account">Sao chép số tài khoản</string>
+    <string name="home_account_copied">Đã sao chép số tài khoản</string>
+    <string name="home_card_footer">SHA BANK  ·  TÀI KHOẢN THANH TOÁN</string>
+    <string name="home_section_services">Dịch vụ tài chính</string>
+    <string name="home_banner_title">Dành dụm hôm nay, vững vàng mai sau</string>
+    <string name="home_banner_subtitle">Gửi tiết kiệm trực tuyến, xem lãi suất mới nhất  →</string>
+    <string name="home_balance_hidden">•••••••• ₫</string>
 </resources>

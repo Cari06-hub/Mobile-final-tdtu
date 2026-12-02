@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon "eye" xuất từ Figma SHA Bank. Đổi màu bằng app:tint / android:tint. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp"
+    android:height="20dp"
+    android:viewportWidth="20"
+    android:viewportHeight="20"
+    android:tint="?attr/colorOnSurface">
+    <path
+        android:pathData="M1.66669 10C1.66669 10 5.00002 4.16666 10 4.16666C15 4.16666 18.3334 10 18.3334 10C18.3334 10 15 15.8333 10 15.8333C5.00002 15.8333 1.66669 10 1.66669 10ZM7.50002 10C7.50002 10.663 7.76341 11.2989 8.23225 11.7678C8.70109 12.2366 9.33698 12.5 10 12.5C10.6631 12.5 11.2989 12.2366 11.7678 11.7678C12.2366 11.2989 12.5 10.663 12.5 10C12.5 9.33696 12.2366 8.70107 11.7678 8.23223C11.2989 7.76339 10.6631 7.5 10 7.5C9.33698 7.5 8.70109 7.76339 8.23225 8.23223C7.76341 8.70107 7.50002 9.33696 7.50002 10Z"
+        android:strokeColor="#FF171217"
+        android:strokeWidth="1.65"
+        android:fillColor="#00000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

@@ -3,6 +3,7 @@ package com.tdtu.mobilebanking.common.home;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
+import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 import androidx.recyclerview.widget.RecyclerView;
@@ -15,11 +16,11 @@ import java.util.List;
 public class HomeMenuAdapter extends RecyclerView.Adapter<HomeMenuAdapter.VH> {
 
     public static final class MenuItem {
-        final String icon;
+        @DrawableRes final int icon;
         @StringRes final int label;
         final String route;
 
-        public MenuItem(String icon, @StringRes int label, String route) {
+        public MenuItem(@DrawableRes int icon, @StringRes int label, String route) {
             this.icon = icon;
             this.label = label;
             this.route = route;
@@ -48,7 +49,7 @@ public class HomeMenuAdapter extends RecyclerView.Adapter<HomeMenuAdapter.VH> {
     @Override
     public void onBindViewHolder(@NonNull VH h, int position) {
         MenuItem it = items.get(position);
-        h.b.icon.setText(it.icon);
+        h.b.icon.setImageResource(it.icon);
         h.b.label.setText(it.label);
         h.itemView.setOnClickListener(v -> onClick.onClick(it.route));
     }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon "ai" xuất từ Figma SHA Bank. Đổi màu bằng app:tint / android:tint. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="22dp"
+    android:height="22dp"
+    android:viewportWidth="22"
+    android:viewportHeight="22"
+    android:tint="?attr/colorOnSurface">
+    <path
+        android:pathData="M11 2.75V6.41667M8.25 11H8.25917M13.75 11H13.7592M7.33334 14.6667H14.6667M1.83334 10.0833V14.6667M20.1667 10.0833V14.6667M4.58334 6.41667H17.4167V18.3333H4.58334V6.41667Z"
+        android:strokeColor="#FF171217"
+        android:strokeWidth="1.65"
+        android:fillColor="#00000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="auth_login_title">Đăng nhập</string>
-    <string name="auth_login_subtitle">Chào mừng trở lại!</string>
+    <string name="auth_login_subtitle">Xin chào, bạn đã quay lại!</string>
     <string name="auth_email_hint">Email</string>
     <string name="auth_password_hint">Mật khẩu</string>
     <string name="auth_btn_login">Đăng nhập</string>
@@ -16,7 +16,7 @@
     <string name="auth_forgot_title">Quên mật khẩu</string>
     <string name="auth_forgot_subtitle">Nhập email để nhận link đặt lại mật khẩu</string>
     <string name="auth_already_have_account">Đã có tài khoản? Đăng nhập</string>
-    <string name="auth_no_account">Chưa có tài khoản? Đăng ký</string>
+    <string name="auth_no_account">Chưa có tài khoản?  Đăng ký ngay</string>
     <string name="auth_error_email_empty">Vui lòng nhập email</string>
     <string name="auth_error_email_invalid">Email không hợp lệ</string>
     <string name="auth_error_password_empty">Vui lòng nhập mật khẩu</string>
