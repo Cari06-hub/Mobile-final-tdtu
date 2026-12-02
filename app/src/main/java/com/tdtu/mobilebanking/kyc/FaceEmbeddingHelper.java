@@ -84,9 +84,7 @@ public final class FaceEmbeddingHelper {
 
         public Embedder(Context context) throws IOException {
             MappedByteBuffer modelBuffer = loadModelFile(context, MODEL_ASSET);
-            Interpreter.Options options = new Interpreter.Options();
-            options.setNumThreads(4);
-            this.interpreter = new Interpreter(modelBuffer, options);
+            this.interpreter = createInterpreter(modelBuffer);
 
             int[] inShape = interpreter.getInputTensor(0).shape();
             int[] outShape = interpreter.getOutputTensor(0).shape();
@@ -152,6 +150,19 @@ public final class FaceEmbeddingHelper {
         @Override
         public void close() {
             interpreter.close();
+        }
+    }
+
+    private static Interpreter createInterpreter(MappedByteBuffer modelBuffer) {
+        Interpreter.Options options = new Interpreter.Options();
+        options.setNumThreads(4);
+        options.setUseXNNPACK(true);
+        try {
+            return new Interpreter(modelBuffer, options);
+        } catch (RuntimeException e) {
+            Interpreter.Options fallback = new Interpreter.Options();
+            fallback.setNumThreads(4);
+            return new Interpreter(modelBuffer, fallback);
         }
     }
 

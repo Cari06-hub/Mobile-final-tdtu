@@ -35,7 +35,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Mở camera trước, kiểm tra chớp mắt (liveness) bằng ML Kit,
- * rồi lấy 5 khung hình mặt cắt từ ảnh camera để tính vector trung bình FaceNet TFLite.
+ * rồi lấy 3 khung hình mặt cắt từ ảnh camera để tính vector trung bình FaceNet TFLite.
  */
 public class FaceCaptureController {
 
@@ -48,7 +48,7 @@ public class FaceCaptureController {
     private enum Stage { WAIT_OPEN, WAIT_CLOSED, WAIT_REOPEN, COLLECT, DONE }
 
     private static final String TAG = "FACE";
-    private static final int FRAMES_NEEDED = 5;
+    private static final int FRAMES_NEEDED = 3;
     private static final long BLINK_TIMEOUT_MS = 8000;
 
     private final Fragment fragment;
