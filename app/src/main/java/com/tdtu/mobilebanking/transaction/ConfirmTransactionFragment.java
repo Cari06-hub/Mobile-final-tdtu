@@ -109,6 +109,14 @@ public class ConfirmTransactionFragment extends Fragment {
             @Override
             public void onSuccess(Long threshold) {
                 if (!isAdded()) return;
+                // Nạp tại quầy: officer nhận tiền mặt trực tiếp, đã qua precheck role officer
+                // → không gửi OTP (email officer là tài khoản nội bộ, không phải của khách)
+                if (req.type == TxType.COUNTER_DEPOSIT) {
+                    // precheck trả Long.MAX_VALUE chỉ khi người dùng hiện tại là officer
+                    if (threshold == Long.MAX_VALUE) commit();
+                    else fail("Chỉ nhân viên ngân hàng mới được nạp tiền tại quầy.");
+                    return;
+                }
                 if (req.amount >= threshold) {
                     verifyFace();
                 } else {

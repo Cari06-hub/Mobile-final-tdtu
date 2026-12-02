@@ -76,7 +76,7 @@ public class OfficerKycHelper {
                         return;
                     }
                     Map<String, Object> profile = buildProfile(
-                            newUser.getUid(), email.trim(), fullName.trim(),
+                            newUser.getUid(), email.trim().toLowerCase(java.util.Locale.ROOT), fullName.trim(),
                             phone.trim(), cccd.trim(), dob, address, officer.getUid());
 
                     writeProfileAndAccount(newUser.getUid(), fullName.trim(),

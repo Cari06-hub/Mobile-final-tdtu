@@ -104,6 +104,20 @@ public class OfficerHomeFragment extends Fragment {
         }
         binding.progressSearch.setVisibility(View.VISIBLE);
         binding.btnSearch.setEnabled(false);
+        // Số tài khoản (chỉ gồm chữ số) → tra accountDirectory/{số TK} trước
+        if (keyword.matches("\\d{6,20}")) {
+            db.collection("accountDirectory").document(keyword).get()
+                    .addOnSuccessListener(snap -> {
+                        if (!isAdded()) return;
+                        String ownerId = snap.exists() ? snap.getString("ownerId") : null;
+                        if (ownerId != null) navigateToCustomer(ownerId);
+                        else searchByFieldIndex(keyword, 0);
+                    })
+                    .addOnFailureListener(e -> {
+                        if (isAdded()) searchByFieldIndex(keyword, 0);
+                    });
+            return;
+        }
         searchByFieldIndex(keyword, 0);
     }
 
@@ -120,8 +134,10 @@ public class OfficerHomeFragment extends Fragment {
         }
 
         String field = SEARCH_FIELDS.get(fieldIdx);
+        // Firebase Auth lưu email dạng chữ thường → so khớp email không phân biệt hoa/thường
+        Object value = "email".equals(field) ? keyword.toLowerCase(java.util.Locale.ROOT) : keyword;
         db.collection("users")
-                .whereEqualTo(field, keyword)
+                .whereEqualTo(field, value)
                 .limit(5)
                 .get()
                 .addOnSuccessListener(qs -> {
