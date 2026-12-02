@@ -29,8 +29,8 @@
         <item name="android:statusBarColor">@color/background</item>
         <item name="android:windowLightStatusBar">@bool/light_status_bar</item>
 
-        <!-- Font Inter cho toàn app -->
-        <item name="fontFamily">@font/inter</item>
+        <!-- Font Inter cho toàn app. Chỉ đặt android:fontFamily ở theme: nếu đặt cả app:fontFamily,
+             AppCompat sẽ ưu tiên nó và đè mất font đậm (inter_semibold/inter_bold) khai báo trên từng view. -->
         <item name="android:fontFamily">@font/inter</item>
         <item name="textAppearanceHeadline4">@style/TextAppearance.SHA.Headline4</item>
         <item name="textAppearanceHeadline5">@style/TextAppearance.SHA.Headline5</item>

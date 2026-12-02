@@ -106,6 +106,7 @@ public class KycCccdFragment extends Fragment {
         }, ContextCompat.getMainExecutor(requireContext()));
     }
 
+    @androidx.annotation.OptIn(markerClass = androidx.camera.core.ExperimentalGetImage.class)
     private void bindCamera() {
         Preview preview = new Preview.Builder().build();
         preview.setSurfaceProvider(binding.previewView.getSurfaceProvider());
