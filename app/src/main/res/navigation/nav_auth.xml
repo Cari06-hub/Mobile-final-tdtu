@@ -26,6 +26,26 @@
             app:destination="@id/nav_officer"
             app:popUpTo="@id/nav_auth"
             app:popUpToInclusive="true" />
+        <action
+            android:id="@+id/action_login_to_force_change_password"
+            app:destination="@id/forceChangePasswordFragment" />
+    </fragment>
+
+    <!-- AUTH-12: khách đăng nhập bằng mật khẩu tạm (mustChangePassword = true) phải đổi mật khẩu trước -->
+    <fragment
+        android:id="@+id/forceChangePasswordFragment"
+        android:name="com.tdtu.mobilebanking.profile.ui.ChangePasswordFragment"
+        android:label="Đổi mật khẩu"
+        tools:layout="@layout/fragment_change_password">
+        <argument
+            android:name="forced"
+            app:argType="boolean"
+            android:defaultValue="true" />
+        <action
+            android:id="@+id/action_force_change_to_home"
+            app:destination="@id/homeFragment"
+            app:popUpTo="@id/nav_auth"
+            app:popUpToInclusive="true" />
     </fragment>
 
     <fragment

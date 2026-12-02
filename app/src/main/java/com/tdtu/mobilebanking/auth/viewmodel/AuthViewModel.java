@@ -64,21 +64,27 @@ public class AuthViewModel extends ViewModel {
         });
     }
 
-    /** Đọc role của currentUser từ Firestore (dùng khi auto-login). */
+    /** Gọi sau khi đã xử lý kết quả, để quay lại màn hình không bị chạy lại kết quả cũ. */
+    public void consumeResult() {
+        _result.setValue(null);
+    }
+
+    /** Đọc role (và cờ bắt đổi mật khẩu) của currentUser từ Firestore (dùng khi auto-login). */
     public void fetchCurrentUserRole(RoleCallback cb) {
         var currentUser = FirebaseAuth.getInstance().getCurrentUser();
-        if (currentUser == null) { cb.onRole(null); return; }
+        if (currentUser == null) { cb.onRole(null, false); return; }
         FirebaseFirestore.getInstance()
                 .collection("users").document(currentUser.getUid())
                 .get(Source.SERVER)
                 .addOnSuccessListener(doc -> {
-                    if (doc.exists()) cb.onRole(doc.getString("role"));
-                    else { FirebaseAuth.getInstance().signOut(); cb.onRole(null); }
+                    if (doc.exists()) {
+                        cb.onRole(doc.getString("role"), Boolean.TRUE.equals(doc.getBoolean("mustChangePassword")));
+                    } else { FirebaseAuth.getInstance().signOut(); cb.onRole(null, false); }
                 })
-                .addOnFailureListener(e -> { FirebaseAuth.getInstance().signOut(); cb.onRole(null); });
+                .addOnFailureListener(e -> { FirebaseAuth.getInstance().signOut(); cb.onRole(null, false); });
     }
 
-    public interface RoleCallback { void onRole(String role); }
+    public interface RoleCallback { void onRole(String role, boolean mustChangePassword); }
 
     public static class AuthResult {
         public enum Type { SUCCESS, FAILURE, RESET_SENT }

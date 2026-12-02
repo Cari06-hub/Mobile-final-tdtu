@@ -13,6 +13,7 @@ public class User {
     public String email;
     public String address;
     public String kycStatus;    // PENDING | VERIFIED | REJECTED
+    public boolean mustChangePassword; // officer tạo khách với mật khẩu tạm → bắt đổi khi đăng nhập lần đầu
     @ServerTimestamp
     public Date createdAt;
 
