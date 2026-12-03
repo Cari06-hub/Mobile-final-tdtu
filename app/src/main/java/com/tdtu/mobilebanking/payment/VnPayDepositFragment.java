@@ -6,7 +6,10 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.webkit.CookieManager;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
@@ -109,8 +112,28 @@ public class VnPayDepositFragment extends Fragment {
         inWebView = true;
         b.formGroup.setVisibility(View.GONE);
         b.webView.setVisibility(View.VISIBLE);
-        b.webView.getSettings().setJavaScriptEnabled(true);
+        WebSettings ws = b.webView.getSettings();
+        ws.setJavaScriptEnabled(true);
+        // Trang VNPay là ứng dụng JS dùng localStorage: thiếu DOM storage thì chỉ hiện trang trắng
+        ws.setDomStorageEnabled(true);
+        ws.setDatabaseEnabled(true);
+        ws.setLoadWithOverviewMode(true);
+        ws.setUseWideViewPort(true);
+        ws.setJavaScriptCanOpenWindowsAutomatically(true);
+        ws.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
+        CookieManager.getInstance().setAcceptCookie(true);
+        CookieManager.getInstance().setAcceptThirdPartyCookies(b.webView, true);
+        Toast.makeText(requireContext(), "Đang mở cổng VNPay...", Toast.LENGTH_SHORT).show();
         b.webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                // Chỉ báo khi trang chính lỗi (mất mạng, DNS...), bỏ qua lỗi ảnh/script phụ
+                if (request.isForMainFrame() && isAdded()) {
+                    Toast.makeText(requireContext(), "Không tải được trang VNPay: "
+                            + error.getDescription() + ". Kiểm tra mạng máy ảo.", Toast.LENGTH_LONG).show();
+                }
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
