@@ -124,6 +124,8 @@ public class RateListFragment extends Fragment {
                 .meta("productName", product.name)
                 .meta("termMonths", String.valueOf(product.termMonths))
                 .meta("lockedRate", String.valueOf(product.annualRate))
+                .meta("fromLabel", source.label)
+                .meta("toLabel", "Sổ tiết kiệm mới - " + product.name)
                 .build();
         TxNavigator.open(this, req);
     }

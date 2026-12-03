@@ -8,6 +8,13 @@ import com.tdtu.mobilebanking.BuildConfig;
 import com.tdtu.mobilebanking.common.ErrorCodes;
 import com.tdtu.mobilebanking.common.contract.OtpService;
 
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
@@ -27,7 +34,9 @@ import javax.mail.internet.InternetAddress;
 import javax.mail.internet.MimeMessage;
 
 /**
- * OTP 6 số gửi qua email (JavaMail SMTP), gắn chặt với idempotencyKey + số tiền.
+ * OTP 6 số gửi qua email, gắn chặt với idempotencyKey + số tiền.
+ * Kênh gửi: (1) EmailJS qua HTTPS cổng 443 - không bị antivirus/mạng chặn như SMTP;
+ * (2) Gmail SMTP 587 rồi 465 làm dự phòng. Cấu hình trong local.properties (emailjs.* / smtp.*).
  * Hết hạn sau 60s, sai tối đa 3 lần sẽ khóa (OTP_LOCKED), gửi lại sau 30s (OTP_COOLDOWN).
  * Trong bản debug nếu chưa cấu hình SMTP ở local.properties, OTP vẫn được sinh và in ra Logcat (tag "OTP")
  * để test được trên emulator/máy thật.
@@ -46,8 +55,6 @@ public class EmailOtpService implements OtpService {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     private static final class OtpSession {
-        /** Chỉ có ở bản debug khi email không gửi được: mã để hiện thẳng trên hộp nhập OTP. */
-        volatile String debugCode;
         String hash;
         long amount;
         long sentAt;
@@ -65,14 +72,6 @@ public class EmailOtpService implements OtpService {
             return false;
         }
         return true;
-    }
-
-    /** Bản debug: mã OTP khi email gửi thất bại (null nếu email đã gửi được hoặc là bản release). */
-    @androidx.annotation.Nullable
-    public static String debugCodeIfMailFailed(String idempotencyKey) {
-        if (!BuildConfig.DEBUG) return null;
-        OtpSession s = SESSIONS.get(idempotencyKey);
-        return s == null ? null : s.debugCode;
     }
 
     @Override
@@ -100,10 +99,11 @@ public class EmailOtpService implements OtpService {
             Log.d(TAG, "Mã OTP debug [" + idempotencyKey + "]: " + code);
         }
 
+        boolean hasEmailJs = !BuildConfig.EMAILJS_SERVICE_ID.isEmpty()
+                && !BuildConfig.EMAILJS_TEMPLATE_ID.isEmpty() && !BuildConfig.EMAILJS_PUBLIC_KEY.isEmpty();
         boolean hasSmtp = !BuildConfig.SMTP_USER.isEmpty() && !BuildConfig.SMTP_APP_PASSWORD.isEmpty();
-        if (!hasSmtp) {
+        if (!hasEmailJs && !hasSmtp) {
             if (BuildConfig.DEBUG) {
-                session.debugCode = code;
                 MAIN.post(callback::onSuccess);
             } else {
                 SESSIONS.remove(idempotencyKey);
@@ -113,16 +113,25 @@ public class EmailOtpService implements OtpService {
         }
 
         IO.execute(() -> {
+            if (hasEmailJs) {
+                try {
+                    sendViaEmailJs(recipientEmail, code, amount);
+                    MAIN.post(callback::onSuccess);
+                    return;
+                } catch (Exception e) {
+                    Log.w(TAG, "Gửi OTP qua EmailJS thất bại: " + e.getMessage());
+                }
+            }
             Exception last = null;
             // 587 (STARTTLS) trước; nếu mạng/antivirus chặn bước nâng cấp TLS thì thử 465 (SSL trực tiếp)
-            for (boolean ssl : new boolean[]{false, true}) {
+            for (boolean ssl : hasSmtp ? new boolean[]{false, true} : new boolean[0]) {
                 try {
                     MimeMessage msg = new MimeMessage(mailSession(ssl));
                     msg.setFrom(new InternetAddress(BuildConfig.SMTP_USER, "SHA Bank", "UTF-8"));
                     msg.setRecipients(Message.RecipientType.TO, InternetAddress.parse(recipientEmail));
                     msg.setSubject("Mã OTP xác nhận giao dịch", "UTF-8");
                     msg.setText("Mã OTP của bạn là: " + code
-                            + "\nSố tiền giao dịch: " + String.format(Locale.US, "%,d", amount) + " VND"
+                            + "\nSố tiền giao dịch: " + formatAmount(amount) + " VND"
                             + "\nMã có hiệu lực trong 60 giây. Không chia sẻ mã này cho bất kỳ ai.", "UTF-8");
                     Transport.send(msg);
                     MAIN.post(callback::onSuccess);
@@ -133,17 +142,59 @@ public class EmailOtpService implements OtpService {
                 }
             }
             Log.e(TAG, "Gửi email OTP thất bại", last);
-            if (BuildConfig.DEBUG) {
-                // Bản debug (máy ảo hay bị antivirus/mạng chặn SMTP): vẫn cho nhập mã, mã hiện trong hộp OTP
-                session.debugCode = code;
-                MAIN.post(callback::onSuccess);
-                return;
-            }
             MAIN.post(() -> {
                 SESSIONS.remove(idempotencyKey);
                 callback.onError(OTP_SEND_FAILED);
             });
         });
+    }
+
+    private static String formatAmount(long amount) {
+        return String.format(Locale.US, "%,d", amount).replace(',', '.');
+    }
+
+    /**
+     * Gửi qua REST API của EmailJS (HTTPS). Template trên EmailJS dùng các biến
+     * {{to_email}}, {{otp_code}}, {{amount}}, {{app_name}}.
+     */
+    private static void sendViaEmailJs(String to, String code, long amount) throws Exception {
+        JSONObject params = new JSONObject()
+                .put("to_email", to)
+                .put("otp_code", code)
+                .put("amount", formatAmount(amount) + " VND")
+                .put("app_name", "SHA Bank");
+        JSONObject body = new JSONObject()
+                .put("service_id", BuildConfig.EMAILJS_SERVICE_ID)
+                .put("template_id", BuildConfig.EMAILJS_TEMPLATE_ID)
+                .put("user_id", BuildConfig.EMAILJS_PUBLIC_KEY)
+                .put("template_params", params);
+        if (!BuildConfig.EMAILJS_PRIVATE_KEY.isEmpty()) body.put("accessToken", BuildConfig.EMAILJS_PRIVATE_KEY);
+
+        HttpURLConnection conn = (HttpURLConnection) new URL("https://api.emailjs.com/api/v1.0/email/send").openConnection();
+        try {
+            conn.setRequestMethod("POST");
+            conn.setConnectTimeout(10000);
+            conn.setReadTimeout(15000);
+            conn.setDoOutput(true);
+            conn.setRequestProperty("Content-Type", "application/json");
+            try (OutputStream os = conn.getOutputStream()) {
+                os.write(body.toString().getBytes(StandardCharsets.UTF_8));
+            }
+            int status = conn.getResponseCode();
+            if (status != 200) {
+                StringBuilder err = new StringBuilder();
+                if (conn.getErrorStream() != null) {
+                    try (BufferedReader br = new BufferedReader(
+                            new InputStreamReader(conn.getErrorStream(), StandardCharsets.UTF_8))) {
+                        String line;
+                        while ((line = br.readLine()) != null) err.append(line);
+                    }
+                }
+                throw new IllegalStateException("HTTP " + status + ": " + err);
+            }
+        } finally {
+            conn.disconnect();
+        }
     }
 
     @Override

@@ -149,6 +149,8 @@ public class MortgageDetailFragment extends Fragment {
                 .meta("principalPart", String.valueOf(next.principalPart))
                 .meta("interest", String.valueOf(next.interest))
                 .meta("dueDate", DateUtils.formatDay(next.dueMillis))
+                .meta("fromLabel", source.label)
+                .meta("toLabel", "Khoản vay thế chấp - kỳ " + next.index)
                 .build();
         TxNavigator.open(this, req);
     }
