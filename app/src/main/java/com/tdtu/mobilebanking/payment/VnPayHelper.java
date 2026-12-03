@@ -21,7 +21,7 @@ import javax.crypto.spec.SecretKeySpec;
  */
 public final class VnPayHelper {
 
-    public static final String PAY_URL = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html";
+    public static final String PAY_URL = "https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html";
     public static final String RETURN_URL = "https://tdtubank.local/vnpay_return";
 
     private VnPayHelper() {
