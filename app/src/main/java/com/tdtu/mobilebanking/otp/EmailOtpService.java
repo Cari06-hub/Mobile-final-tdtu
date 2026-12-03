@@ -102,34 +102,30 @@ public class EmailOtpService implements OtpService {
         }
 
         IO.execute(() -> {
-            try {
-                Properties props = new Properties();
-                props.put("mail.smtp.auth", "true");
-                props.put("mail.smtp.starttls.enable", "true");
-                props.put("mail.smtp.host", "smtp.gmail.com");
-                props.put("mail.smtp.port", "587");
-                Session mailSession = Session.getInstance(props, new Authenticator() {
-                    @Override
-                    protected PasswordAuthentication getPasswordAuthentication() {
-                        return new PasswordAuthentication(BuildConfig.SMTP_USER, BuildConfig.SMTP_APP_PASSWORD);
-                    }
-                });
-                MimeMessage msg = new MimeMessage(mailSession);
-                msg.setFrom(new InternetAddress(BuildConfig.SMTP_USER, "TDTU Mobile Banking", "UTF-8"));
-                msg.setRecipients(Message.RecipientType.TO, InternetAddress.parse(recipientEmail));
-                msg.setSubject("Mã OTP xác nhận giao dịch", "UTF-8");
-                msg.setText("Mã OTP của bạn là: " + code
-                        + "\nSố tiền giao dịch: " + String.format(Locale.US, "%,d", amount) + " VND"
-                        + "\nMã có hiệu lực trong 60 giây. Không chia sẻ mã này cho bất kỳ ai.", "UTF-8");
-                Transport.send(msg);
-                MAIN.post(callback::onSuccess);
-            } catch (Exception e) {
-                Log.e(TAG, "Gửi email OTP thất bại", e);
-                MAIN.post(() -> {
-                    SESSIONS.remove(idempotencyKey);
-                    callback.onError(OTP_SEND_FAILED);
-                });
+            Exception last = null;
+            // 587 (STARTTLS) trước; nếu mạng/antivirus chặn bước nâng cấp TLS thì thử 465 (SSL trực tiếp)
+            for (boolean ssl : new boolean[]{false, true}) {
+                try {
+                    MimeMessage msg = new MimeMessage(mailSession(ssl));
+                    msg.setFrom(new InternetAddress(BuildConfig.SMTP_USER, "TDTU Mobile Banking", "UTF-8"));
+                    msg.setRecipients(Message.RecipientType.TO, InternetAddress.parse(recipientEmail));
+                    msg.setSubject("Mã OTP xác nhận giao dịch", "UTF-8");
+                    msg.setText("Mã OTP của bạn là: " + code
+                            + "\nSố tiền giao dịch: " + String.format(Locale.US, "%,d", amount) + " VND"
+                            + "\nMã có hiệu lực trong 60 giây. Không chia sẻ mã này cho bất kỳ ai.", "UTF-8");
+                    Transport.send(msg);
+                    MAIN.post(callback::onSuccess);
+                    return;
+                } catch (Exception e) {
+                    last = e;
+                    Log.w(TAG, "Gửi OTP qua cổng " + (ssl ? 465 : 587) + " thất bại: " + e.getMessage());
+                }
             }
+            Log.e(TAG, "Gửi email OTP thất bại", last);
+            MAIN.post(() -> {
+                SESSIONS.remove(idempotencyKey);
+                callback.onError(OTP_SEND_FAILED);
+            });
         });
     }
 
@@ -168,5 +164,31 @@ public class EmailOtpService implements OtpService {
         } catch (Exception e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    /** Cấu hình SMTP Gmail: ssl=false -> 587 STARTTLS, ssl=true -> 465 SSL. */
+    private static Session mailSession(boolean ssl) {
+        Properties props = new Properties();
+        props.put("mail.smtp.auth", "true");
+        props.put("mail.smtp.host", "smtp.gmail.com");
+        props.put("mail.smtp.ssl.protocols", "TLSv1.2 TLSv1.3");
+        props.put("mail.smtp.ssl.trust", "smtp.gmail.com");
+        props.put("mail.smtp.connectiontimeout", "10000");
+        props.put("mail.smtp.timeout", "10000");
+        props.put("mail.smtp.writetimeout", "10000");
+        if (ssl) {
+            props.put("mail.smtp.port", "465");
+            props.put("mail.smtp.ssl.enable", "true");
+        } else {
+            props.put("mail.smtp.port", "587");
+            props.put("mail.smtp.starttls.enable", "true");
+            props.put("mail.smtp.starttls.required", "true");
+        }
+        return Session.getInstance(props, new Authenticator() {
+            @Override
+            protected PasswordAuthentication getPasswordAuthentication() {
+                return new PasswordAuthentication(BuildConfig.SMTP_USER, BuildConfig.SMTP_APP_PASSWORD);
+            }
+        });
     }
 }
