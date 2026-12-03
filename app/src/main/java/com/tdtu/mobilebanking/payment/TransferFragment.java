@@ -68,6 +68,17 @@ public class TransferFragment extends Fragment {
         }));
 
         b.btnLookup.setOnClickListener(v -> lookupReceiver());
+        // Sửa số TK sau khi đã tra cứu thì phải tra lại, tránh chuyển nhầm vào TK cũ
+        b.etReceiverAcc.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) { }
+            @Override public void onTextChanged(CharSequence s, int st, int bf, int c) { }
+            @Override public void afterTextChanged(android.text.Editable s) {
+                if (targetAccountId != null) {
+                    targetAccountId = null;
+                    b.tvReceiverName.setVisibility(View.GONE);
+                }
+            }
+        });
         b.btnContinue.setOnClickListener(v -> submit());
         MoneyTextWatcher.attach(b.etAmount);
     }

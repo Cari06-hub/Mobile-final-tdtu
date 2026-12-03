@@ -56,24 +56,26 @@ public class BillPaymentFragment extends Fragment {
         b.recycler.setAdapter(adapter);
 
         b.btnSearch.setOnClickListener(v -> loadBills(textOfCode()));
-        b.btnSampleElec.setOnClickListener(v -> {
-            b.etCode.setText("PE0100001");
-            loadBills("PE0100001");
+        b.etCode.setOnEditorActionListener((v, actionId, e) -> {
+            loadBills(textOfCode());
+            return true;
         });
-        b.btnSampleWater.setOnClickListener(v -> {
-            b.etCode.setText("SW0200001");
-            loadBills("SW0200001");
-        });
-
-        loadBills("");
+        // Chỉ hiện hóa đơn của mã khách hàng được nhập, không liệt kê hóa đơn của người khác
+        b.tvEmpty.setText("Nhập mã khách hàng trên hóa đơn điện/nước để tra cứu.");
+        b.tvEmpty.setVisibility(View.VISIBLE);
     }
 
     private void loadBills(String filterCode) {
+        if (filterCode.isEmpty()) {
+            b.etCode.setError("Nhập mã khách hàng");
+            return;
+        }
         ErrorStateView.hide(b.errorView);
         b.tvEmpty.setVisibility(View.GONE);
         b.progress.setVisibility(View.VISIBLE);
         setInputsEnabled(false);
         FirebaseFirestore.getInstance().collection("bills")
+                .whereEqualTo("customerCode", filterCode.toUpperCase(java.util.Locale.ROOT))
                 .whereEqualTo("status", "UNPAID")
                 .get()
                 .addOnSuccessListener(snap -> {
@@ -84,7 +86,6 @@ public class BillPaymentFragment extends Fragment {
                     List<AccountCardAdapter.CardItem> items = new ArrayList<>();
                     for (DocumentSnapshot d : snap.getDocuments()) {
                         String code = FirestoreUtils.getString(d, "customerCode", "");
-                        if (!filterCode.isEmpty() && !code.equalsIgnoreCase(filterCode)) continue;
                         billDocs.put(d.getId(), d);
                         String type = FirestoreUtils.getString(d, "type", "");
                         String provider = FirestoreUtils.getString(d, "provider", "");
@@ -99,6 +100,7 @@ public class BillPaymentFragment extends Fragment {
                         items.add(new AccountCardAdapter.CardItem(
                                 d.getId(), title, subtitle, MoneyFormatter.format(amount), note));
                     }
+                    b.tvEmpty.setText(R.string.util_bills_empty);
                     b.tvEmpty.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
                     adapter.submit(items);
                 })
@@ -113,8 +115,6 @@ public class BillPaymentFragment extends Fragment {
 
     private void setInputsEnabled(boolean enabled) {
         b.btnSearch.setEnabled(enabled);
-        b.btnSampleElec.setEnabled(enabled);
-        b.btnSampleWater.setEnabled(enabled);
     }
 
     private void payBill(@Nullable DocumentSnapshot bill) {

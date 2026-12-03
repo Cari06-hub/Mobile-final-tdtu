@@ -59,7 +59,7 @@ public class ChangePinFragment extends Fragment {
         binding.etNewPin.setError(null);
         binding.etConfirmPin.setError(null);
 
-        if (newPin.length() != 6) {
+        if (!newPin.matches("\\d{6}")) {
             binding.etNewPin.setError("PIN phải đúng 6 chữ số");
             return;
         }
@@ -83,15 +83,18 @@ public class ChangePinFragment extends Fragment {
                             binding.etCurrentPin.setError("Nhập PIN hiện tại (6 số)");
                             return;
                         }
-                        String enteredHash = sha256(currentPin);
-                        if (!storedHash.equals(enteredHash)) {
+                        // Chấp nhận cả hash cũ (chưa gắn uid) để người đã đặt PIN trước đây vẫn đổi được
+                        boolean match = storedHash.equals(sha256(currentUser.getUid() + ":" + currentPin))
+                                || storedHash.equals(sha256(currentPin));
+                        if (!match) {
                             setLoading(false);
                             binding.etCurrentPin.setError("PIN hiện tại không đúng");
                             return;
                         }
                     }
                     // Save new PIN hash
-                    String newHash = sha256(newPin);
+                    // Gắn uid vào trước khi băm: 2 người cùng PIN có hash khác nhau, khó dò bằng bảng có sẵn
+                    String newHash = sha256(currentUser.getUid() + ":" + newPin);
                     Map<String, Object> update = new HashMap<>();
                     update.put("pinHash", newHash);
                     db.collection("users").document(currentUser.getUid())

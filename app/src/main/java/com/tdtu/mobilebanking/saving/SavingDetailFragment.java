@@ -158,6 +158,10 @@ public class SavingDetailFragment extends Fragment {
                 .setTitle("Tất toán sổ tiết kiệm")
                 .setMessage("Chuyển toàn bộ " + MoneyFormatter.format(s.balance) +
                         " từ sổ tiết kiệm sang tài khoản thanh toán (checking)?\n\n" +
+                        (s.termMonths > 0 && System.currentTimeMillis()
+                                < SavingCalculator.maturityMillis(s.openedAt, s.termMonths)
+                                ? "Sổ chưa đến hạn: tất toán trước hạn chỉ nhận lại tiền gốc, không hưởng lãi.\n\n"
+                                : "") +
                         "Hành động này không thể hoàn tác.")
                 .setNegativeButton("Hủy", null)
                 .setPositiveButton("Tất toán", (dialog, which) -> findCheckingAndSettle(s))

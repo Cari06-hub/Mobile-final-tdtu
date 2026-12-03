@@ -107,8 +107,10 @@ public class InterbankTransferFragment extends Fragment {
                                 d.getString("logoUrl")));
                     }
                 })
-                .addOnFailureListener(e ->
-                        Toast.makeText(requireContext(), e.getMessage(), Toast.LENGTH_LONG).show());
+                .addOnFailureListener(e -> {
+                    if (b == null || !isAdded()) return;
+                    Toast.makeText(requireContext(), e.getMessage(), Toast.LENGTH_LONG).show();
+                });
     }
 
     private void showBankPicker() {

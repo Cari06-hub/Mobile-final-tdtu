@@ -45,6 +45,7 @@ public class VnPayDepositFragment extends Fragment {
     private String accountId;
     private String accountNumber = "";
     private boolean inWebView = false;
+    private boolean returnHandled = false;
 
     @Nullable
     @Override
@@ -110,6 +111,7 @@ public class VnPayDepositFragment extends Fragment {
         }
 
         inWebView = true;
+        returnHandled = false;
         b.formGroup.setVisibility(View.GONE);
         b.webView.setVisibility(View.VISIBLE);
         WebSettings ws = b.webView.getSettings();
@@ -128,7 +130,9 @@ public class VnPayDepositFragment extends Fragment {
             @Override
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 // Chỉ báo khi trang chính lỗi (mất mạng, DNS...), bỏ qua lỗi ảnh/script phụ
-                if (request.isForMainFrame() && isAdded()) {
+                // Return URL là tên miền giả nên luôn lỗi DNS: đã bắt ở handleReturn, không báo
+                if (request.isForMainFrame() && isAdded()
+                        && !request.getUrl().toString().startsWith(VnPayHelper.RETURN_URL)) {
                     Toast.makeText(requireContext(), "Không tải được trang VNPay: "
                             + error.getDescription() + ". Kiểm tra mạng máy ảo.", Toast.LENGTH_LONG).show();
                 }
@@ -136,22 +140,13 @@ public class VnPayDepositFragment extends Fragment {
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                Uri uri = request.getUrl();
-                if (!uri.toString().startsWith(VnPayHelper.RETURN_URL)) return false;
-                boolean ok;
-                try {
-                    ok = VnPayHelper.isSuccess(uri);
-                } catch (Exception e) {
-                    ok = false;
-                }
-                if (ok) {
-                    proceedToConfirm(txnRef, amount);
-                } else {
-                    Toast.makeText(requireContext(),
-                            "Thanh toán VNPay thất bại hoặc đã hủy.", Toast.LENGTH_LONG).show();
-                    NavHostFragment.findNavController(VnPayDepositFragment.this).popBackStack();
-                }
-                return true;
+                return handleReturn(request.getUrl(), txnRef, amount);
+            }
+
+            @Override
+            public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                // Một số bản WebView không gọi shouldOverrideUrlLoading cho chuyển hướng 302
+                if (url != null && handleReturn(Uri.parse(url), txnRef, amount)) view.stopLoading();
             }
         });
 
@@ -163,6 +158,30 @@ public class VnPayDepositFragment extends Fragment {
             b.webView.setVisibility(View.GONE);
             Toast.makeText(requireContext(), "Lỗi tạo URL VNPay: " + e.getMessage(), Toast.LENGTH_LONG).show();
         }
+    }
+
+    /** Bắt Return URL của VNPay; trả true nếu đã xử lý. Chỉ xử lý một lần cho mỗi lần thanh toán. */
+    private boolean handleReturn(Uri uri, String txnRef, long amount) {
+        if (!uri.toString().startsWith(VnPayHelper.RETURN_URL)) return false;
+        if (returnHandled || !isAdded()) return true;
+        returnHandled = true;
+        boolean ok;
+        try {
+            // Chữ ký đúng + mã 00 + đúng mã đơn và đúng số tiền đã tạo (chống sửa URL trả về)
+            ok = VnPayHelper.isSuccess(uri)
+                    && txnRef.equals(uri.getQueryParameter("vnp_TxnRef"))
+                    && String.valueOf(amount * 100L).equals(uri.getQueryParameter("vnp_Amount"));
+        } catch (Exception e) {
+            ok = false;
+        }
+        if (ok) {
+            proceedToConfirm(txnRef, amount);
+        } else {
+            Toast.makeText(requireContext(),
+                    "Thanh toán VNPay thất bại hoặc đã hủy.", Toast.LENGTH_LONG).show();
+            NavHostFragment.findNavController(VnPayDepositFragment.this).popBackStack();
+        }
+        return true;
     }
 
     private void handleMissingCredentials(String txnRef, long amount) {

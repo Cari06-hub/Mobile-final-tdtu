@@ -37,31 +37,6 @@
             android:text="@string/util_bills_search" />
     </LinearLayout>
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_s"
-        android:orientation="horizontal">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSampleElec"
-            style="@style/Widget.App.Button.Outlined"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Mẫu điện (PE0100001)"
-            android:textSize="12sp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSampleWater"
-            style="@style/Widget.App.Button.Outlined"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/space_s"
-            android:layout_weight="1"
-            android:text="Mẫu nước (SW0200001)"
-            android:textSize="12sp" />
-    </LinearLayout>
 
     <FrameLayout
         android:layout_width="match_parent"

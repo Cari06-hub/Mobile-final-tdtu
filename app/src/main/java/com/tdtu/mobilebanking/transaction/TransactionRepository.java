@@ -40,6 +40,7 @@ public class TransactionRepository {
         void onError(String code, String message);
     }
 
+    public static final String BILL_ALREADY_PAID = "BILL_ALREADY_PAID";
     private static final long DEFAULT_HIGH_VALUE_THRESHOLD = 10_000_000L;
     private static final long VNPAY_MAX_DEPOSIT = 50_000_000L;
     private static final SecureRandom RANDOM = new SecureRandom();
@@ -184,6 +185,15 @@ public class TransactionRepository {
             // 1) Tất cả lệnh đọc phải đứng trước lệnh ghi trong Firestore transaction
             DocumentSnapshot fromSnap = fromRef != null ? t.get(fromRef) : null;
             DocumentSnapshot mortgageSnap = isMortgagePayment && toRef != null ? t.get(toRef) : null;
+            // Hóa đơn đã thanh toán (ở máy khác hoặc bấm 2 lần) thì không trừ tiền lần nữa
+            String billId = metaValue(req, "billId");
+            if (req.type == TxType.BILL && billId != null && !billId.isEmpty()) {
+                DocumentSnapshot bill = t.get(db.collection("bills").document(billId));
+                if (!bill.exists() || !"UNPAID".equals(bill.getString("status"))) {
+                    throw new FirebaseFirestoreException(BILL_ALREADY_PAID,
+                            FirebaseFirestoreException.Code.FAILED_PRECONDITION);
+                }
+            }
 
             if (fromSnap != null) {
                 Long bal = fromSnap.getLong("balance");
@@ -229,6 +239,10 @@ public class TransactionRepository {
     private void mapCommitFailure(Exception e, Result<String> cb) {
         if (e instanceof FirebaseFirestoreException) {
             FirebaseFirestoreException fe = (FirebaseFirestoreException) e;
+            if (BILL_ALREADY_PAID.equals(fe.getMessage())) {
+                cb.onError(BILL_ALREADY_PAID, "Hóa đơn này đã được thanh toán.");
+                return;
+            }
             if (ErrorCodes.INSUFFICIENT_FUNDS.equals(fe.getMessage())) {
                 cb.onError(ErrorCodes.INSUFFICIENT_FUNDS, "Số dư không đủ để thực hiện giao dịch.");
                 return;

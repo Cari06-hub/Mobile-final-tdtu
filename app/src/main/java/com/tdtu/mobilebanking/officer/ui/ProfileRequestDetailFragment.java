@@ -86,6 +86,16 @@ public class ProfileRequestDetailFragment extends Fragment {
                                     binding.tvNewAddress.setText(safeStr(changes.get("address")));
                                 }
 
+                                // Yêu cầu đã duyệt/từ chối thì không xử lý lại (tránh đổi chỉ mục SĐT 2 lần)
+                                String reqStatus = reqDoc.getString("status");
+                                if (reqStatus != null && !"PENDING".equals(reqStatus)) {
+                                    binding.btnApprove.setVisibility(View.GONE);
+                                    binding.btnReject.setVisibility(View.GONE);
+                                    Toast.makeText(requireContext(), "Yêu cầu này đã được xử lý ("
+                                            + ("APPROVED".equals(reqStatus) ? "đã duyệt" : "đã từ chối") + ").",
+                                            Toast.LENGTH_SHORT).show();
+                                    return;
+                                }
                                 binding.btnApprove.setOnClickListener(v -> approve(changes, view));
                                 binding.btnReject.setOnClickListener(v -> showRejectDialog(view));
                             })

@@ -31,6 +31,7 @@ service cloud.firestore {
       let t = getAfter(txPath(request.resource.data.lastTxId)).data;
       return t.toAccountId == accId
         && t.createdBy == request.auth.uid
+        && resource.data.status == 'ACTIVE'
         && request.resource.data.balance == resource.data.balance + t.amount
         && (
           (t.fromAccountId != null
@@ -182,8 +183,12 @@ service cloud.firestore {
     // ---------- kyc ----------
     match /kyc/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isOfficer());
-      // Customer can create/update their own KYC doc (face enroll, CCCD scan)
-      allow write: if signedIn() && (request.auth.uid == uid || isOfficer());
+      // Khách chỉ tự ghi dữ liệu khuôn mặt khi CHƯA xác thực; sau khi VERIFIED thì không được
+      // thay khuôn mặt khác (tránh dùng mặt người khác qua bước xác thực giao dịch lớn). Officer làm lại eKYC.
+      allow create, update: if isOfficer()
+        || (signedIn() && request.auth.uid == uid
+            && get(/databases/$(db)/documents/users/$(uid)).data.kycStatus != 'VERIFIED');
+      allow delete: if isOfficer();
     }
 
     // ---------- profileRequests ----------
@@ -193,6 +198,7 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'PENDING';
       allow update: if isOfficer()
+        && resource.data.status == 'PENDING'
         && changed().hasOnly(['status','reason','reviewedBy','reviewedAt']);
       allow delete: if false;
     }

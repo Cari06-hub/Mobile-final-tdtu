@@ -373,7 +373,7 @@ public class CustomerDetailFragment extends Fragment {
                     .setTitle("Thao tác tài khoản CHECKING")
                     .setItems(items, (d, which) -> {
                         if (which == 0) {
-                            updateAccountStatus(account.id, newStatus);
+                            updateAccountStatus(account.id, account.accountNumber, newStatus);
                         } else {
                             showDailyLimitDialog(account);
                         }
@@ -388,7 +388,7 @@ public class CustomerDetailFragment extends Fragment {
                     .setTitle(toggleAction)
                     .setMessage(msg)
                     .setNegativeButton("Hủy", null)
-                    .setPositiveButton(toggleAction, (dialog, which) -> updateAccountStatus(account.id, newStatus))
+                    .setPositiveButton(toggleAction, (dialog, which) -> updateAccountStatus(account.id, account.accountNumber, newStatus))
                     .show();
         }
     }
@@ -435,13 +435,19 @@ public class CustomerDetailFragment extends Fragment {
         });
     }
 
-    private void updateAccountStatus(String accountId, String newStatus) {
+    private void updateAccountStatus(String accountId, @androidx.annotation.Nullable String accountNumber,
+                                     String newStatus) {
         if (binding == null) return;
         binding.progressBar.setVisibility(View.VISIBLE);
         Map<String, Object> update = new HashMap<>();
         update.put("status", newStatus);
-        db.collection("accounts").document(accountId)
-                .update(update)
+        // Khóa/mở cả bản ghi tra cứu số TK: người khác tra số TK bị khóa sẽ không chuyển tiền vào được
+        WriteBatch batch = db.batch();
+        batch.update(db.collection("accounts").document(accountId), update);
+        if (accountNumber != null && !accountNumber.isEmpty()) {
+            batch.update(db.collection("accountDirectory").document(accountNumber), "status", newStatus);
+        }
+        batch.commit()
                 .addOnSuccessListener(v -> {
                     if (!isAdded() || binding == null) return;
                     binding.progressBar.setVisibility(View.GONE);

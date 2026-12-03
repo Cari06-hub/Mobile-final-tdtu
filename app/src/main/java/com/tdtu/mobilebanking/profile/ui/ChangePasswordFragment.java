@@ -78,6 +78,10 @@ public class ChangePasswordFragment extends Fragment {
             binding.etNewPassword.setError("Mật khẩu phải có ít nhất 8 ký tự, gồm chữ hoa và số");
             return;
         }
+        if (newPwd.equals(current)) {
+            binding.etNewPassword.setError("Mật khẩu mới phải khác mật khẩu hiện tại");
+            return;
+        }
         if (!newPwd.equals(confirm)) {
             binding.etConfirmPassword.setError("Mật khẩu xác nhận không khớp");
             return;
