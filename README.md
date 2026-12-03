@@ -38,12 +38,7 @@ sdk.dir=C:\\Users\\<USER>\\AppData\\Local\\Android\\Sdk
 # Google Maps SDK + Routes API (Google Cloud project riêng có billing)
 maps.apiKey=YOUR_GOOGLE_MAPS_API_KEY
 
-# EmailJS gửi OTP qua HTTPS (khuyên dùng: không bị antivirus/mạng chặn như SMTP)
-emailjs.serviceId=service_xxxxxxx
-emailjs.templateId=template_xxxxxxx
-emailjs.publicKey=your-public-key
-emailjs.privateKey=your-private-key
-# Gmail SMTP gửi OTP 2FA (dự phòng khi chưa cấu hình EmailJS)
+# Gmail SMTP gửi OTP 2FA (bắt buộc cho bản Release APK)
 smtp.user=your-otp-sender@gmail.com
 smtp.password=your-16-char-gmail-app-password
 
@@ -103,7 +98,7 @@ app/src/main/java/com/tdtu/mobilebanking/
 ├── profile/        — Hồ sơ cá nhân, đổi mật khẩu, đổi PIN (Dev A)
 ├── account/        — Danh sách & chi tiết tài khoản Checking, chuyển nội bộ, rút, lịch sử (Dev B)
 ├── transaction/    — Pipeline ConfirmTransactionFragment & TransactionRepository (Dev B)
-├── otp/            — OTP 2FA qua EmailJS (HTTPS), dự phòng Gmail SMTP (EmailOtpService) (Dev B)
+├── otp/            — OTP 2FA qua Gmail SMTP (EmailOtpService) (Dev B)
 ├── payment/        — VNPay Sandbox WebView & HMAC-SHA512 (VnPayHelper) (Dev B)
 ├── saving/         — Tiết kiệm, tính lãi, tất toán (Dev C)
 ├── mortgage/       — Vay thế chấp, lịch trả nợ annuity (Dev C)

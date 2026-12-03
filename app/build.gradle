@@ -23,10 +23,6 @@ android {
 
         buildConfigField "String", "SMTP_USER", "\"${localProps.getProperty('smtp.user', '')}\""
         buildConfigField "String", "SMTP_APP_PASSWORD", "\"${localProps.getProperty('smtp.password', '')}\""
-        buildConfigField "String", "EMAILJS_SERVICE_ID", "\"${localProps.getProperty('emailjs.serviceId', '')}\""
-        buildConfigField "String", "EMAILJS_TEMPLATE_ID", "\"${localProps.getProperty('emailjs.templateId', '')}\""
-        buildConfigField "String", "EMAILJS_PUBLIC_KEY", "\"${localProps.getProperty('emailjs.publicKey', '')}\""
-        buildConfigField "String", "EMAILJS_PRIVATE_KEY", "\"${localProps.getProperty('emailjs.privateKey', '')}\""
         buildConfigField "String", "VNP_TMN_CODE", "\"${localProps.getProperty('vnp.tmnCode', '')}\""
         buildConfigField "String", "VNP_HASH_SECRET", "\"${localProps.getProperty('vnp.hashSecret', '')}\""
         buildConfigField "String", "MAPS_API_KEY", "\"${localProps.getProperty('maps.apiKey', '')}\""
