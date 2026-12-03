@@ -58,9 +58,10 @@ public class ChatbotFragment extends Fragment {
     private static final String TAG = "CHATBOT";
 
     private static final String SYSTEM_PROMPT =
-            "Bạn là trợ lý ảo của ứng dụng ngân hàng TDTU Bank. Trả lời bằng tiếng Việt, ngắn gọn, thân thiện. "
+            "Bạn là trợ lý ảo của ứng dụng ngân hàng SHA Bank. Trả lời bằng tiếng Việt, ngắn gọn, thân thiện. "
                     + "CHỈ trả về JSON hợp lệ dạng {\"reply\":\"...\",\"route\":\"...\"}. "
                     + "route phải là một trong các giá trị: pay_phone, pay_bills, history, transfer, branches, none. "
+                    + "Nếu câu hỏi không liên quan ngân hàng, vẫn trả lời lịch sự với route none. "
                     + "Không bao giờ tự thực hiện giao dịch; chỉ giải đáp và gắn route phù hợp để khách tự bấm mở.";
 
     private FragmentChatbotBinding b;
@@ -114,7 +115,7 @@ public class ChatbotFragment extends Fragment {
 
     private void askFirebaseVertexAi(String userMessage) {
         try {
-            GenerativeModel gm = FirebaseVertexAI.getInstance().generativeModel(geminiModels()[0]);
+            GenerativeModel gm = FirebaseVertexAI.getInstance().generativeModel(FALLBACK_MODELS[0]);
             GenerativeModelFutures model = GenerativeModelFutures.from(gm);
             Content prompt = new Content.Builder()
                     .addText(SYSTEM_PROMPT + "\nNgười dùng: " + userMessage)
@@ -140,64 +141,130 @@ public class ChatbotFragment extends Fragment {
         }
     }
 
+    /** Model dự phòng khi không liệt kê được model từ API. Alias "-latest" luôn trỏ tới bản Flash hiện hành. */
+    private static final String[] FALLBACK_MODELS = {
+            "gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite"};
+    private static final String API = "https://generativelanguage.googleapis.com/v1beta/";
+    /** Model hỏi được lần gần nhất: lần sau thử nó trước cho nhanh. */
+    @Nullable private static volatile String lastGoodModel;
+    @Nullable private static volatile List<String> discoveredModels;
+
     /**
-     * Thứ tự model thử: gemini.model trong local.properties (nếu có) rồi các model dự phòng.
-     * Google ngừng model cũ khá nhanh (2.0/2.5-flash đã trả 404), nên gặp 404 thì thử model kế tiếp.
+     * Thứ tự model thử: model chạy được lần trước, gemini.model trong local.properties,
+     * các model "flash" mà key này được dùng (hỏi API ListModels), rồi danh sách dự phòng.
+     * Google ngừng model cũ khá nhanh (trả 404), nên không cố định tên model trong code.
      */
-    private static String[] geminiModels() {
-        String configured = BuildConfig.GEMINI_MODEL.trim();
-        String[] fallback = {"gemini-3.5-flash-lite", "gemini-3.8-flash"};
-        if (configured.isEmpty()) return fallback;
-        return new String[]{configured, fallback[0], fallback[1]};
+    private static List<String> geminiModels(String key) {
+        List<String> out = new ArrayList<>();
+        addUnique(out, lastGoodModel);
+        addUnique(out, BuildConfig.GEMINI_MODEL.trim());
+        if (discoveredModels == null && key != null) discoveredModels = listFlashModels(key);
+        if (discoveredModels != null) for (String m : discoveredModels) addUnique(out, m);
+        for (String m : FALLBACK_MODELS) addUnique(out, m);
+        return out;
+    }
+
+    private static void addUnique(List<String> list, @Nullable String m) {
+        if (m != null && !m.isEmpty() && !list.contains(m)) list.add(m);
+    }
+
+    /** GET models: lấy các model Flash hỗ trợ generateContent (bỏ bản image/tts/audio/live). */
+    @Nullable
+    private static List<String> listFlashModels(String key) {
+        HttpURLConnection conn = null;
+        try {
+            conn = (HttpURLConnection) new URL(API + "models?pageSize=200").openConnection();
+            conn.setConnectTimeout(8000);
+            conn.setReadTimeout(10000);
+            conn.setRequestProperty("x-goog-api-key", key);
+            if (conn.getResponseCode() != 200) {
+                Log.w(TAG, "ListModels HTTP " + conn.getResponseCode() + ": " + readBody(conn));
+                return null;
+            }
+            JSONArray models = new JSONObject(readBody(conn)).optJSONArray("models");
+            List<String> stable = new ArrayList<>();
+            List<String> preview = new ArrayList<>();
+            if (models == null) return stable;
+            for (int i = 0; i < models.length(); i++) {
+                JSONObject m = models.getJSONObject(i);
+                String name = m.optString("name", "").replace("models/", "");
+                String methods = String.valueOf(m.optJSONArray("supportedGenerationMethods"));
+                if (!name.contains("flash") || !methods.contains("generateContent")) continue;
+                if (name.matches(".*(image|tts|audio|live|embedding|vision|thinking-exp).*")) continue;
+                (name.contains("preview") || name.contains("exp") ? preview : stable).add(name);
+            }
+            // Bản mới hơn đứng trước (tên model tăng dần theo phiên bản)
+            stable.sort((x, y) -> y.compareTo(x));
+            preview.sort((x, y) -> y.compareTo(x));
+            stable.addAll(preview);
+            Log.d(TAG, "Model khả dụng: " + stable);
+            return stable;
+        } catch (Exception e) {
+            Log.w(TAG, "Không liệt kê được model Gemini", e);
+            return null;
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
+    }
+
+    private static String readBody(HttpURLConnection conn) {
+        try {
+            java.io.InputStream in = conn.getResponseCode() >= 400 ? conn.getErrorStream() : conn.getInputStream();
+            if (in == null) return "";
+            StringBuilder sb = new StringBuilder();
+            try (BufferedReader br = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = br.readLine()) != null) sb.append(line);
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     private void askGeminiRestApi(String userMessage) {
+        final String key = BuildConfig.GEMINI_API_KEY.trim();
         io.execute(() -> {
             String text = null;
             try {
-                JSONObject part = new JSONObject().put("text", SYSTEM_PROMPT + "\nNgười dùng: " + userMessage);
-                JSONObject content = new JSONObject().put("parts", new JSONArray().put(part));
-                byte[] payload = new JSONObject().put("contents", new JSONArray().put(content))
-                        .toString().getBytes(StandardCharsets.UTF_8);
-                for (String model : geminiModels()) {
+                JSONObject body = new JSONObject()
+                        .put("systemInstruction", new JSONObject().put("parts",
+                                new JSONArray().put(new JSONObject().put("text", SYSTEM_PROMPT))))
+                        .put("contents", new JSONArray().put(new JSONObject()
+                                .put("role", "user")
+                                .put("parts", new JSONArray().put(new JSONObject().put("text", userMessage)))))
+                        .put("generationConfig", new JSONObject()
+                                .put("temperature", 0.4)
+                                .put("responseMimeType", "application/json"));
+                byte[] payload = body.toString().getBytes(StandardCharsets.UTF_8);
+                for (String model : geminiModels(key)) {
                     HttpURLConnection conn = null;
                     try {
-                        URL url = new URL("https://generativelanguage.googleapis.com/v1beta/models/"
-                                + model + ":generateContent");
-                        conn = (HttpURLConnection) url.openConnection();
+                        conn = (HttpURLConnection) new URL(API + "models/" + model + ":generateContent").openConnection();
                         conn.setRequestMethod("POST");
                         conn.setConnectTimeout(8000);
-                        conn.setReadTimeout(15000);
+                        conn.setReadTimeout(25000);
                         conn.setDoOutput(true);
                         conn.setRequestProperty("Content-Type", "application/json");
                         // Header thay cho ?key=: dùng được cho cả key AIza... lẫn key AQ. mới
-                        conn.setRequestProperty("x-goog-api-key", BuildConfig.GEMINI_API_KEY.trim());
+                        conn.setRequestProperty("x-goog-api-key", key);
                         try (OutputStream os = conn.getOutputStream()) {
                             os.write(payload);
                         }
                         int code = conn.getResponseCode();
-                        if (code == 404) {
-                            Log.w(TAG, "Model " + model + " không còn khả dụng, thử model kế tiếp");
-                            continue;
-                        }
                         if (code != 200) {
-                            Log.w(TAG, "Gemini " + model + " trả HTTP " + code);
-                            break;
+                            Log.w(TAG, "Gemini " + model + " HTTP " + code + ": " + readBody(conn));
+                            // 400/401/403: key sai hoặc bị chặn -> đổi model cũng không giúp được
+                            if (code == 400 || code == 401 || code == 403) break;
+                            continue; // 404 model bị ngừng, 429 hết quota, 5xx quá tải -> thử model khác
                         }
-                        StringBuilder sb = new StringBuilder();
-                        try (BufferedReader br = new BufferedReader(
-                                new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
-                            String line;
-                            while ((line = br.readLine()) != null) sb.append(line);
-                        }
-                        text = new JSONObject(sb.toString()).getJSONArray("candidates")
-                                .getJSONObject(0)
-                                .getJSONObject("content")
-                                .getJSONArray("parts")
-                                .getJSONObject(0)
-                                .optString("text", "");
+                        text = extractText(new JSONObject(readBody(conn)));
+                        if (text == null || text.trim().isEmpty()) continue;
+                        lastGoodModel = model;
                         Log.d(TAG, "Gemini trả lời bằng model " + model);
                         break;
+                    } catch (java.io.IOException e) {
+                        Log.w(TAG, "Gemini " + model + " lỗi mạng: " + e.getMessage());
                     } finally {
                         if (conn != null) conn.disconnect();
                     }
@@ -212,6 +279,23 @@ public class ChatbotFragment extends Fragment {
                 else finishBotResponse(reply);
             });
         });
+    }
+
+    /** Ghép mọi phần text (bỏ phần "thought" của model có suy luận). */
+    @Nullable
+    private static String extractText(JSONObject res) {
+        JSONArray cands = res.optJSONArray("candidates");
+        if (cands == null || cands.length() == 0) return null;
+        JSONObject content = cands.optJSONObject(0) == null ? null : cands.optJSONObject(0).optJSONObject("content");
+        JSONArray parts = content == null ? null : content.optJSONArray("parts");
+        if (parts == null) return null;
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < parts.length(); i++) {
+            JSONObject part = parts.optJSONObject(i);
+            if (part == null || part.optBoolean("thought", false)) continue;
+            sb.append(part.optString("text", ""));
+        }
+        return sb.toString();
     }
 
     private void finishBotResponse(String raw) {
