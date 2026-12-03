@@ -19,7 +19,7 @@ Mô tả: Thông tin người dùng (khách hàng hoặc nhân viên).
 | fullName | string | Họ và tên | Bị khóa sau eKYC VERIFIED |
 | cccd | string | Số CCCD (12 chữ số) | Bị khóa sau eKYC VERIFIED |
 | dob | string | Ngày sinh ISO | Bị khóa sau eKYC VERIFIED |
-| phone | string | Số điện thoại | Khách có thể sửa |
+| phone | string | Số điện thoại | Khách gửi yêu cầu, officer duyệt (duy nhất qua `phoneIndex`) |
 | email | string | Email | Khách có thể sửa |
 | address | string | Địa chỉ | Khách có thể sửa |
 | pinHash | string? | SHA-256 hash của mã PIN 6 số | Khách tự đổi trong Hồ sơ |
@@ -163,7 +163,7 @@ Mô tả: Config hệ thống (set thủ công qua console, không sửa code).
 
 | Collection | Customer đọc | Customer ghi | Officer đọc | Officer ghi |
 |------------|-------------|--------------|-------------|-------------|
-| users/{uid} | Chỉ của mình | phone/email/address/pinHash/mustChangePassword/kycStatus | Tất cả | Tất cả (giữ nguyên role) |
+| users/{uid} | Chỉ của mình | address/pinHash/mustChangePassword/kycStatus | Tất cả | Tất cả (giữ nguyên role; khóa fullName/cccd/dob sau eKYC) |
 | accounts/{accId} | Chỉ của mình | Tạo SAVING qua SAVING_DEPOSIT; update qua AB-R / MORTGAGE_PAYMENT | Tất cả | Tạo mới / khóa / hạn mức |
 | transactions/{txId} | Nếu là participant | Qua runTransaction | Tất cả | Không |
 | kyc/{uid} | Chỉ của mình | Tự ghi khi eKYC | Tất cả | Tất cả |
