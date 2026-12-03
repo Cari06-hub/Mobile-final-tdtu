@@ -36,6 +36,10 @@
 
     <string name="pay_history_title">Lịch sử giao dịch</string>
     <string name="pay_history_all_months">Tất cả tháng</string>
+    <string name="pay_history_all">Tất cả</string>
+    <string name="pay_history_in">Tiền vào</string>
+    <string name="pay_history_out">Tiền ra</string>
+    <string name="pay_history_more_months">Chọn khoảng thời gian</string>
     <string name="pay_history_empty">Chưa có giao dịch nào trong khoảng thời gian này.</string>
 
     <!-- Dev C: Utilities (C4), Interbank (C8), Map (C5), Chatbot (C6) -->

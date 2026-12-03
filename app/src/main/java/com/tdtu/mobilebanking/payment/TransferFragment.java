@@ -33,6 +33,8 @@ public class TransferFragment extends Fragment {
     private final TransactionRepository txRepo = new TransactionRepository();
     private String sourceId;
     private String sourceLabel = "";
+    /** Tên người gửi, lưu vào meta.fromName để người nhận thấy "Nhận từ TÊN" trong lịch sử. */
+    private String senderName = "";
     private long sourceBalance = 0;
 
     private String targetAccountId;
@@ -49,6 +51,11 @@ public class TransferFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        String me = FirestoreUtils.uid();
+        if (me != null) {
+            FirebaseFirestore.getInstance().collection("users").document(me).get()
+                    .addOnSuccessListener(doc -> senderName = FirestoreUtils.getString(doc, "fullName", ""));
+        }
         ScreenHeader.bind(this, b.header, R.string.pay_transfer_title);
         String argAccId = getArguments() != null ? getArguments().getString("accountId") : null;
         loadInitialSource(argAccId);
@@ -176,6 +183,7 @@ public class TransferFragment extends Fragment {
                 .meta("toOwnerId", targetOwnerId)
                 .meta("fromLabel", sourceLabel)
                 .meta("toLabel", targetLabel)
+                .meta("fromName", senderName)
                 .meta("note", note.isEmpty() ? "Chuyển khoản nội bộ" : note)
                 .build();
         TxNavigator.open(this, req);
