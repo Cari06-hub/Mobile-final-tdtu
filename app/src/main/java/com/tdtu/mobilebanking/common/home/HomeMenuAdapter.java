@@ -17,11 +17,14 @@ public class HomeMenuAdapter extends RecyclerView.Adapter<HomeMenuAdapter.VH> {
 
     public static final class MenuItem {
         @DrawableRes final int icon;
+        @DrawableRes final int tile;
         @StringRes final int label;
         final String route;
 
-        public MenuItem(@DrawableRes int icon, @StringRes int label, String route) {
+        /** @param tile nền ô icon (xanh / vàng / hồng theo nhóm dịch vụ trong Figma) */
+        public MenuItem(@DrawableRes int icon, @DrawableRes int tile, @StringRes int label, String route) {
             this.icon = icon;
+            this.tile = tile;
             this.label = label;
             this.route = route;
         }
@@ -50,6 +53,7 @@ public class HomeMenuAdapter extends RecyclerView.Adapter<HomeMenuAdapter.VH> {
     public void onBindViewHolder(@NonNull VH h, int position) {
         MenuItem it = items.get(position);
         h.b.icon.setImageResource(it.icon);
+        h.b.tile.setBackgroundResource(it.tile);
         h.b.label.setText(it.label);
         h.itemView.setOnClickListener(v -> onClick.onClick(it.route));
     }

@@ -46,8 +46,8 @@
                         android:id="@+id/tvType"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/inter_medium"
-                        android:textColor="@color/primary"
+                        android:fontFamily="@font/be_vietnam_pro_medium"
+                        android:textColor="@color/sha_on_card_muted"
                         android:textSize="13sp" />
 
                     <TextView
@@ -55,7 +55,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:fontFamily="@font/inter_semibold"
+                        android:fontFamily="@font/be_vietnam_pro_semibold"
                         android:textColor="@color/white"
                         android:textSize="30sp" />
                 </LinearLayout>
@@ -68,7 +68,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:background="@drawable/bg_sha_row"
-                android:fontFamily="@font/inter_medium"
+                android:fontFamily="@font/be_vietnam_pro_medium"
                 android:minHeight="56dp"
                 android:gravity="center_vertical"
                 android:paddingStart="16dp"
@@ -84,7 +84,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:background="@drawable/bg_sha_row"
-                android:fontFamily="@font/inter_medium"
+                android:fontFamily="@font/be_vietnam_pro_medium"
                 android:minHeight="56dp"
                 android:gravity="center_vertical"
                 android:paddingStart="16dp"
@@ -100,7 +100,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:background="@drawable/bg_sha_row"
-                android:fontFamily="@font/inter_medium"
+                android:fontFamily="@font/be_vietnam_pro_medium"
                 android:minHeight="56dp"
                 android:gravity="center_vertical"
                 android:paddingStart="16dp"
@@ -142,7 +142,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:fontFamily="@font/inter_medium"
+                android:fontFamily="@font/be_vietnam_pro_medium"
                 android:textColor="@color/error"
                 android:visibility="gone" />
 

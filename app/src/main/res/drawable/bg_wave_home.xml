@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon "home_wave" xuất từ Figma SHA Bank (bản xanh lá). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="390dp"
+    android:height="90dp"
+    android:viewportWidth="390"
+    android:viewportHeight="90">
+    <path
+        android:pathData="M0 52C70 22 130 64 200 40C270 16 330 14 390 38V90H0V52Z"
+        android:fillColor="#FF2F6B3F" />
+    <path
+        android:pathData="M0 70C80 48 160 82 240 62C320 42 350 50 390 60V90H0V70Z"
+        android:fillColor="#FF3E7F4E" />
+    <path
+        android:pathData="M20 78C86.6667 70 153.333 69.3333 220 76M150 84C223.333 76 296.667 75.3333 370 82"
+        android:strokeColor="#FF5E9A62"
+        android:strokeWidth="2" />
+</vector>

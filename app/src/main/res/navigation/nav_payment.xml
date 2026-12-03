@@ -56,6 +56,7 @@
         android:name="com.tdtu.mobilebanking.payment.WithdrawFragment"
         android:label="@string/pay_withdraw_title"
         tools:layout="@layout/fragment_withdraw">
+        <deepLink app:uri="bankapp://navigate/withdraw" />
         <argument
             android:name="accountId"
             app:argType="string"
@@ -68,6 +69,8 @@
         android:name="com.tdtu.mobilebanking.payment.VnPayDepositFragment"
         android:label="@string/pay_vnpay_title"
         tools:layout="@layout/fragment_vnpay_deposit">
+        <!-- Nút "Nạp tiền" trên trang chủ: bankapp://navigate/deposit?accountId=...&accountNumber=... -->
+        <deepLink app:uri="bankapp://navigate/deposit?accountId={accountId}&amp;accountNumber={accountNumber}" />
         <argument
             android:name="accountId"
             app:argType="string" />

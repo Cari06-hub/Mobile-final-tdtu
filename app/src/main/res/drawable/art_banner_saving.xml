@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon "banner_art" xuất từ Figma SHA Bank (bản xanh lá). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="140dp"
+    android:height="148dp"
+    android:viewportWidth="140"
+    android:viewportHeight="148">
+    <group>
+        <clip-path android:pathData="M0.0,0.0h140.0v148.0h-140.0Z" />
+        <path
+            android:pathData="M104 66C116.15 66 126 56.1503 126 44C126 31.8497 116.15 22 104 22C91.8497 22 82 31.8497 82 44C82 56.1503 91.8497 66 104 66Z"
+            android:fillColor="#FFE3B23C" />
+        <path
+            android:pathData="M0 148C30 110 70 120 140 96V148H0Z"
+            android:fillColor="#FF3E7F4E" />
+        <path
+            android:pathData="M40 148V112M40 116C34.6667 109.333 34 102.667 38 96M40 120C45.3333 113.333 46 106 42 98M70 148V104M70 108C64.6667 101.333 64 94.6667 68 88M70 112C75.3333 105.333 76 98 72 90M100 148V100M100 104C94.6667 97.3333 94 90.6667 98 84M100 108C105.333 101.333 106 94 102 86"
+            android:strokeColor="#FFE3B23C"
+            android:strokeWidth="2"
+            android:strokeLineCap="round" />
+    </group>
+</vector>

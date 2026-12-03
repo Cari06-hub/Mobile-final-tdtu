@@ -37,7 +37,7 @@
         android:layout_marginStart="8dp"
         android:layout_weight="1"
         android:ellipsize="end"
-        android:fontFamily="@font/inter_semibold"
+        android:fontFamily="@font/be_vietnam_pro_semibold"
         android:maxLines="1"
         android:textColor="@color/on_surface"
         android:textSize="20sp" />

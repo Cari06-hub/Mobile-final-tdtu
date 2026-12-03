@@ -16,7 +16,15 @@
     <string name="auth_forgot_title">Quên mật khẩu</string>
     <string name="auth_forgot_subtitle">Nhập email để nhận link đặt lại mật khẩu</string>
     <string name="auth_already_have_account">Đã có tài khoản? Đăng nhập</string>
-    <string name="auth_no_account">Chưa có tài khoản?  Đăng ký ngay</string>
+    <string name="auth_no_account">Chưa có tài khoản?</string>
+    <string name="auth_register_link">Đăng ký mở tài khoản</string>
+    <string name="app_brand" translatable="false">SHA Bank</string>
+    <string name="auth_brand_tagline">Ngân hàng xanh trong tay bạn</string>
+    <string name="auth_email_example">email@vidu.com</string>
+    <string name="auth_support">Hỗ trợ</string>
+    <string name="auth_login_to_view_branches">Đăng nhập để xem chi nhánh gần bạn</string>
+    <string name="auth_login_to_view_rates">Đăng nhập để xem lãi suất mới nhất</string>
+    <string name="auth_support_phone">19001908</string>
     <string name="auth_error_email_empty">Vui lòng nhập email</string>
     <string name="auth_error_email_invalid">Email không hợp lệ</string>
     <string name="auth_error_password_empty">Vui lòng nhập mật khẩu</string>

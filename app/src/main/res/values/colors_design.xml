@@ -15,8 +15,8 @@
     <color name="black">#000000</color>
     <color name="bg_app">@color/background</color>
     <color name="text_primary">@color/on_surface</color>
-    <color name="success">#167451</color>
-    <color name="row_done">#A99FA6</color>
+    <color name="success">#2E7D32</color>
+    <color name="row_done">#9AA79D</color>
     <color name="row_next_bg">@color/primary_light</color>
 
     <!-- Code của A (KycResultFragment, fragment_customer_profile, fragment_profile_request_detail)

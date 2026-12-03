@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon "login_wave" xuất từ Figma SHA Bank (bản xanh lá). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="390dp"
+    android:height="110dp"
+    android:viewportWidth="390"
+    android:viewportHeight="110">
+    <path
+        android:pathData="M0 60C60 30 120 74 200 48C280 22 330 22 390 46V110H0V60Z"
+        android:fillColor="#FF2F6B3F" />
+    <path
+        android:pathData="M0 82C80 58 160 96 240 74C320 52 350 62 390 72V110H0V82Z"
+        android:fillColor="#FF3E7F4E" />
+    <path
+        android:pathData="M0 100C90 84 200 112 390 92V110H0V100Z"
+        android:fillColor="#FFF7F4EC" />
+</vector>

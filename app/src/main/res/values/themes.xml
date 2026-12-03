@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Theme SHA Bank - áp dụng design system trong Figma (frame "SHA · Composants réutilisables"):
-    font Inter, nút hồng #E7A1B2 chữ đen, nút phụ hồng nhạt, ô nhập bo 16dp viền #EDE5E9,
-    card trắng bo 20dp viền mảnh, không đổ bóng.
+    Theme SHA Bank - design system trong Figma bản xanh lá:
+    font Be Vietnam Pro, nền kem #F7F4EC, nút xanh #2F6B3F chữ trắng bo 18dp, nút phụ xanh nhạt,
+    ô nhập trắng bo 16dp viền #CFD8C9 (xanh khi focus), card trắng bo 24dp.
     Tên các style cũ (Widget.App.*) giữ nguyên để layout hiện có tự nhận giao diện mới.
 -->
 <resources>
@@ -29,9 +29,9 @@
         <item name="android:statusBarColor">@color/background</item>
         <item name="android:windowLightStatusBar">@bool/light_status_bar</item>
 
-        <!-- Font Inter cho toàn app. Chỉ đặt android:fontFamily ở theme: nếu đặt cả app:fontFamily,
+        <!-- Font Be Vietnam Pro cho toàn app. Chỉ đặt android:fontFamily ở theme: nếu đặt cả app:fontFamily,
              AppCompat sẽ ưu tiên nó và đè mất font đậm (inter_semibold/inter_bold) khai báo trên từng view. -->
-        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
         <item name="textAppearanceHeadline4">@style/TextAppearance.SHA.Headline4</item>
         <item name="textAppearanceHeadline5">@style/TextAppearance.SHA.Headline5</item>
         <item name="textAppearanceHeadline6">@style/TextAppearance.SHA.Headline6</item>
@@ -49,7 +49,7 @@
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.SHA.Dialog</item>
     </style>
 
-    <!-- Hộp thoại: bo 24dp, nút chữ màu hồng đậm cho dễ đọc -->
+    <!-- Hộp thoại: bo 24dp, nút chữ màu xanh -->
     <style name="ThemeOverlay.SHA.Dialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
         <item name="colorPrimary">@color/sha_rose</item>
         <item name="colorSurface">@color/surface</item>
@@ -65,75 +65,75 @@
 
     <style name="Theme.MobileBankingApp.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
 
-    <!-- ===== Text appearances (Inter) ===== -->
+    <!-- ===== Text appearances (Be Vietnam Pro) ===== -->
     <style name="TextAppearance.SHA.Headline4" parent="TextAppearance.MaterialComponents.Headline4">
-        <item name="fontFamily">@font/inter_bold</item>
-        <item name="android:fontFamily">@font/inter_bold</item>
+        <item name="fontFamily">@font/be_vietnam_pro_bold</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro_bold</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="TextAppearance.SHA.Headline5" parent="TextAppearance.MaterialComponents.Headline5">
-        <item name="fontFamily">@font/inter_semibold</item>
-        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="fontFamily">@font/be_vietnam_pro_semibold</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro_semibold</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="TextAppearance.SHA.Headline6" parent="TextAppearance.MaterialComponents.Headline6">
-        <item name="fontFamily">@font/inter_semibold</item>
-        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="fontFamily">@font/be_vietnam_pro_semibold</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro_semibold</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="TextAppearance.SHA.Subtitle1" parent="TextAppearance.MaterialComponents.Subtitle1">
-        <item name="fontFamily">@font/inter_medium</item>
-        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="fontFamily">@font/be_vietnam_pro_medium</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro_medium</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="TextAppearance.SHA.Subtitle2" parent="TextAppearance.MaterialComponents.Subtitle2">
-        <item name="fontFamily">@font/inter_semibold</item>
-        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="fontFamily">@font/be_vietnam_pro_semibold</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro_semibold</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="TextAppearance.SHA.Body1" parent="TextAppearance.MaterialComponents.Body1">
-        <item name="fontFamily">@font/inter</item>
-        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/be_vietnam_pro</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="TextAppearance.SHA.Body2" parent="TextAppearance.MaterialComponents.Body2">
-        <item name="fontFamily">@font/inter</item>
-        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/be_vietnam_pro</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="TextAppearance.SHA.Button" parent="TextAppearance.MaterialComponents.Button">
-        <item name="fontFamily">@font/inter_semibold</item>
-        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="fontFamily">@font/be_vietnam_pro_semibold</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro_semibold</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:letterSpacing">0</item>
         <item name="android:textSize">15sp</item>
     </style>
     <style name="TextAppearance.SHA.Caption" parent="TextAppearance.MaterialComponents.Caption">
-        <item name="fontFamily">@font/inter_medium</item>
-        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="fontFamily">@font/be_vietnam_pro_medium</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro_medium</item>
         <item name="android:letterSpacing">0</item>
     </style>
 
     <!-- ===== Nút ===== -->
-    <!-- Nút chính: hồng, chữ đen, cao 52dp, bo 16dp -->
+    <!-- Nút chính: xanh lá, chữ trắng, cao 54dp, bo 18dp -->
     <style name="Widget.App.Button.Primary" parent="Widget.MaterialComponents.Button.UnelevatedButton">
         <item name="backgroundTint">@color/sha_btn_primary_bg</item>
         <item name="android:textColor">@color/sha_btn_primary_text</item>
         <item name="iconTint">@color/sha_btn_primary_text</item>
-        <item name="rippleColor">#1F171217</item>
-        <item name="cornerRadius">16dp</item>
-        <item name="android:minHeight">52dp</item>
+        <item name="rippleColor">#1F1F4A2B</item>
+        <item name="cornerRadius">18dp</item>
+        <item name="android:minHeight">54dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="android:textAppearance">@style/TextAppearance.SHA.Button</item>
-        <item name="android:textSize">15sp</item>
-        <item name="fontFamily">@font/inter_semibold</item>
-        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">16sp</item>
+        <item name="fontFamily">@font/be_vietnam_pro_semibold</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro_semibold</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:letterSpacing">0</item>
     </style>
 
-    <!-- Nút phụ: nền hồng nhạt, chữ đen (Figma "Đăng nhập bằng Face ID").
+    <!-- Nút phụ: nền xanh nhạt #E6F0DC, chữ xanh đậm.
          Giữ viền 1dp cùng màu nền để các layout tự đặt strokeColor (vd. nút Huỷ màu đỏ) vẫn hiện viền. -->
     <style name="Widget.App.Button.Outlined" parent="Widget.MaterialComponents.Button.OutlinedButton">
         <item name="backgroundTint">@color/sha_btn_secondary_bg</item>
@@ -141,34 +141,34 @@
         <item name="iconTint">@color/sha_btn_secondary_text</item>
         <item name="strokeColor">@color/primary_light</item>
         <item name="strokeWidth">1dp</item>
-        <item name="rippleColor">#1F171217</item>
-        <item name="cornerRadius">16dp</item>
-        <item name="android:minHeight">52dp</item>
+        <item name="rippleColor">#1F1F4A2B</item>
+        <item name="cornerRadius">18dp</item>
+        <item name="android:minHeight">54dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="android:textAppearance">@style/TextAppearance.SHA.Button</item>
-        <item name="android:textSize">15sp</item>
-        <item name="fontFamily">@font/inter_semibold</item>
-        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">16sp</item>
+        <item name="fontFamily">@font/be_vietnam_pro_semibold</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro_semibold</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:letterSpacing">0</item>
     </style>
 
-    <!-- Nút chữ (link): màu hồng đậm -->
+    <!-- Nút chữ (link): màu xanh -->
     <style name="Widget.App.Button.Text" parent="Widget.MaterialComponents.Button.TextButton">
         <item name="android:textColor">@color/sha_btn_text_link</item>
         <item name="iconTint">@color/sha_btn_text_link</item>
-        <item name="rippleColor">#1F91455C</item>
+        <item name="rippleColor">#1F2F6B3F</item>
         <item name="cornerRadius">12dp</item>
         <item name="android:textAppearance">@style/TextAppearance.SHA.Button</item>
         <item name="android:textSize">13sp</item>
-        <item name="fontFamily">@font/inter_semibold</item>
-        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="fontFamily">@font/be_vietnam_pro_semibold</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro_semibold</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:letterSpacing">0</item>
     </style>
 
-    <!-- ===== Ô nhập: nền trắng, viền #EDE5E9, bo 16dp, nhãn xám ===== -->
+    <!-- ===== Ô nhập: nền trắng, viền #CFD8C9, bo 16dp ===== -->
     <style name="Widget.App.TextInputLayout" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
         <item name="boxBackgroundColor">@color/surface</item>
         <item name="boxStrokeColor">@color/sha_input_stroke</item>
@@ -188,7 +188,7 @@
 
     <!-- Card có padding sẵn -->
     <style name="Widget.App.CardView" parent="Widget.MaterialComponents.CardView">
-        <item name="cardCornerRadius">20dp</item>
+        <item name="cardCornerRadius">24dp</item>
         <item name="cardElevation">0dp</item>
         <item name="cardBackgroundColor">@color/surface</item>
         <item name="strokeColor">@color/sha_border</item>

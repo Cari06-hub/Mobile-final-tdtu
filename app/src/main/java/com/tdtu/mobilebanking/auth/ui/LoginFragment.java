@@ -1,5 +1,8 @@
 package com.tdtu.mobilebanking.auth.ui;
 
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -12,6 +15,7 @@ import androidx.navigation.Navigation;
 import com.google.android.material.snackbar.Snackbar;
 import com.tdtu.mobilebanking.R;
 import com.tdtu.mobilebanking.auth.viewmodel.AuthViewModel;
+import com.tdtu.mobilebanking.common.StatusBars;
 import com.tdtu.mobilebanking.databinding.FragmentLoginBinding;
 
 public class LoginFragment extends Fragment {
@@ -54,6 +58,21 @@ public class LoginFragment extends Fragment {
         binding.tvForgotPassword.setOnClickListener(v ->
                 Navigation.findNavController(requireView())
                         .navigate(R.id.action_login_to_forgot));
+
+        // Lối tắt dưới cùng (Figma). Chi nhánh và lãi suất đọc Firestore nên cần đăng nhập trước.
+        binding.btnBranches.setOnClickListener(v ->
+                Snackbar.make(v, R.string.auth_login_to_view_branches, Snackbar.LENGTH_SHORT).show());
+        binding.btnRates.setOnClickListener(v ->
+                Snackbar.make(v, R.string.auth_login_to_view_rates, Snackbar.LENGTH_SHORT).show());
+        binding.btnSupport.setOnClickListener(v -> {
+            Intent dial = new Intent(Intent.ACTION_DIAL,
+                    Uri.parse("tel:" + getString(R.string.auth_support_phone)));
+            try {
+                startActivity(dial);
+            } catch (ActivityNotFoundException e) {
+                Snackbar.make(v, getString(R.string.auth_support_phone), Snackbar.LENGTH_LONG).show();
+            }
+        });
     }
 
     private boolean validateInput(String email, String password) {
@@ -133,6 +152,19 @@ public class LoginFragment extends Fragment {
             Navigation.findNavController(requireView())
                     .navigate(R.id.action_login_to_home);
         }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        // Header xanh đậm kéo lên tận thanh trạng thái như Figma
+        StatusBars.useDark(requireActivity());
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        StatusBars.useDefault(requireActivity());
     }
 
     @Override

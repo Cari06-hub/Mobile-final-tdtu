@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ô dịch vụ trang chủ theo Figma: icon trong ô hồng nhạt 48dp + nhãn 12sp -->
+<!-- Ô dịch vụ trang chủ (Figma bản xanh lá): icon 24dp trong ô màu 48dp bo 16dp + nhãn 12sp -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="?attr/selectableItemBackgroundBorderless"
@@ -9,21 +8,23 @@
     android:focusable="true"
     android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:paddingTop="6dp"
-    android:paddingBottom="10dp">
+    android:paddingStart="2dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="2dp"
+    android:paddingBottom="12dp">
 
     <FrameLayout
+        android:id="@+id/tile"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:background="@drawable/bg_sha_icon_tile">
+        android:background="@drawable/bg_g_tile_green">
 
         <ImageView
             android:id="@+id/icon"
-            android:layout_width="22dp"
-            android:layout_height="22dp"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
             android:layout_gravity="center"
-            android:importantForAccessibility="no"
-            app:tint="@color/on_surface" />
+            android:importantForAccessibility="no" />
     </FrameLayout>
 
     <TextView
@@ -31,9 +32,9 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:fontFamily="@font/inter_medium"
         android:gravity="center"
         android:maxLines="2"
+        android:minLines="2"
         android:textColor="@color/on_surface"
         android:textSize="12sp" />
 </LinearLayout>

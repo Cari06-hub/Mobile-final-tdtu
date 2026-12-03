@@ -8,7 +8,7 @@
 
     <!-- Thẻ bo góc 16dp, không padding sẵn (layout bên trong tự padding) -->
     <style name="Widget.MB.Card" parent="Widget.MaterialComponents.CardView">
-        <item name="cardCornerRadius">20dp</item>
+        <item name="cardCornerRadius">24dp</item>
         <item name="cardBackgroundColor">@color/surface</item>
         <item name="cardElevation">0dp</item>
         <item name="strokeColor">@color/sha_border</item>
@@ -16,30 +16,117 @@
     </style>
 
     <style name="TextAppearance.MB.Amount" parent="TextAppearance.MaterialComponents.Headline5">
-        <item name="fontFamily">@font/inter_semibold</item>
-        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="fontFamily">@font/be_vietnam_pro_semibold</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro_semibold</item>
         <item name="android:textColor">@color/primary_dark</item>
     </style>
 
     <style name="TextAppearance.MB.Title" parent="TextAppearance.MaterialComponents.Subtitle1">
-        <item name="fontFamily">@font/inter_semibold</item>
-        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="fontFamily">@font/be_vietnam_pro_semibold</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro_semibold</item>
         <item name="android:textColor">@color/on_surface</item>
     </style>
 
     <style name="TextAppearance.MB.Label" parent="TextAppearance.MaterialComponents.Body2">
-        <item name="fontFamily">@font/inter_medium</item>
-        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="fontFamily">@font/be_vietnam_pro_medium</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro_medium</item>
         <item name="android:textSize">12sp</item>
         <item name="android:letterSpacing">0</item>
         <item name="android:textColor">@color/text_secondary</item>
     </style>
 
     <style name="TextAppearance.MB.Value" parent="TextAppearance.MaterialComponents.Body1">
-        <item name="fontFamily">@font/inter_medium</item>
-        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="fontFamily">@font/be_vietnam_pro_medium</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro_medium</item>
         <item name="android:textSize">15sp</item>
         <item name="android:letterSpacing">0</item>
         <item name="android:textColor">@color/on_surface</item>
+    </style>
+
+    <!-- ===== Figma bản xanh lá ===== -->
+    <!-- Nhãn phía trên ô nhập ("Email", "Mật khẩu"...) -->
+    <style name="Widget.SHA.FieldLabel" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro_medium</item>
+        <item name="android:textColor">@color/sha_label</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <!-- Ô lối tắt trắng bo 18dp ở chân màn đăng nhập -->
+    <style name="Widget.SHA.LoginShortcut" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/bg_g_shortcut</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+    </style>
+
+    <style name="Widget.SHA.LoginShortcutLabel" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <!-- Tiêu đề khối trên trang chủ ("Dịch vụ", "Giao dịch gần đây") -->
+    <style name="Widget.SHA.SectionTitle" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro_semibold</item>
+        <item name="android:textColor">@color/primary_dark</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <!-- Nút nhanh trên card số dư (Chuyển tiền / Nạp tiền / Rút tiền) -->
+    <style name="Widget.SHA.BalanceAction" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/bg_g_tile</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">10dp</item>
+    </style>
+
+    <style name="Widget.SHA.BalanceActionLabel" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro_medium</item>
+        <item name="android:textColor">@color/sha_on_tile</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <!-- Mục trên thanh điều hướng dưới -->
+    <style name="Widget.SHA.NavItem" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <style name="Widget.SHA.NavLabel" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textSize">11sp</item>
     </style>
 </resources>

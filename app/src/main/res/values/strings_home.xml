@@ -2,7 +2,7 @@
 <resources>
     <string name="home_title">Trang chủ</string>
     <string name="home_greeting">Xin chào, %1$s</string>
-    <string name="home_greeting_default">Xin chào!</string>
+    <string name="home_greeting_default">Quý khách</string>
     <string name="home_subtitle">Bạn muốn làm gì hôm nay?</string>
 
     <string name="tile_accounts">Tài khoản</string>
@@ -12,11 +12,11 @@
     <string name="tile_saving">Tiết kiệm</string>
     <string name="tile_rates">Lãi suất</string>
     <string name="tile_mortgage">Khoản vay</string>
-    <string name="tile_bills">Hóa đơn</string>
+    <string name="tile_bills">Điện, nước</string>
     <string name="tile_phone">Nạp điện thoại</string>
-    <string name="tile_booking">Vé &amp; du lịch</string>
+    <string name="tile_booking">Vé &amp; khách sạn</string>
     <string name="tile_branches">Chi nhánh</string>
-    <string name="tile_chatbot">SHA AI</string>
+    <string name="tile_chatbot">Trợ lý SHA</string>
     <string name="tile_profile">Hồ sơ</string>
 
     <string name="seed_button">Nạp dữ liệu mẫu (chỉ bản debug)</string>
@@ -27,8 +27,28 @@
     <string name="home_copy_account">Sao chép số tài khoản</string>
     <string name="home_account_copied">Đã sao chép số tài khoản</string>
     <string name="home_card_footer">SHA BANK  ·  TÀI KHOẢN THANH TOÁN</string>
-    <string name="home_section_services">Dịch vụ tài chính</string>
-    <string name="home_banner_title">Dành dụm hôm nay, vững vàng mai sau</string>
-    <string name="home_banner_subtitle">Gửi tiết kiệm trực tuyến, xem lãi suất mới nhất  →</string>
+    <string name="home_section_services">Dịch vụ</string>
+    <string name="home_banner_title">Gửi tiết kiệm online, lãi suất hấp dẫn</string>
+    <string name="home_banner_subtitle">Mở sổ ngay trên app · xem lãi suất mới nhất</string>
     <string name="home_balance_hidden">•••••••• ₫</string>
+    <string name="home_hello">Xin chào,</string>
+    <string name="home_notifications">Biến động số dư</string>
+    <string name="home_default_badge">Mặc định</string>
+    <string name="home_checking_label">Tài khoản thanh toán · %1$s</string>
+    <string name="home_checking_label_empty">Tài khoản thanh toán</string>
+    <string name="home_action_deposit">Nạp tiền</string>
+    <string name="home_action_withdraw">Rút tiền</string>
+    <string name="home_banner_badge">Ưu đãi tiết kiệm</string>
+    <string name="home_bills_title">Thanh toán hóa đơn điện, nước</string>
+    <string name="home_bills_subtitle">Tra cứu theo mã khách hàng, xác thực OTP</string>
+    <string name="home_recent_title">Giao dịch gần đây</string>
+    <string name="home_see_all">Xem tất cả</string>
+    <string name="home_recent_loading">Đang tải giao dịch…</string>
+    <string name="home_recent_empty">Chưa có giao dịch nào</string>
+    <string name="home_recent_error">Không tải được giao dịch gần đây</string>
+    <string name="home_today">Hôm nay, %1$s</string>
+    <string name="home_yesterday">Hôm qua, %1$s</string>
+    <string name="home_nav_assistant">Trợ lý</string>
+    <string name="home_nav_profile">Cá nhân</string>
+    <string name="home_no_checking">Bạn chưa có tài khoản thanh toán</string>
 </resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon "trend" xuất từ Figma SHA Bank (bản xanh lá). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="22dp"
+    android:height="22dp"
+    android:viewportWidth="22"
+    android:viewportHeight="22">
+    <path
+        android:pathData="M3.66667 16.5L8.25 11L11.9167 13.75L18.3333 6.41667M18.3333 11V6.41667H13.75"
+        android:strokeColor="#FF2F6B3F"
+        android:strokeWidth="1.65"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

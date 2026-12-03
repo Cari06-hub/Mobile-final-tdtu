@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon "lotus" xuất từ Figma SHA Bank (bản xanh lá). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:pathData="M24 10C29 16 29 24 24 32C19 24 19 16 24 10Z"
+        android:fillColor="#FFD9668A" />
+    <path
+        android:pathData="M24 32C18 30 12 30 8 34C12 38 18 38 24 32ZM24 32C30 30 36 30 40 34C36 38 30 38 24 32Z"
+        android:fillColor="#FFE996AE" />
+</vector>

@@ -45,6 +45,9 @@ public final class DeepLinkRouter {
     public static final String MORTGAGE = "mortgage";
     public static final String BOOKING = "booking";
     public static final String CHATBOT = "chatbot";
+    public static final String WITHDRAW = "withdraw";
+    /** Cần kèm tham số: dùng {@link #deposit(String, String)}. */
+    public static final String DEPOSIT = "deposit";
 
     private DeepLinkRouter() {
     }
@@ -78,5 +81,11 @@ public final class DeepLinkRouter {
             sb.append(sep).append("accountId=").append(Uri.encode(accountId));
         }
         return sb.toString();
+    }
+
+    /** Route nạp tiền VNPay vào một tài khoản thanh toán cụ thể. */
+    public static String deposit(@NonNull String accountId, @Nullable String accountNumber) {
+        return DEPOSIT + "?accountId=" + Uri.encode(accountId)
+                + "&accountNumber=" + Uri.encode(accountNumber == null ? "" : accountNumber);
     }
 }

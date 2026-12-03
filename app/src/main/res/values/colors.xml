@@ -1,30 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Bảng màu SHA Bank, lấy từ frame "SHA · Composants réutilisables" trong Figma.
+    Bảng màu SHA Bank (bản Figma xanh lá "Ngân hàng xanh trong tay bạn").
     Giữ nguyên TÊN màu cũ (code Java và layout đang dùng), chỉ đổi giá trị.
 -->
 <resources>
-    <color name="primary">#E7A1B2</color>          <!-- hồng SHA: nút chính -->
-    <color name="primary_dark">#171217</color>     <!-- đen SHA: chữ chính, số tiền -->
-    <color name="primary_light">#F7E6EC</color>    <!-- hồng nhạt: nút phụ, hộp thông báo -->
-    <color name="accent">#167451</color>           <!-- xanh: thành công / tiền vào -->
-    <color name="error">#B43C51</color>            <!-- đỏ đô: lỗi / tiền ra -->
-    <color name="warning">#B26A00</color>
+    <color name="primary">#2F6B3F</color>          <!-- xanh lá: nút chính, link -->
+    <color name="primary_dark">#1F4A2B</color>     <!-- xanh đậm: header, số tiền, tiêu đề -->
+    <color name="primary_light">#E6F0DC</color>    <!-- xanh nhạt: nút phụ, nền icon -->
+    <color name="accent">#2E7D32</color>           <!-- xanh: thành công / tiền vào -->
+    <color name="error">#B3261E</color>            <!-- đỏ: lỗi / tiền ra -->
+    <color name="warning">#8A5A00</color>
     <color name="surface">#FFFFFF</color>
-    <color name="background">#F9F5F6</color>
-    <color name="on_primary">#171217</color>       <!-- chữ trên nút hồng (Figma dùng đen) -->
-    <color name="on_surface">#171217</color>
-    <color name="text_secondary">#756A73</color>
-    <color name="divider">#EDE5E9</color>
+    <color name="background">#F7F4EC</color>       <!-- nền kem -->
+    <color name="on_primary">#FFFFFF</color>
+    <color name="on_surface">#1E2A22</color>
+    <color name="text_secondary">#5C6B60</color>
+    <color name="divider">#EEF0E8</color>
 
-    <!-- Token bổ sung của SHA -->
-    <color name="sha_rose">#91455C</color>         <!-- link, chữ nhấn -->
-    <color name="sha_border">#EDE5E9</color>       <!-- viền ô nhập, card -->
-    <color name="sha_card_dark">#171217</color>    <!-- card số dư màu đen -->
-    <color name="sha_on_card_muted">#CFC4CB</color><!-- chữ phụ trên card đen -->
+    <!-- Token bổ sung -->
+    <color name="sha_rose">#2F6B3F</color>         <!-- (tên cũ) màu link / chữ nhấn -->
+    <color name="sha_border">#CFD8C9</color>       <!-- viền ô nhập -->
+    <color name="sha_card_dark">#1F4A2B</color>    <!-- header / card đậm -->
+    <color name="sha_on_card_muted">#CFE3C4</color><!-- chữ phụ trên nền xanh đậm -->
+    <color name="sha_label">#3D4A41</color>        <!-- nhãn ô nhập -->
+    <color name="sha_tile">#F1F6EC</color>         <!-- nút nhanh trên card số dư -->
+    <color name="sha_gold">#E3B23C</color>
+    <color name="sha_amber_bg">#FBEFD3</color>
+    <color name="sha_amber">#8A5A00</color>
+    <color name="sha_pink_bg">#FBE4EA</color>
+    <color name="sha_pink">#A23A5A</color>
+    <color name="sha_pink_dark">#5A1F33</color>
+    <color name="sha_pink_text">#7A3550</color>
+    <color name="sha_dot_off">#C9D6C2</color>
+    <color name="sha_header_btn">#1FFFFFFF</color>
 
-    <color name="md_theme_on_primary">#171217</color>
+    <!-- Nền ô icon dịch vụ: giữ màu pastel cả ở chế độ tối để icon màu Figma vẫn rõ -->
+    <color name="sha_tile_green">#E6F0DC</color>
+    <color name="sha_tile_amber">#FBEFD3</color>
+    <color name="sha_tile_pink">#FBE4EA</color>
+    <color name="sha_on_tile">#1F4A2B</color>
+
+    <color name="md_theme_on_primary">#FFFFFF</color>
     <color name="md_theme_surface">#FFFFFF</color>
-    <color name="md_theme_background">#F9F5F6</color>
-    <color name="md_theme_on_surface">#171217</color>
+    <color name="md_theme_background">#F7F4EC</color>
+    <color name="md_theme_on_surface">#1E2A22</color>
 </resources>

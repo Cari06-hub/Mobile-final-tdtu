@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon "logo" xuất từ Figma SHA Bank (bản xanh lá). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="52dp"
+    android:height="52dp"
+    android:viewportWidth="52"
+    android:viewportHeight="52">
+    <path
+        android:pathData="M26 8.66667C32.5 16.25 32.5 27.0833 26 36.8333C19.5 27.0833 19.5 16.25 26 8.66667Z"
+        android:fillColor="#FFD9668A" />
+    <path
+        android:pathData="M26 36.8333C18.4167 33.5833 10.8333 33.5833 5.41667 39C10.8333 44.4167 18.4167 44.4167 26 36.8333ZM26 36.8333C33.5833 33.5833 41.1667 33.5833 46.5833 39C41.1667 44.4167 33.5833 44.4167 26 36.8333Z"
+        android:fillColor="#FF2F6B3F" />
+</vector>
