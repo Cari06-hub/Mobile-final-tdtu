@@ -77,8 +77,12 @@ public class SavingDetailFragment extends Fragment {
 
         vm.getDetail().observe(getViewLifecycleOwner(), s -> render());
         vm.getRateMap().observe(getViewLifecycleOwner(), m -> render());
-        vm.getError().observe(getViewLifecycleOwner(), msg -> Toast.makeText(requireContext(),
-                getString(R.string.common_error_format, msg), Toast.LENGTH_LONG).show());
+        vm.getError().observe(getViewLifecycleOwner(), msg -> {
+            // ViewModel đặt error = null khi bắt đầu tải lại: không hiện toast "Lỗi: null"
+            if (msg == null || msg.trim().isEmpty()) return;
+            Toast.makeText(requireContext(),
+                getString(R.string.common_error_format, msg), Toast.LENGTH_LONG).show();
+        });
 
         vm.loadRates(false);
         if (accountId != null) vm.loadDetail(accountId);

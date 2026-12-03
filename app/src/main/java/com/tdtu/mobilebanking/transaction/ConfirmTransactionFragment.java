@@ -1,5 +1,11 @@
 package com.tdtu.mobilebanking.transaction;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -30,10 +36,14 @@ import com.tdtu.mobilebanking.common.contract.KycVerifier;
 import com.tdtu.mobilebanking.common.contract.OtpService;
 import com.tdtu.mobilebanking.common.model.TxRequest;
 import com.tdtu.mobilebanking.common.model.TxType;
+import com.tdtu.mobilebanking.databinding.DialogTxReceiptBinding;
 import com.tdtu.mobilebanking.databinding.FragmentConfirmTransactionBinding;
+import com.tdtu.mobilebanking.databinding.ItemReceiptRowBinding;
 import com.tdtu.mobilebanking.kyc.RealKycVerifier;
 import com.tdtu.mobilebanking.otp.EmailOtpService;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Locale;
 
 /**
@@ -288,14 +298,76 @@ public class ConfirmTransactionFragment extends Fragment {
     private void showReceipt(String txId) {
         setBusy(false, null);
         String shortId = txId.length() >= 8 ? txId.substring(0, 8).toUpperCase(Locale.ROOT) : txId;
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Giao dịch thành công")
-                .setMessage(typeLabel(req.type)
-                        + "\nSố tiền: " + MoneyFormatter.format(req.amount)
-                        + "\nMã giao dịch: " + shortId)
+        String time = new SimpleDateFormat("HH:mm:ss - dd/MM/yyyy", new Locale("vi", "VN")).format(new Date());
+        String from = req.fromAccountId == null
+                ? (req.type == TxType.COUNTER_DEPOSIT ? "Nạp tại quầy" : "Nguồn ngoài (VNPay)")
+                : stripBalance(meta("fromLabel", mask(req.fromAccountId)));
+        String to = resolveToLabel();
+        if (req.toAccountId != null && to.equals(req.toAccountId)) to = mask(to);
+        String note = meta("note", null);
+
+        DialogTxReceiptBinding rb = DialogTxReceiptBinding.inflate(getLayoutInflater());
+        rb.tvReceiptAmount.setText(MoneyFormatter.format(req.amount));
+        rb.tvReceiptType.setText(typeLabel(req.type));
+        rb.tvReceiptTime.setText(time);
+        addReceiptRow(rb, R.string.receipt_from, from, false);
+        addReceiptRow(rb, R.string.receipt_to, to, false);
+        if (note != null && !note.trim().isEmpty()) addReceiptRow(rb, R.string.receipt_note, note, false);
+        addReceiptRow(rb, R.string.receipt_fee, getString(R.string.receipt_fee_free), false);
+        addReceiptRow(rb, R.string.receipt_tx_id, shortId, true);
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
+                .setView(rb.getRoot())
                 .setCancelable(false)
-                .setPositiveButton("Hoàn tất", (d, w) -> goHome())
-                .show();
+                .create();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        }
+        rb.btnReceiptDone.setOnClickListener(v -> {
+            dialog.dismiss();
+            goHome();
+        });
+        String shareText = getString(R.string.receipt_title) + " - SHA Bank"
+                + "\n" + typeLabel(req.type) + ": " + MoneyFormatter.format(req.amount)
+                + "\nTừ: " + from
+                + "\nĐến: " + to
+                + (note != null && !note.trim().isEmpty() ? "\nNội dung: " + note : "")
+                + "\nThời gian: " + time
+                + "\nMã giao dịch: " + shortId;
+        rb.btnReceiptShare.setOnClickListener(v -> {
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType("text/plain");
+            send.putExtra(Intent.EXTRA_TEXT, shareText);
+            startActivity(Intent.createChooser(send, getString(R.string.receipt_share_chooser)));
+        });
+        dialog.show();
+    }
+
+    private void addReceiptRow(DialogTxReceiptBinding rb, int labelRes, String value, boolean copyable) {
+        ItemReceiptRowBinding row = ItemReceiptRowBinding.inflate(getLayoutInflater(), rb.receiptRows, false);
+        row.label.setText(labelRes);
+        row.value.setText(value);
+        if (copyable) {
+            row.action.setVisibility(View.VISIBLE);
+            row.action.setImageResource(R.drawable.ic_sha_copy);
+            row.action.setContentDescription(getString(R.string.receipt_tx_id));
+            row.action.setOnClickListener(v -> {
+                ClipboardManager cm = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("txId", value));
+                Toast.makeText(requireContext(), R.string.receipt_copied, Toast.LENGTH_SHORT).show();
+            });
+        }
+        rb.receiptRows.addView(row.getRoot());
+    }
+
+    /** "TK •••0025 (331.113.777 đ)" -> "TK •••0025": số dư trong nhãn là số dư TRƯỚC giao dịch, không đưa vào biên lai. */
+    private static String stripBalance(String label) {
+        int i = label.indexOf(" (");
+        return i > 0 ? label.substring(0, i) : label;
+    }
+
+    private static String mask(String id) {
+        return id.length() <= 4 ? id : "•••" + id.substring(id.length() - 4);
     }
 
     private void goHome() {

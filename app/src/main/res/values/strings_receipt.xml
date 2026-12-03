@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receipt_title">Giao dịch thành công</string>
+    <string name="receipt_share">Chia sẻ</string>
+    <string name="receipt_done">Về trang chủ</string>
+    <string name="receipt_type">Loại giao dịch</string>
+    <string name="receipt_from">Từ tài khoản</string>
+    <string name="receipt_to">Đến</string>
+    <string name="receipt_note">Nội dung</string>
+    <string name="receipt_fee">Phí giao dịch</string>
+    <string name="receipt_fee_free">Miễn phí</string>
+    <string name="receipt_time">Thời gian</string>
+    <string name="receipt_tx_id">Mã giao dịch</string>
+    <string name="receipt_copied">Đã sao chép mã giao dịch</string>
+    <string name="receipt_share_chooser">Chia sẻ biên lai</string>
+</resources>

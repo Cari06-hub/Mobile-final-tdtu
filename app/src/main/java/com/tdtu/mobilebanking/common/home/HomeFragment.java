@@ -19,6 +19,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.Query;
 import com.tdtu.mobilebanking.R;
 import com.tdtu.mobilebanking.common.DateUtils;
@@ -71,6 +72,7 @@ public class HomeFragment extends Fragment {
     @Nullable private String accountNumber;
     @Nullable private String checkingId;
     private final Set<String> myAccountIds = new HashSet<>();
+    @Nullable private ListenerRegistration accountsReg;
 
     @Nullable
     @Override
@@ -168,15 +170,26 @@ public class HomeFragment extends Fragment {
         return (first + last).toUpperCase(Locale.ROOT);
     }
 
-    /** Tài khoản thanh toán (CHECKING) đầu tiên đang hoạt động là tài khoản mặc định trên card. */
+    /**
+     * Tài khoản thanh toán (CHECKING) đầu tiên đang hoạt động là tài khoản mặc định trên card.
+     * Dùng snapshot listener để số dư tự cập nhật ngay sau mỗi giao dịch (kể cả khi quay lại màn này).
+     */
     private void loadAccountsThenRecent() {
         String uid = FirestoreUtils.uid();
         if (uid == null) return;
-        FirebaseFirestore.getInstance().collection("accounts")
+        if (accountsReg != null) accountsReg.remove();
+        accountsReg = FirebaseFirestore.getInstance().collection("accounts")
                 .whereEqualTo("ownerId", uid)
-                .get()
-                .addOnSuccessListener(snap -> {
+                .addSnapshotListener((snap, e) -> {
                     if (b == null) return;
+                    if (e != null || snap == null) {
+                        loadRecent(uid);
+                        return;
+                    }
+                    // Fragment được giữ trên back stack nên các trường này còn giá trị cũ: phải đặt lại
+                    checkingId = null;
+                    checkingBalance = -1;
+                    accountNumber = null;
                     myAccountIds.clear();
                     for (DocumentSnapshot d : snap.getDocuments()) {
                         myAccountIds.add(d.getId());
@@ -189,10 +202,6 @@ public class HomeFragment extends Fragment {
                         accountNumber = (n == null || n.isEmpty()) ? d.getId() : n;
                     }
                     renderBalance();
-                    loadRecent(uid);
-                })
-                .addOnFailureListener(e -> {
-                    if (b == null) return;
                     loadRecent(uid);
                 });
     }
@@ -352,6 +361,10 @@ public class HomeFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        if (accountsReg != null) {
+            accountsReg.remove();
+            accountsReg = null;
+        }
         b = null;
     }
 }
