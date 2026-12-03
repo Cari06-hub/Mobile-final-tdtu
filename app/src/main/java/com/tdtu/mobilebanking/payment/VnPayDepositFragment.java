@@ -133,7 +133,7 @@ public class VnPayDepositFragment extends Fragment {
         });
 
         try {
-            b.webView.loadUrl(VnPayHelper.buildPaymentUrl(txnRef, amount, "Nap tien TDTU Bank"));
+            b.webView.loadUrl(VnPayHelper.buildPaymentUrl(txnRef, amount, "Nap tien SHA Bank"));
         } catch (Exception e) {
             inWebView = false;
             b.formGroup.setVisibility(View.VISIBLE);

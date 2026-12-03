@@ -10,7 +10,15 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.inputmethod.EditorInfo;
+
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
@@ -22,14 +30,20 @@ import com.tdtu.mobilebanking.common.MoneyTextWatcher;
 import com.tdtu.mobilebanking.common.TxNavigator;
 import com.tdtu.mobilebanking.common.model.TxRequest;
 import com.tdtu.mobilebanking.common.model.TxType;
+import com.tdtu.mobilebanking.common.ui.BankLogo;
 import com.tdtu.mobilebanking.common.ui.ScreenHeader;
 import com.tdtu.mobilebanking.databinding.FragmentInterbankTransferBinding;
+import com.tdtu.mobilebanking.databinding.ItemBankBinding;
+import com.tdtu.mobilebanking.databinding.SheetBankPickerBinding;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * C8 - Chuyển khoản liên ngân hàng qua banks & externalAccounts (SeedData).
+ * Chọn ngân hàng trong bottom sheet có logo + ô tìm kiếm; tra tên chủ TK khi bấm Tra cứu,
+ * bấm Xong trên bàn phím hoặc khi rời ô số tài khoản.
  */
 public class InterbankTransferFragment extends Fragment {
 
@@ -52,9 +66,27 @@ public class InterbankTransferFragment extends Fragment {
         ScreenHeader.bind(this, b.header, R.string.util_interbank_title);
         loadBanks();
 
-        b.btnPickBank.setOnClickListener(v -> showBankPicker());
+        b.cardPickBank.setOnClickListener(v -> showBankPicker());
         b.btnLookup.setOnClickListener(v -> lookupExternalAccount());
-        b.btnSampleVcb.setOnClickListener(v -> fillSample("VCB", "0071000123456"));
+        b.etAccNo.setOnEditorActionListener((v, actionId, e) -> {
+            if (actionId == EditorInfo.IME_ACTION_DONE) lookupExternalAccount();
+            return false;
+        });
+        b.etAccNo.setOnFocusChangeListener((v, hasFocus) -> {
+            if (!hasFocus && verifiedAccNo == null && accNoInput().length() >= 6) lookupExternalAccount();
+        });
+        // Sửa số tài khoản thì kết quả tra cứu cũ không còn đúng
+        b.etAccNo.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) { }
+            @Override public void onTextChanged(CharSequence s, int st, int bf, int c) { }
+            @Override public void afterTextChanged(Editable s) {
+                if (verifiedAccNo != null && !verifiedAccNo.equals(s.toString().trim())) {
+                    verifiedAccNo = null;
+                    verifiedHolderName = null;
+                    b.tvReceiverName.setVisibility(View.GONE);
+                }
+            }
+        });
         b.btnContinue.setOnClickListener(v -> submit());
         MoneyTextWatcher.attach(b.etAmount);
     }
@@ -70,10 +102,9 @@ public class InterbankTransferFragment extends Fragment {
                         banks.add(new BankItem(
                                 FirestoreUtils.getString(d, "code", d.getId()),
                                 FirestoreUtils.getString(d, "shortName", d.getId()),
-                                FirestoreUtils.getString(d, "name", "")));
-                    }
-                    if (!banks.isEmpty() && selectedBank == null) {
-                        selectBank(banks.get(0));
+                                FirestoreUtils.getString(d, "name", ""),
+                                d.getString("color"),
+                                d.getString("logoUrl")));
                     }
                 })
                 .addOnFailureListener(e ->
@@ -82,18 +113,40 @@ public class InterbankTransferFragment extends Fragment {
 
     private void showBankPicker() {
         if (banks.isEmpty()) {
-            Toast.makeText(requireContext(), "Chưa có danh sách ngân hàng (hãy chạy SeedData).", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), R.string.util_interbank_no_banks, Toast.LENGTH_LONG).show();
+            loadBanks();
             return;
         }
-        String[] labels = new String[banks.size()];
-        for (int i = 0; i < banks.size(); i++) {
-            BankItem item = banks.get(i);
-            labels[i] = item.shortName + " (" + item.code + ")";
-        }
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.util_interbank_bank)
-                .setItems(labels, (dlg, which) -> selectBank(banks.get(which)))
-                .show();
+        BottomSheetDialog sheet = new BottomSheetDialog(requireContext());
+        SheetBankPickerBinding sb = SheetBankPickerBinding.inflate(getLayoutInflater());
+        sheet.setContentView(sb.getRoot());
+        sheet.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
+        sheet.getBehavior().setSkipCollapsed(true);
+
+        BankAdapter adapter = new BankAdapter(bank -> {
+            selectBank(bank);
+            sheet.dismiss();
+        });
+        sb.rvBanks.setLayoutManager(new LinearLayoutManager(requireContext()));
+        sb.rvBanks.setAdapter(adapter);
+        adapter.submit(banks);
+        sb.etSearch.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) { }
+            @Override public void onTextChanged(CharSequence s, int st, int bf, int c) { }
+            @Override public void afterTextChanged(Editable s) {
+                String q = s.toString().trim().toLowerCase(Locale.ROOT);
+                List<BankItem> filtered = new ArrayList<>();
+                for (BankItem it : banks) {
+                    if (q.isEmpty() || it.code.toLowerCase(Locale.ROOT).contains(q)
+                            || it.shortName.toLowerCase(Locale.ROOT).contains(q)
+                            || it.fullName.toLowerCase(Locale.ROOT).contains(q)) {
+                        filtered.add(it);
+                    }
+                }
+                adapter.submit(filtered);
+            }
+        });
+        sheet.show();
     }
 
     private void selectBank(BankItem bank) {
@@ -101,18 +154,14 @@ public class InterbankTransferFragment extends Fragment {
         verifiedAccNo = null;
         verifiedHolderName = null;
         b.tvReceiverName.setVisibility(View.GONE);
-        b.btnPickBank.setText(bank.shortName + " (" + bank.code + ")");
+        b.tvBankName.setText(bank.shortName + " (" + bank.code + ")");
+        b.tvBankFullName.setText(bank.fullName);
+        BankLogo.bind(b.pickLogo, bank.code, bank.shortName, bank.color, bank.logoUrl);
+        if (accNoInput().length() >= 6) lookupExternalAccount();
     }
 
-    private void fillSample(String code, String accNo) {
-        for (BankItem item : banks) {
-            if (code.equals(item.code)) {
-                selectBank(item);
-                break;
-            }
-        }
-        b.etAccNo.setText(accNo);
-        lookupExternalAccount();
+    private String accNoInput() {
+        return b.etAccNo.getText() == null ? "" : b.etAccNo.getText().toString().trim();
     }
 
     private void lookupExternalAccount() {
@@ -120,7 +169,7 @@ public class InterbankTransferFragment extends Fragment {
             Toast.makeText(requireContext(), "Vui lòng chọn ngân hàng nhận.", Toast.LENGTH_SHORT).show();
             return;
         }
-        String accNo = b.etAccNo.getText() == null ? "" : b.etAccNo.getText().toString().trim();
+        String accNo = accNoInput();
         if (accNo.isEmpty()) {
             b.tilAccNo.setError("Nhập số tài khoản nhận");
             return;
@@ -188,11 +237,65 @@ public class InterbankTransferFragment extends Fragment {
 
     private static final class BankItem {
         final String code, shortName, fullName;
+        @Nullable final String color, logoUrl;
 
-        BankItem(String code, String shortName, String fullName) {
+        BankItem(String code, String shortName, String fullName,
+                 @Nullable String color, @Nullable String logoUrl) {
             this.code = code;
             this.shortName = shortName;
             this.fullName = fullName;
+            this.color = color;
+            this.logoUrl = logoUrl;
+        }
+    }
+
+    private interface OnBankClick {
+        void onClick(BankItem bank);
+    }
+
+    private final class BankAdapter extends RecyclerView.Adapter<BankAdapter.VH> {
+        private final List<BankItem> items = new ArrayList<>();
+        private final OnBankClick click;
+
+        BankAdapter(OnBankClick click) {
+            this.click = click;
+        }
+
+        void submit(List<BankItem> list) {
+            items.clear();
+            items.addAll(list);
+            notifyDataSetChanged();
+        }
+
+        @NonNull
+        @Override
+        public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            return new VH(ItemBankBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull VH h, int position) {
+            BankItem it = items.get(position);
+            h.vb.tvShortName.setText(it.shortName + " (" + it.code + ")");
+            h.vb.tvFullName.setText(it.fullName);
+            h.vb.ivSelected.setVisibility(selectedBank != null && selectedBank.code.equals(it.code)
+                    ? View.VISIBLE : View.GONE);
+            BankLogo.bind(h.vb.logo, it.code, it.shortName, it.color, it.logoUrl);
+            h.vb.getRoot().setOnClickListener(v -> click.onClick(it));
+        }
+
+        @Override
+        public int getItemCount() {
+            return items.size();
+        }
+
+        final class VH extends RecyclerView.ViewHolder {
+            final ItemBankBinding vb;
+
+            VH(ItemBankBinding vb) {
+                super(vb.getRoot());
+                this.vb = vb;
+            }
         }
     }
 }

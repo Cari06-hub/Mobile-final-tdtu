@@ -3,6 +3,7 @@ package com.tdtu.mobilebanking.seed;
 import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.WriteBatch;
+import com.tdtu.mobilebanking.common.BankCatalog;
 import com.tdtu.mobilebanking.common.ResultCallback;
 
 import java.util.Calendar;
@@ -16,7 +17,7 @@ import java.util.Map;
  * Collection được tạo (A thêm Rules: read khi signedIn(), write khi isOfficer()):
  *   rates/{productId}            3 sản phẩm bổ sung (không kỳ hạn, 1 tháng, 24 tháng);
  *                                saving_3m/6m/12m do seed/seed.js của A tạo, ở đây không ghi đè
- *   banks/{code}                 10 ngân hàng (C8 liên ngân hàng)
+ *   banks/{code}                 24 ngân hàng kèm màu + logo (C8 liên ngân hàng, xem BankCatalog)
  *   externalAccounts/{bank_no}   tài khoản mock ở ngân hàng khác, để tra tên người nhận (C8)
  *   bills/{id}                   hóa đơn điện/nước theo mã khách hàng (C4)
  *   flights, movies, hotels, products   cho màn checkout chung (C4)
@@ -50,7 +51,7 @@ public final class SeedData {
         seedHotels(w);
         seedProducts(w);
         seedBranches(w);
-        // Một batch tối đa 500 thao tác; ở đây khoảng 90 nên một batch là đủ
+        // Một batch tối đa 500 thao tác; ở đây khoảng 170 nên một batch là đủ
         batch.commit()
                 .addOnSuccessListener(x -> cb.onSuccess(count[0]))
                 .addOnFailureListener(cb::onError);
@@ -100,38 +101,68 @@ public final class SeedData {
 
     // ---------------------------------------------------------------- C8
     private static void seedBanks(Writer w) {
-        String[][] banks = {
-                {"VCB", "Vietcombank", "Ngân hàng TMCP Ngoại thương Việt Nam"},
-                {"BIDV", "BIDV", "Ngân hàng TMCP Đầu tư và Phát triển Việt Nam"},
-                {"CTG", "VietinBank", "Ngân hàng TMCP Công thương Việt Nam"},
-                {"AGR", "Agribank", "Ngân hàng Nông nghiệp và Phát triển Nông thôn Việt Nam"},
-                {"TCB", "Techcombank", "Ngân hàng TMCP Kỹ thương Việt Nam"},
-                {"MB", "MB Bank", "Ngân hàng TMCP Quân đội"},
-                {"ACB", "ACB", "Ngân hàng TMCP Á Châu"},
-                {"VPB", "VPBank", "Ngân hàng TMCP Việt Nam Thịnh Vượng"},
-                {"TPB", "TPBank", "Ngân hàng TMCP Tiên Phong"},
-                {"OCB", "OCB", "Ngân hàng TMCP Phương Đông"},
-        };
         int order = 0;
-        for (String[] b : banks) {
-            w.put("banks", b[0], map("code", b[0], "shortName", b[1], "name", b[2], "order", order++));
+        for (BankCatalog.Bank b : BankCatalog.ALL) {
+            w.put("banks", b.code, map("code", b.code, "shortName", b.shortName, "name", b.name,
+                    "color", b.colorHex(), "logoUrl", b.logoUrl(), "order", order++));
         }
     }
 
+    /** Tài khoản ở ngân hàng khác để tra tên người nhận. Mỗi ngân hàng có ít nhất 2 TK. */
+    static final String[][] EXTERNAL_ACCOUNTS = {
+            {"VCB", "0071000123456", "NGUYEN VAN AN"},
+            {"VCB", "0071000654321", "TRAN THI BICH"},
+            {"VCB", "1023456789", "LE MINH TUAN"},
+            {"BIDV", "31410001234567", "LE HOANG NAM"},
+            {"BIDV", "21510009876543", "NGUYEN THI THU"},
+            {"CTG", "101867543210", "PHAM MINH CHAU"},
+            {"CTG", "108002345678", "TRAN QUOC VIET"},
+            {"AGR", "1600205123456", "VO THI DUNG"},
+            {"AGR", "6300205456789", "HUYNH VAN LOC"},
+            {"TCB", "19033456789012", "HOANG GIA BAO"},
+            {"TCB", "19036677889900", "PHAN THANH TRUC"},
+            {"MB", "0901234567", "DANG THU HA"},
+            {"MB", "9704229912345", "NGUYEN DUC THINH"},
+            {"ACB", "12345678", "BUI QUOC KHANH"},
+            {"ACB", "24681357", "LY KIM NGAN"},
+            {"VPB", "234567890", "NGO THANH LAM"},
+            {"VPB", "198765432", "TRINH BAO NGOC"},
+            {"TPB", "00012345678", "CAO MINH PHUC"},
+            {"TPB", "02233445566", "LAM HOAI THUONG"},
+            {"OCB", "0041100012345", "DO THI MAI"},
+            {"OCB", "0041100098765", "VU HOANG LONG"},
+            {"STB", "060123456789", "TRUONG MY LINH"},
+            {"STB", "070987654321", "NGUYEN HUU TAI"},
+            {"HDB", "068704070001234", "DUONG KHANH VY"},
+            {"HDB", "068704070005678", "TA QUANG HUY"},
+            {"VIB", "601704060012345", "MAI PHUONG ANH"},
+            {"VIB", "601704060067890", "KIEU VAN SON"},
+            {"SHB", "1012345678", "LUONG THI HONG"},
+            {"SHB", "1098765432", "DINH CONG MINH"},
+            {"MSB", "03001012345678", "TRAN NGOC HAN"},
+            {"MSB", "03001019876543", "LE VAN HIEU"},
+            {"EIB", "200014851234567", "PHAM THI YEN"},
+            {"EIB", "200014859876543", "HO DANG KHOA"},
+            {"LPB", "000012345678", "NONG THI LAN"},
+            {"LPB", "000098765432", "TIEU MINH DUC"},
+            {"SEAB", "000001234567", "QUACH NGOC TRAM"},
+            {"SEAB", "000009876543", "DOAN VAN HAU"},
+            {"NAB", "0123456789", "VUONG THU TRANG"},
+            {"NAB", "0987654321", "LA QUOC BINH"},
+            {"ABB", "1234567890", "TONG THI NHUNG"},
+            {"ABB", "1122334455", "CHAU MINH KHOI"},
+            {"BAB", "0201000123456", "HA THI THANH"},
+            {"BAB", "0201000654321", "NGHIEM VAN TOAN"},
+            {"PVCB", "102000123456", "KHUC THI HIEN"},
+            {"PVCB", "102000654321", "BANH DUC ANH"},
+            {"KLB", "1001234567", "THACH THI SA"},
+            {"KLB", "1007654321", "DANH VAN KHANH"},
+            {"CAKE", "0388123456", "NGUYEN NHAT NAM"},
+            {"CAKE", "0977123456", "PHAM KHANH LINH"},
+    };
+
     private static void seedExternalAccounts(Writer w) {
-        String[][] accs = {
-                {"VCB", "0071000123456", "NGUYEN VAN AN"},
-                {"VCB", "0071000654321", "TRAN THI BICH"},
-                {"BIDV", "31410001234567", "LE HOANG NAM"},
-                {"CTG", "101867543210", "PHAM MINH CHAU"},
-                {"AGR", "1600205123456", "VO THI DUNG"},
-                {"TCB", "19033456789012", "HOANG GIA BAO"},
-                {"MB", "0901234567", "DANG THU HA"},
-                {"ACB", "12345678", "BUI QUOC KHANH"},
-                {"VPB", "234567890", "NGO THANH LAM"},
-                {"OCB", "0041100012345", "DO THI MAI"},
-        };
-        for (String[] a : accs) {
+        for (String[] a : EXTERNAL_ACCOUNTS) {
             w.put("externalAccounts", a[0] + "_" + a[1],
                     map("bankCode", a[0], "accountNo", a[1], "holderName", a[2]));
         }
@@ -172,7 +203,7 @@ public final class SeedData {
         for (Object[] r : f) {
             w.put("flights", (String) r[0], map("airline", r[1], "flightNo", r[2], "from", r[3],
                     "to", r[4], "departAt", at((Integer) r[5], (Integer) r[6], (Integer) r[7]),
-                    "price", r[8], "seatsLeft", 20));
+                    "price", r[8], "seatsLeft", 3 + Math.abs(((String) r[0]).hashCode()) % 28));
         }
     }
 

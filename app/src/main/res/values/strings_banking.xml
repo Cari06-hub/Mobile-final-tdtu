@@ -61,6 +61,15 @@
     <string name="util_interbank_title">Chuyển liên ngân hàng</string>
     <string name="util_interbank_bank">Ngân hàng nhận</string>
     <string name="util_interbank_acc_hint">Số tài khoản ngân hàng nhận</string>
+    <string name="util_qty_minus">Giảm số lượng</string>
+    <string name="util_qty_plus">Tăng số lượng</string>
+    <string name="util_qty_total">Tổng thanh toán</string>
+    <string name="util_qty_pay">Thanh toán</string>
+    <string name="util_topup_auto_hint">Nhập số, nhà mạng sẽ được chọn tự động</string>
+    <string name="util_interbank_pick">Chọn ngân hàng nhận</string>
+    <string name="util_interbank_pick_title">Chọn ngân hàng</string>
+    <string name="util_interbank_search_hint">Tìm theo tên hoặc mã ngân hàng</string>
+    <string name="util_interbank_no_banks">Chưa có danh sách ngân hàng. Nhân viên cần bấm Nạp dữ liệu mẫu.</string>
 
     <string name="map_branches_title">Chi nhánh gần nhất</string>
     <string name="map_recenter">Tìm 3 chi nhánh gần nhất</string>

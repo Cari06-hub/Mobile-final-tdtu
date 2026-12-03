@@ -107,7 +107,7 @@ public class EmailOtpService implements OtpService {
             for (boolean ssl : new boolean[]{false, true}) {
                 try {
                     MimeMessage msg = new MimeMessage(mailSession(ssl));
-                    msg.setFrom(new InternetAddress(BuildConfig.SMTP_USER, "TDTU Mobile Banking", "UTF-8"));
+                    msg.setFrom(new InternetAddress(BuildConfig.SMTP_USER, "SHA Bank", "UTF-8"));
                     msg.setRecipients(Message.RecipientType.TO, InternetAddress.parse(recipientEmail));
                     msg.setSubject("Mã OTP xác nhận giao dịch", "UTF-8");
                     msg.setText("Mã OTP của bạn là: " + code

@@ -11,7 +11,8 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.tdtu.mobilebanking.R;
@@ -25,7 +26,9 @@ import com.tdtu.mobilebanking.common.model.TxType;
 import com.tdtu.mobilebanking.common.ui.AccountCardAdapter;
 import com.tdtu.mobilebanking.common.ui.ErrorStateView;
 import com.tdtu.mobilebanking.common.ui.ScreenHeader;
+import com.tdtu.mobilebanking.common.ui.SelectableButtons;
 import com.tdtu.mobilebanking.databinding.FragmentCheckoutBinding;
+import com.tdtu.mobilebanking.databinding.SheetCheckoutQtyBinding;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -37,6 +40,8 @@ import java.util.Map;
 
 /**
  * C4 - Màn Checkout chung cho Vé máy bay, Vé xem phim, Đặt khách sạn và Mua sắm (SeedData).
+ * Giờ bay / suất chiếu đã qua được dời sang tuần kế tiếp (lịch lặp hằng tuần), nên dữ liệu
+ * nạp một lần vẫn luôn hiện lịch sắp tới. Chọn số lượng bằng bottom sheet có nút − / +.
  */
 public class CheckoutFragment extends Fragment {
 
@@ -75,6 +80,10 @@ public class CheckoutFragment extends Fragment {
 
     private void loadCategory(String collection) {
         currentCollection = collection;
+        SelectableButtons.mark(b.tabFlights, COL_FLIGHTS.equals(collection));
+        SelectableButtons.mark(b.tabMovies, COL_MOVIES.equals(collection));
+        SelectableButtons.mark(b.tabHotels, COL_HOTELS.equals(collection));
+        SelectableButtons.mark(b.tabProducts, COL_PRODUCTS.equals(collection));
         ErrorStateView.hide(b.errorView);
         b.tvEmpty.setVisibility(View.GONE);
         b.progress.setVisibility(View.VISIBLE);
@@ -87,7 +96,13 @@ public class CheckoutFragment extends Fragment {
                     setTabsEnabled(true);
                     docs.clear();
                     List<AccountCardAdapter.CardItem> items = new ArrayList<>();
-                    for (DocumentSnapshot d : snap.getDocuments()) {
+                    List<DocumentSnapshot> list = new ArrayList<>(snap.getDocuments());
+                    String timeField = timeField(collection);
+                    if (timeField != null) {
+                        list.sort((x, y) -> Long.compare(upcoming(FirestoreUtils.getMillis(x, timeField)),
+                                upcoming(FirestoreUtils.getMillis(y, timeField))));
+                    }
+                    for (DocumentSnapshot d : list) {
                         docs.put(d.getId(), d);
                         items.add(toCard(collection, d));
                     }
@@ -117,7 +132,7 @@ public class CheckoutFragment extends Fragment {
                         + " (" + FirestoreUtils.getString(d, "flightNo", "") + ")";
                 String route = FirestoreUtils.getString(d, "from", "")
                         + " → " + FirestoreUtils.getString(d, "to", "");
-                long depart = FirestoreUtils.getMillis(d, "departAt");
+                long depart = upcoming(FirestoreUtils.getMillis(d, "departAt"));
                 String note = "Khởi hành: " + formatDateTime(depart)
                         + " • Còn " + FirestoreUtils.getLong(d, "seatsLeft") + " chỗ";
                 return new AccountCardAdapter.CardItem(
@@ -127,7 +142,7 @@ public class CheckoutFragment extends Fragment {
             case COL_MOVIES: {
                 String title = FirestoreUtils.getString(d, "title", "");
                 String cinema = FirestoreUtils.getString(d, "cinema", "");
-                long show = FirestoreUtils.getMillis(d, "showtime");
+                long show = upcoming(FirestoreUtils.getMillis(d, "showtime"));
                 return new AccountCardAdapter.CardItem(
                         d.getId(), title, cinema,
                         MoneyFormatter.format(FirestoreUtils.getLong(d, "price")),
@@ -151,43 +166,116 @@ public class CheckoutFragment extends Fragment {
         }
     }
 
+    @Nullable
+    private static String timeField(String collection) {
+        if (COL_FLIGHTS.equals(collection)) return "departAt";
+        if (COL_MOVIES.equals(collection)) return "showtime";
+        return null;
+    }
+
+    /** Lịch bay / suất chiếu lặp hằng tuần: thời điểm đã qua thì lấy lần kế tiếp. */
+    static long upcoming(long millis) {
+        if (millis <= 0) return millis;
+        long week = 7L * 24 * 60 * 60 * 1000;
+        long now = System.currentTimeMillis() + 60 * 60 * 1000; // còn ít nhất 1 giờ để đặt
+        if (millis >= now) return millis;
+        long weeks = (now - millis) / week + 1;
+        return millis + weeks * week;
+    }
+
     private void onItemSelected(@Nullable DocumentSnapshot d, String title) {
         if (d == null) return;
-        long unitPrice = COL_HOTELS.equals(currentCollection)
-                ? FirestoreUtils.getLong(d, "pricePerNight")
-                : FirestoreUtils.getLong(d, "price");
+        final String category = currentCollection;
+        boolean hotel = COL_HOTELS.equals(category);
+        long unitPrice = FirestoreUtils.getLong(d, hotel ? "pricePerNight" : "price");
         if (unitPrice <= 0) return;
 
-        String unitLabel = COL_HOTELS.equals(currentCollection) ? "đêm" : "số lượng";
-        String[] quantities = {
-                "1 " + unitLabel + " — " + MoneyFormatter.format(unitPrice),
-                "2 " + unitLabel + " — " + MoneyFormatter.format(unitPrice * 2),
-                "3 " + unitLabel + " — " + MoneyFormatter.format(unitPrice * 3),
-                "4 " + unitLabel + " — " + MoneyFormatter.format(unitPrice * 4)
-        };
+        String unit, categoryLabel, subtitle, detail;
+        int max;
+        switch (category) {
+            case COL_FLIGHTS:
+                unit = "vé";
+                categoryLabel = "Vé máy bay";
+                subtitle = FirestoreUtils.getString(d, "from", "") + " → " + FirestoreUtils.getString(d, "to", "");
+                detail = "Khởi hành " + formatDateTime(upcoming(FirestoreUtils.getMillis(d, "departAt")));
+                long seats = FirestoreUtils.getLong(d, "seatsLeft");
+                max = (int) Math.max(1, Math.min(9, seats > 0 ? seats : 9));
+                break;
+            case COL_MOVIES:
+                unit = "vé";
+                categoryLabel = "Vé xem phim";
+                subtitle = FirestoreUtils.getString(d, "cinema", "");
+                detail = "Suất chiếu " + formatDateTime(upcoming(FirestoreUtils.getMillis(d, "showtime")));
+                max = 10;
+                break;
+            case COL_HOTELS:
+                unit = "đêm";
+                categoryLabel = "Khách sạn";
+                subtitle = FirestoreUtils.getString(d, "city", "") + " • ★ " + FirestoreUtils.getDouble(d, "rating");
+                detail = "Nhận phòng từ 14:00, trả phòng trước 12:00";
+                max = 14;
+                break;
+            default:
+                unit = "sản phẩm";
+                categoryLabel = "Mua sắm";
+                subtitle = FirestoreUtils.getString(d, "shop", "");
+                detail = "Giao hàng 2-4 ngày";
+                max = 10;
+        }
 
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(title)
-                .setItems(quantities, (dlg, which) -> {
-                    int qty = which + 1;
-                    long total = unitPrice * qty;
-                    AccountPicker.pickChecking(requireContext(), source -> {
-                        TxRequest req = new TxRequest.Builder()
-                                .type(TxType.CHECKOUT)
-                                .from(source.id)
-                                .amount(total)
-                                .meta("category", currentCollection)
-                                .meta("itemId", d.getId())
-                                .meta("quantity", String.valueOf(qty))
-                                .meta("fromLabel", source.label)
-                                .meta("toLabel", title + " (x" + qty + ")")
-                                .meta("note", "Thanh toán " + title + " x" + qty)
-                                .build();
-                        TxNavigator.open(this, req);
-                    });
-                })
-                .setNegativeButton(R.string.common_cancel, null)
-                .show();
+        BottomSheetDialog sheet = new BottomSheetDialog(requireContext());
+        SheetCheckoutQtyBinding sb = SheetCheckoutQtyBinding.inflate(getLayoutInflater());
+        sheet.setContentView(sb.getRoot());
+        sheet.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
+        sheet.getBehavior().setSkipCollapsed(true);
+
+        sb.tvCategory.setText(categoryLabel);
+        sb.tvTitle.setText(title);
+        sb.tvSubtitle.setText(subtitle);
+        sb.tvDetail.setText(detail);
+        sb.tvQtyLabel.setText(hotel ? "Số đêm" : "Số lượng " + unit);
+        sb.tvUnitPrice.setText(MoneyFormatter.format(unitPrice) + " / " + unit);
+        sb.tvLimit.setText("Tối đa " + max + " " + unit);
+
+        int[] qty = {1};
+        Runnable render = () -> {
+            sb.tvQty.setText(String.valueOf(qty[0]));
+            sb.tvTotal.setText(MoneyFormatter.format(unitPrice * qty[0]));
+            sb.btnMinus.setEnabled(qty[0] > 1);
+            sb.btnPlus.setEnabled(qty[0] < max);
+            sb.btnMinus.setAlpha(qty[0] > 1 ? 1f : 0.35f);
+            sb.btnPlus.setAlpha(qty[0] < max ? 1f : 0.35f);
+        };
+        sb.btnMinus.setOnClickListener(v -> {
+            if (qty[0] > 1) qty[0]--;
+            render.run();
+        });
+        sb.btnPlus.setOnClickListener(v -> {
+            if (qty[0] < max) qty[0]++;
+            render.run();
+        });
+        render.run();
+
+        sb.btnPay.setOnClickListener(v -> {
+            sheet.dismiss();
+            int n = qty[0];
+            long total = unitPrice * n;
+            AccountPicker.pickChecking(requireContext(), source -> {
+                TxRequest req = new TxRequest.Builder()
+                        .type(TxType.CHECKOUT)
+                        .from(source.id)
+                        .amount(total)
+                        .meta("category", category)
+                        .meta("itemId", d.getId())
+                        .meta("quantity", String.valueOf(n))
+                        .meta("fromLabel", source.label)
+                        .meta("toLabel", title + " (x" + n + " " + unit + ")")
+                        .meta("note", "Thanh toán " + categoryLabel.toLowerCase(Locale.ROOT) + ": " + title + " x" + n)
+                        .build();
+                TxNavigator.open(this, req);
+            });
+        });
+        sheet.show();
     }
 
     private static String formatDateTime(long millis) {

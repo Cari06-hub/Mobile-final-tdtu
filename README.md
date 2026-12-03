@@ -1,4 +1,4 @@
-# Mobile Banking App — TDTU
+# SHA Bank — Mobile Banking App (TDTU)
 
 > Môn: Mobile Apps Development | Nhóm: 3 thành viên
 
@@ -82,7 +82,7 @@ gemini.apiKey=YOUR_GEMINI_API_KEY
 1. Chép file `app-release.apk` vào điện thoại Android (API 24+ / Android 7.0 trở lên).
 2. Mở file APK bằng trình quản lý tệp trên điện thoại.
 3. Khi hệ thống hỏi quyền bảo mật, chọn **Cài đặt (Settings)** → bật **Cho phép từ nguồn này / Cài ứng dụng không rõ nguồn gốc** cho trình quản lý tệp (hoặc Chrome/Drive tùy nơi mở file).
-4. Quay lại bấm **Cài đặt (Install)** và mở ứng dụng **TDTU Bank**.
+4. Quay lại bấm **Cài đặt (Install)** và mở ứng dụng **SHA Bank**.
 5. Khi sử dụng lần đầu, cấp quyền **Camera** (cho eKYC CCCD/khuôn mặt) và **Vị trí (Location)** (cho bản đồ tìm chi nhánh).
 6. *(Lưu ý test OTP trên bản Release)*: OTP gửi qua Gmail SMTP đến email tài khoản đang đăng nhập — hãy dùng tài khoản có email thật (tạo qua Officer hoặc màn Đăng ký) để nhận mã OTP trong hộp thư.
 
