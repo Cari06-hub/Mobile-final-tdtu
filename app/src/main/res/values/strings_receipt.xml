@@ -12,5 +12,13 @@
     <string name="receipt_time">Thời gian</string>
     <string name="receipt_tx_id">Mã giao dịch</string>
     <string name="receipt_copied">Đã sao chép mã giao dịch</string>
+    <string name="receipt_screen_title">Biên lai</string>
+    <string name="receipt_another">Thực hiện giao dịch khác</string>
+    <string name="receipt_receiver">Người nhận</string>
+    <string name="receipt_receiver_account">Tài khoản nhận</string>
+    <string name="receipt_auth">Xác thực</string>
+    <string name="receipt_auth_face_otp">Khuôn mặt + OTP</string>
+    <string name="receipt_auth_otp">OTP Email</string>
+    <string name="receipt_auth_counter">OTP email khách hàng</string>
     <string name="receipt_share_chooser">Chia sẻ biên lai</string>
 </resources>

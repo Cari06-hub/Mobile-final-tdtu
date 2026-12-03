@@ -4,8 +4,6 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Color;
-import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -17,7 +15,9 @@ import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import android.app.Dialog;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
@@ -30,6 +30,7 @@ import com.google.firebase.firestore.Source;
 import com.tdtu.mobilebanking.BuildConfig;
 import com.tdtu.mobilebanking.R;
 import com.tdtu.mobilebanking.common.BackNav;
+import com.tdtu.mobilebanking.common.DeepLinkRouter;
 import com.tdtu.mobilebanking.common.MoneyFormatter;
 import com.tdtu.mobilebanking.common.TxNavigator;
 import com.tdtu.mobilebanking.common.contract.KycVerifier;
@@ -93,6 +94,9 @@ public class ConfirmTransactionFragment extends Fragment {
                 });
     }
 
+    /** Đã qua bước xác thực khuôn mặt (giao dịch lớn) - hiện "Khuôn mặt + OTP" trên biên lai. */
+    private boolean faceVerified = false;
+
     private void render() {
         b.tvType.setText(getString(R.string.tx_label_type, typeLabel(req.type)));
         b.tvFrom.setText(getString(R.string.tx_label_from,
@@ -148,6 +152,7 @@ public class ConfirmTransactionFragment extends Fragment {
             public void onResult(Boolean ok) {
                 if (!isAdded()) return;
                 if (Boolean.TRUE.equals(ok)) {
+                    faceVerified = true;
                     sendOrReopenOtp();
                 } else {
                     fail("Khuôn mặt không khớp với dữ liệu eKYC.");
@@ -297,43 +302,78 @@ public class ConfirmTransactionFragment extends Fragment {
 
     private void showReceipt(String txId) {
         setBusy(false, null);
-        String shortId = txId.length() >= 8 ? txId.substring(0, 8).toUpperCase(Locale.ROOT) : txId;
-        String time = new SimpleDateFormat("HH:mm:ss - dd/MM/yyyy", new Locale("vi", "VN")).format(new Date());
+        String time = new SimpleDateFormat("HH:mm · dd/MM/yyyy", new Locale("vi", "VN")).format(new Date());
         String from = req.fromAccountId == null
-                ? (req.type == TxType.COUNTER_DEPOSIT ? "Nạp tại quầy" : "Nguồn ngoài (VNPay)")
+                ? (req.type == TxType.COUNTER_DEPOSIT ? "Nạp tại quầy" : "Cổng thanh toán VNPay")
                 : stripBalance(meta("fromLabel", mask(req.fromAccountId)));
-        String to = resolveToLabel();
-        if (req.toAccountId != null && to.equals(req.toAccountId)) to = mask(to);
         String note = meta("note", null);
+        String auth = getString(req.type == TxType.COUNTER_DEPOSIT ? R.string.receipt_auth_counter
+                : (faceVerified ? R.string.receipt_auth_face_otp : R.string.receipt_auth_otp));
 
-        DialogTxReceiptBinding rb = DialogTxReceiptBinding.inflate(getLayoutInflater());
-        rb.tvReceiptAmount.setText(MoneyFormatter.format(req.amount));
-        rb.tvReceiptType.setText(typeLabel(req.type));
-        rb.tvReceiptTime.setText(time);
-        addReceiptRow(rb, R.string.receipt_from, from, false);
-        addReceiptRow(rb, R.string.receipt_to, to, false);
-        if (note != null && !note.trim().isEmpty()) addReceiptRow(rb, R.string.receipt_note, note, false);
-        addReceiptRow(rb, R.string.receipt_fee, getString(R.string.receipt_fee_free), false);
-        addReceiptRow(rb, R.string.receipt_tx_id, shortId, true);
-
-        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
-                .setView(rb.getRoot())
-                .setCancelable(false)
-                .create();
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        // Người nhận + tài khoản nhận: chuyển nội bộ ("TÊN - số TK") và liên ngân hàng (toName, toAccountNumber)
+        String receiverName = null;
+        String receiverAcc = null;
+        if (req.type == TxType.TRANSFER_EXTERNAL && meta("toName", null) != null) {
+            receiverName = meta("toName", null);
+            String bank = meta("bankCode", null);
+            receiverAcc = groupDigits(meta("toAccountNumber", "")) + (bank == null ? "" : " · " + bank);
+        } else if (req.type == TxType.TRANSFER_INTERNAL) {
+            String to = meta("toLabel", "");
+            int i = to.lastIndexOf(" - ");
+            if (i > 0) {
+                receiverName = to.substring(0, i).toUpperCase(new Locale("vi", "VN"));
+                receiverAcc = groupDigits(to.substring(i + 3));
+            }
         }
+
+        Dialog dialog = new Dialog(requireContext(), R.style.Theme_MobileBankingApp);
+        DialogTxReceiptBinding rb = DialogTxReceiptBinding.inflate(getLayoutInflater());
+        dialog.setContentView(rb.getRoot());
+        dialog.setCancelable(false);
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        }
+
+        rb.tvReceiptAmount.setText(MoneyFormatter.format(req.amount));
+        rb.tvReceiptTime.setText(time);
+        if (receiverName != null) {
+            addReceiptRow(rb, R.string.receipt_receiver, receiverName, false, false);
+            addReceiptRow(rb, R.string.receipt_receiver_account, receiverAcc, false, false);
+        } else {
+            String to = resolveToLabel();
+            if (req.toAccountId != null && to.equals(req.toAccountId)) to = mask(to);
+            addReceiptRow(rb, R.string.receipt_to, to, false, false);
+        }
+        addReceiptRow(rb, R.string.receipt_from, from, false, false);
+        addReceiptRow(rb, R.string.receipt_type, typeLabel(req.type), false, false);
+        if (note != null) addReceiptRow(rb, R.string.receipt_note, note, false, false);
+        addReceiptRow(rb, R.string.receipt_tx_id, shortTxId(txId), true, false);
+        addReceiptRow(rb, R.string.receipt_auth, auth, false, true);
+
+        rb.btnReceiptBack.setOnClickListener(v -> {
+            dialog.dismiss();
+            goHome();
+        });
         rb.btnReceiptDone.setOnClickListener(v -> {
             dialog.dismiss();
             goHome();
         });
+        rb.btnReceiptAnother.setOnClickListener(v -> {
+            NavController nav = NavHostFragment.findNavController(this);
+            dialog.dismiss();
+            goHome();
+            DeepLinkRouter.navigate(nav, DeepLinkRouter.TRANSFER);
+        });
+        String receiverLine = receiverName != null
+                ? "\nNgười nhận: " + receiverName + " - " + receiverAcc
+                : "\nĐến: " + resolveToLabel();
         String shareText = getString(R.string.receipt_title) + " - SHA Bank"
                 + "\n" + typeLabel(req.type) + ": " + MoneyFormatter.format(req.amount)
-                + "\nTừ: " + from
-                + "\nĐến: " + to
-                + (note != null && !note.trim().isEmpty() ? "\nNội dung: " + note : "")
+                + receiverLine
+                + "\nTừ tài khoản: " + from
+                + (note != null ? "\nNội dung: " + note : "")
                 + "\nThời gian: " + time
-                + "\nMã giao dịch: " + shortId;
+                + "\nMã giao dịch: " + txId;
         rb.btnReceiptShare.setOnClickListener(v -> {
             Intent send = new Intent(Intent.ACTION_SEND);
             send.setType("text/plain");
@@ -343,27 +383,49 @@ public class ConfirmTransactionFragment extends Fragment {
         dialog.show();
     }
 
-    private void addReceiptRow(DialogTxReceiptBinding rb, int labelRes, String value, boolean copyable) {
+    private void addReceiptRow(DialogTxReceiptBinding rb, int labelRes, String value,
+                               boolean copyable, boolean highlight) {
         ItemReceiptRowBinding row = ItemReceiptRowBinding.inflate(getLayoutInflater(), rb.receiptRows, false);
+        row.divider.setVisibility(rb.receiptRows.getChildCount() == 0 ? View.GONE : View.VISIBLE);
         row.label.setText(labelRes);
         row.value.setText(value);
+        if (highlight) row.value.setTextColor(ContextCompat.getColor(requireContext(), R.color.primary));
         if (copyable) {
             row.action.setVisibility(View.VISIBLE);
             row.action.setImageResource(R.drawable.ic_sha_copy);
             row.action.setContentDescription(getString(R.string.receipt_tx_id));
             row.action.setOnClickListener(v -> {
                 ClipboardManager cm = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
-                if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("txId", value));
+                if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("txId", req.idempotencyKey));
                 Toast.makeText(requireContext(), R.string.receipt_copied, Toast.LENGTH_SHORT).show();
             });
         }
         rb.receiptRows.addView(row.getRoot());
     }
 
-    /** "TK •••0025 (331.113.777 đ)" -> "TK •••0025": số dư trong nhãn là số dư TRƯỚC giao dịch, không đưa vào biên lai. */
+    /** "7f3c9a2e-1b2c-...-9f0e1d2cb41d" -> "7f3c9a2e-…-b41d" như Figma. */
+    private static String shortTxId(String id) {
+        return id.length() <= 16 ? id : id.substring(0, 9) + "…-" + id.substring(id.length() - 4);
+    }
+
+    /** "0987654321" -> "0987 6543 21" */
+    private static String groupDigits(String s) {
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < s.length(); i++) {
+            if (i > 0 && i % 4 == 0) out.append(' ');
+            out.append(s.charAt(i));
+        }
+        return out.toString();
+    }
+
+    /** Bỏ phần số dư (số dư TRƯỚC giao dịch) khỏi nhãn tài khoản nguồn. */
     private static String stripBalance(String label) {
-        int i = label.indexOf(" (");
-        return i > 0 ? label.substring(0, i) : label;
+        int cut = label.length();
+        int p = label.indexOf(" (");
+        if (p > 0) cut = Math.min(cut, p);
+        int d = label.indexOf(" — ");
+        if (d > 0) cut = Math.min(cut, d);
+        return label.substring(0, cut);
     }
 
     private static String mask(String id) {
