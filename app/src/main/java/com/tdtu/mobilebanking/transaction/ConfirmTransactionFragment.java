@@ -21,6 +21,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Source;
+import com.tdtu.mobilebanking.BuildConfig;
 import com.tdtu.mobilebanking.R;
 import com.tdtu.mobilebanking.common.BackNav;
 import com.tdtu.mobilebanking.common.MoneyFormatter;
@@ -211,7 +212,8 @@ public class ConfirmTransactionFragment extends Fragment {
                 ? "email khách hàng (" + maskEmail(email) + ")"
                 : maskEmail(email);
         message.setText("Mã xác thực đã gửi tới " + targetDesc
-                + ". Mã có hiệu lực trong 60 giây.\nBản debug: xem Logcat tag OTP.");
+                + ". Mã có hiệu lực trong 60 giây."
+                + (BuildConfig.DEBUG ? "\nBản debug: xem Logcat tag OTP." : ""));
 
         AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
                 .setView(box)
