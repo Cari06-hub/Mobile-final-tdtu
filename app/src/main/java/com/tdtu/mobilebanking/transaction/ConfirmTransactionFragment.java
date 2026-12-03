@@ -20,6 +20,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.Source;
 import com.tdtu.mobilebanking.R;
 import com.tdtu.mobilebanking.common.BackNav;
 import com.tdtu.mobilebanking.common.MoneyFormatter;
@@ -158,7 +159,7 @@ public class ConfirmTransactionFragment extends Fragment {
                 return;
             }
             setBusy(true, "Đang lấy email khách hàng...");
-            FirebaseFirestore.getInstance().collection("users").document(ownerId).get()
+            FirebaseFirestore.getInstance().collection("users").document(ownerId).get(Source.SERVER)
                     .addOnSuccessListener(doc -> {
                         if (!isAdded()) return;
                         String email = doc.getString("email");
@@ -206,7 +207,10 @@ public class ConfirmTransactionFragment extends Fragment {
         View box = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_otp, null, false);
         EditText input = box.findViewById(R.id.etOtp);
         TextView message = box.findViewById(R.id.tvOtpMessage);
-        message.setText("Mã xác thực đã gửi tới " + maskEmail(email)
+        String targetDesc = req.type == TxType.COUNTER_DEPOSIT
+                ? "email khách hàng (" + maskEmail(email) + ")"
+                : maskEmail(email);
+        message.setText("Mã xác thực đã gửi tới " + targetDesc
                 + ". Mã có hiệu lực trong 60 giây.\nBản debug: xem Logcat tag OTP.");
 
         AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
