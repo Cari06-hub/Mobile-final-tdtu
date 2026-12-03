@@ -24,7 +24,7 @@ import com.tdtu.mobilebanking.databinding.FragmentAccountListBinding;
 import java.util.ArrayList;
 import java.util.List;
 
-/** C3 - Danh sách khoản vay của khách (dùng chung layout với danh sách tiết kiệm). */
+/** Danh sách khoản vay của khách (dùng chung layout với danh sách tiết kiệm). */
 public class MortgageListFragment extends Fragment {
 
     private FragmentAccountListBinding b;

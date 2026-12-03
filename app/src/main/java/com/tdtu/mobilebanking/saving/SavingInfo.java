@@ -6,11 +6,11 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.tdtu.mobilebanking.common.FirestoreUtils;
 
 /**
- * C2 - Dữ liệu hiển thị của một tài khoản tiết kiệm, đọc từ accounts/{id} (type = "SAVING").
- * Field theo hợp đồng mục 2: SavingAccount {productId, principal, termMonths, openedAt}
+ * Dữ liệu hiển thị của một tài khoản tiết kiệm, đọc từ accounts/{id} (type = "SAVING").
+ * Các field: SavingAccount {productId, principal, termMonths, openedAt}
  * cộng các field chung của Account {ownerId, type, balance, status, createdAt}.
  *
- * lockedRate: lãi suất chốt lúc mở sổ. Đề xuất A3/B4 ghi field này khi mở sổ để việc officer
+ * lockedRate: lãi suất chốt lúc mở sổ. Ghi field này khi mở sổ để việc officer
  * đổi lãi suất chỉ áp cho sổ mở mới. Sổ không có lockedRate thì dùng lãi suất hiện tại của
  * rates/{productId}.
  */

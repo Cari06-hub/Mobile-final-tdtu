@@ -39,7 +39,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * C4 - Màn Checkout chung cho Vé máy bay, Vé xem phim, Đặt khách sạn và Mua sắm (SeedData).
+ * Màn Checkout chung cho Vé máy bay, Vé xem phim, Đặt khách sạn và Mua sắm (SeedData).
  * Giờ bay / suất chiếu đã qua được dời sang tuần kế tiếp (lịch lặp hằng tuần), nên dữ liệu
  * nạp một lần vẫn luôn hiện lịch sắp tới. Chọn số lượng bằng bottom sheet có nút − / +.
  */

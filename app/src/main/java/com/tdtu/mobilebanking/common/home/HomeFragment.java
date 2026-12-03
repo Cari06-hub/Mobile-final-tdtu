@@ -49,7 +49,7 @@ import java.util.Set;
  */
 public class HomeFragment extends Fragment {
 
-    /** Hồ sơ khách (A5) nằm ở graph nav_account của A, chưa có deepLink nên mở bằng id. */
+    /** Hồ sơ khách nằm ở graph nav_account, chưa có deepLink nên mở bằng id. */
     private static final String ROUTE_PROFILE = "profile";
     private static final int RECENT_COUNT = 3;
 
@@ -143,7 +143,7 @@ public class HomeFragment extends Fragment {
         openRoute(DeepLinkRouter.deposit(checkingId, accountNumber));
     }
 
-    /** Đọc users/{uid}.fullName (schema của A). Không có thì giữ lời chào mặc định. */
+    /** Đọc users/{uid}.fullName. Không có thì giữ lời chào mặc định. */
     private void loadGreeting() {
         String uid = FirestoreUtils.uid();
         if (uid == null) return;
@@ -325,7 +325,7 @@ public class HomeFragment extends Fragment {
         Toast.makeText(requireContext(), R.string.home_account_copied, Toast.LENGTH_SHORT).show();
     }
 
-    /** C7 - Nút nạp dữ liệu mẫu, chỉ hiện ở bản debug (APK release không có). */
+    /** Nút nạp dữ liệu mẫu, chỉ hiện ở bản debug (APK release không có). */
     private void setupSeedButton() {
         boolean debuggable = (requireContext().getApplicationInfo().flags
                 & ApplicationInfo.FLAG_DEBUGGABLE) != 0;

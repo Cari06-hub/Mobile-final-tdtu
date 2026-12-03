@@ -248,8 +248,8 @@ public class FaceCaptureController {
         float eyes = (lo + ro) / 2f;
         boolean open = eyes > 0.6f;
         // Chớp mắt rất nhanh (~150 ms) mà camera máy ảo chỉ phân tích vài khung/giây
-        // → ngưỡng "nhắm" nới ra để không bỏ lỡ (KYC-04). Ảnh in/ảnh trên màn hình
-        // không bao giờ đổi trạng thái mắt nên vẫn không qua được (KYC-05).
+        // -> ngưỡng "nhắm" nới ra để không bỏ lỡ. Ảnh in/ảnh trên màn hình
+        // không bao giờ đổi trạng thái mắt nên vẫn không qua được.
         boolean closed = eyes < 0.4f;
         long now = SystemClock.elapsedRealtime();
 
@@ -266,9 +266,8 @@ public class FaceCaptureController {
                 if (closed) {
                     setStage(Stage.WAIT_REOPEN);
                 } else if (now - currentStageStart > BLINK_TIMEOUT_MS) {
-                    // Giữ nguyên bước chờ chớp mắt để thông báo không bị ghi đè ngay
-                    // ở khung hình kế tiếp (trước đây quay về WAIT_OPEN → hiện lại
-                    // "Hãy CHỚP MẮT" sau vài chục ms nên người dùng không thấy lỗi).
+                    // Ở lại bước chờ chớp mắt (không quay về WAIT_OPEN) để thông báo lỗi
+                    // không bị khung hình kế tiếp ghi đè ngay.
                     setStage(Stage.WAIT_CLOSED);
                     status("Chưa thấy chớp mắt. Hãy chớp mắt lại (không dùng ảnh chụp)");
                 }

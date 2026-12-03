@@ -32,7 +32,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * C4 - Thanh toán hóa đơn điện/nước từ collection bills (SeedData).
+ * Thanh toán hóa đơn điện/nước từ collection bills (SeedData).
  */
 public class BillPaymentFragment extends Fragment {
 

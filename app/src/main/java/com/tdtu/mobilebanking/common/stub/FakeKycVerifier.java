@@ -4,8 +4,8 @@ import androidx.fragment.app.Fragment;
 import com.tdtu.mobilebanking.common.contract.KycVerifier;
 
 /**
- * FakeKycVerifier — luôn trả SUCCESS trong bản debug.
- * Thay bằng RealKycVerifier (Dev A, A4) trước IP-2.
+ * FakeKycVerifier - luôn trả SUCCESS trong bản debug.
+ * Thay bằng RealKycVerifier.
  */
 public class FakeKycVerifier implements KycVerifier {
     @Override

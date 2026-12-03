@@ -5,7 +5,7 @@ import java.util.Calendar;
 import java.util.List;
 
 /**
- * C2 - Công thức tiết kiệm (lãi đơn, trả lãi cuối kỳ như sổ tiết kiệm có kỳ hạn thông thường).
+ * Công thức tiết kiệm (lãi đơn, trả lãi cuối kỳ như sổ tiết kiệm có kỳ hạn thông thường).
  * Lớp thuần Java, không phụ thuộc Android, nên viết unit test dễ.
  *
  *   Lãi mỗi tháng   = gốc × lãi suất năm / 12

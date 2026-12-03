@@ -17,7 +17,7 @@ import java.util.List;
 
 /**
  * Adapter danh sách tài khoản trong CustomerDetailFragment.
- * Click vào row → callback để officer khóa / mở.
+ * Click vào row -> callback để officer khóa / mở.
  */
 public class AccountListAdapter extends RecyclerView.Adapter<AccountListAdapter.ViewHolder> {
 

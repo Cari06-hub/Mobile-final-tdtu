@@ -21,9 +21,9 @@ import com.tdtu.mobilebanking.databinding.DialogEditRateBinding;
 import com.tdtu.mobilebanking.databinding.FragmentRateListBinding;
 
 /**
- * C2 - Officer chỉnh lãi suất theo chính sách ngân hàng (đề bài mục 3).
- * Màn hình thật trong nav_officer.xml của A là officer/ui/RateManagementFragment,
- * lớp đó chỉ kế thừa lớp này. Quyền ghi do Security Rules của A kiểm tra (rates/: chỉ officer được write).
+ * Officer chỉnh lãi suất theo chính sách ngân hàng (đề bài mục 3).
+ * Màn hình thật trong nav_officer.xml là officer/ui/RateManagementFragment,
+ * lớp đó chỉ kế thừa lớp này. Quyền ghi do Security Rules kiểm tra (rates/: chỉ officer được write).
  */
 public class OfficerRateFragment extends Fragment {
 

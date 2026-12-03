@@ -3,8 +3,8 @@ package com.tdtu.mobilebanking.common.stub;
 import com.tdtu.mobilebanking.common.contract.OtpService;
 
 /**
- * FakeOtpService — OTP mặc định "123456" trong bản debug.
- * Thay bằng RealOtpService (Dev B, B3) trước IP-1.
+ * FakeOtpService - OTP mặc định "123456" trong bản debug.
+ * Thay bằng RealOtpService.
  */
 public class FakeOtpService implements OtpService {
     private static final String DEBUG_OTP = "123456";

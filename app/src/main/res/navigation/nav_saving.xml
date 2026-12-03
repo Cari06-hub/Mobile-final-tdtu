@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- C2 - Graph tiết kiệm (Dev C). Được include trong nav_root.xml. -->
+<!-- Graph tiết kiệm. Được include trong nav_root.xml. -->
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -39,6 +39,6 @@
         <deepLink app:uri="bankapp://navigate/saving/rates" />
     </fragment>
 
-    <!-- Màn officer chỉnh lãi suất nằm trong nav_officer.xml của A
+    <!-- Màn officer chỉnh lãi suất nằm trong nav_officer.xml
          (officer/ui/RateManagementFragment, kế thừa saving.OfficerRateFragment). -->
 </navigation>

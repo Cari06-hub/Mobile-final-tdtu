@@ -26,9 +26,9 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Officer Dashboard — owned by Dev A.
+ * Officer Dashboard.
  * Điều hướng sang các chức năng officer.
- * D4: tìm kiếm khách hàng theo email, CCCD, số điện thoại hoặc họ tên.
+ * Tìm kiếm khách hàng theo email, CCCD, số điện thoại hoặc họ tên.
  */
 public class OfficerHomeFragment extends Fragment {
     private static final List<String> SEARCH_FIELDS =
@@ -104,7 +104,7 @@ public class OfficerHomeFragment extends Fragment {
         }
         binding.progressSearch.setVisibility(View.VISIBLE);
         binding.btnSearch.setEnabled(false);
-        // Số tài khoản (chỉ gồm chữ số) → tra accountDirectory/{số TK} trước
+        // Số tài khoản (chỉ gồm chữ số) -> tra accountDirectory/{số TK} trước
         if (keyword.matches("\\d{6,20}")) {
             db.collection("accountDirectory").document(keyword).get()
                     .addOnSuccessListener(snap -> {
@@ -134,7 +134,7 @@ public class OfficerHomeFragment extends Fragment {
         }
 
         String field = SEARCH_FIELDS.get(fieldIdx);
-        // Firebase Auth lưu email dạng chữ thường → so khớp email không phân biệt hoa/thường
+        // Firebase Auth lưu email dạng chữ thường -> so khớp email không phân biệt hoa/thường
         Object value = "email".equals(field) ? keyword.toLowerCase(java.util.Locale.ROOT) : keyword;
         db.collection("users")
                 .whereEqualTo(field, value)

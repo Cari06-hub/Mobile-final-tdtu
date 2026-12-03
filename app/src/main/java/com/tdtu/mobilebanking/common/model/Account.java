@@ -4,7 +4,7 @@ import com.google.firebase.firestore.ServerTimestamp;
 import java.util.Date;
 
 /**
- * Abstract Account model — owner: Dev B.
+ * Abstract Account model.
  */
 public abstract class Account {
     public String id;

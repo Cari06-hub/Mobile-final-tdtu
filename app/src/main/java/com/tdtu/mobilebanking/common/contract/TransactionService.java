@@ -3,7 +3,7 @@ package com.tdtu.mobilebanking.common.contract;
 import com.tdtu.mobilebanking.common.model.TxRequest;
 
 /**
- * Interface cho Transaction engine — owner: Dev B.
+ * Interface cho Transaction engine.
  */
 public interface TransactionService {
     void execute(TxRequest request, Callback callback);

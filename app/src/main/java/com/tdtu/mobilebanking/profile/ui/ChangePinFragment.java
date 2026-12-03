@@ -25,7 +25,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.HashMap;
 import java.util.Map;
 
-/** A5 — Customer sets or changes their 6-digit transaction PIN */
+/** Customer sets or changes their 6-digit transaction PIN */
 public class ChangePinFragment extends Fragment {
 
     private FragmentChangePinBinding binding;
@@ -83,7 +83,7 @@ public class ChangePinFragment extends Fragment {
                             binding.etCurrentPin.setError("Nhập PIN hiện tại (6 số)");
                             return;
                         }
-                        // Chấp nhận cả hash cũ (chưa gắn uid) để người đã đặt PIN trước đây vẫn đổi được
+                        // Chấp nhận cả hash kiểu cũ (chưa gắn uid) cho PIN đã đặt từ trước
                         boolean match = storedHash.equals(sha256(currentUser.getUid() + ":" + currentPin))
                                 || storedHash.equals(sha256(currentPin));
                         if (!match) {

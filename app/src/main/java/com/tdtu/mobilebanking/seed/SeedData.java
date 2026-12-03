@@ -12,16 +12,16 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * C7 - Dữ liệu mẫu cho demo. Dùng ID cố định nên chạy lại nhiều lần chỉ ghi đè, không nhân bản.
+ * Dữ liệu mẫu cho demo. Dùng ID cố định nên chạy lại nhiều lần chỉ ghi đè, không nhân bản.
  *
  * Collection được tạo (A thêm Rules: read khi signedIn(), write khi isOfficer()):
  *   rates/{productId}            3 sản phẩm bổ sung (không kỳ hạn, 1 tháng, 24 tháng);
- *                                saving_3m/6m/12m do seed/seed.js của A tạo, ở đây không ghi đè
- *   banks/{code}                 24 ngân hàng kèm màu + logo (C8 liên ngân hàng, xem BankCatalog)
- *   externalAccounts/{bank_no}   tài khoản mock ở ngân hàng khác, để tra tên người nhận (C8)
- *   bills/{id}                   hóa đơn điện/nước theo mã khách hàng (C4)
- *   flights, movies, hotels, products   cho màn checkout chung (C4)
- *   branches/{id}                ≥ 8 chi nhánh có tọa độ (C5)
+ *                                saving_3m/6m/12m do seed/seed.js tạo, ở đây không ghi đè
+ *   banks/{code}                 24 ngân hàng kèm màu + logo (xem BankCatalog)
+ *   externalAccounts/{bank_no}   tài khoản mock ở ngân hàng khác, để tra tên người nhận
+ *   bills/{id}                   hóa đơn điện/nước theo mã khách hàng
+ *   flights, movies, hotels, products   cho màn checkout chung
+ *   branches/{id}                ≥ 8 chi nhánh có tọa độ
  *
  * Chạy bằng tài khoản officer (Rules chỉ cho officer ghi), qua nút debug ở trang chủ.
  * ĐỔI DEMO_LAT/DEMO_LNG thành tọa độ nơi quay video để chi nhánh nằm quanh đó.
@@ -84,9 +84,9 @@ public final class SeedData {
         return String.format(java.util.Locale.US, "%04d-%02d", c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1);
     }
 
-    // ---------------------------------------------------------------- C2
+    // ---------------------------------------------------------------- Lãi suất
     private static void seedRates(Writer w) {
-        // Cùng format với seed/seed.js của A: productName, termMonths, annualRate, minDeposit, status
+        // Cùng format với seed/seed.js: productName, termMonths, annualRate, minDeposit, status
         Object[][] rows = {
                 {"saving_flex", "Tiết kiệm không kỳ hạn", 0, 0.5},
                 {"saving_1m", "Tiết kiệm 1 tháng", 1, 4.5},
@@ -99,7 +99,7 @@ public final class SeedData {
         }
     }
 
-    // ---------------------------------------------------------------- C8
+    // ---------------------------------------------------------------- Liên ngân hàng
     private static void seedBanks(Writer w) {
         int order = 0;
         for (BankCatalog.Bank b : BankCatalog.ALL) {
@@ -168,7 +168,7 @@ public final class SeedData {
         }
     }
 
-    // ---------------------------------------------------------------- C4
+    // ---------------------------------------------------------------- Hóa đơn, vé, mua sắm
     private static void seedBills(Writer w) {
         // Mã khách hàng dùng để demo: điện PE0100001..3, nước SW0200001..2
         Object[][] bills = {
@@ -256,7 +256,7 @@ public final class SeedData {
         }
     }
 
-    // ---------------------------------------------------------------- C5
+    // ---------------------------------------------------------------- Chi nhánh
     private static void seedBranches(Writer w) {
         // {id, tên, địa chỉ, lệch Bắc (m), lệch Đông (m)} so với DEMO_LAT/LNG
         Object[][] br = {

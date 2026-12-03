@@ -80,7 +80,7 @@ public class TransactionRepository {
                 cb.onError(ErrorCodes.KYC_REQUIRED, "Bạn cần hoàn tất xác thực eKYC trước khi giao dịch.");
                 return;
             }
-            // Officer không có dữ liệu khuôn mặt → bỏ qua xác thực khuôn mặt
+            // Officer không có dữ liệu khuôn mặt -> bỏ qua xác thực khuôn mặt
             if (isOfficer) {
                 cb.onSuccess(Long.MAX_VALUE);
                 return;

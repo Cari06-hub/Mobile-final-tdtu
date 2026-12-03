@@ -14,7 +14,7 @@ import java.util.Locale;
 
 /**
  * Đọc field từ DocumentSnapshot an toàn (field thiếu hoặc sai kiểu không làm app crash).
- * Dùng chung cho mọi module của C.
+ * Dùng chung cho mọi module.
  */
 public final class FirestoreUtils {
 
@@ -59,7 +59,7 @@ public final class FirestoreUtils {
 
     /**
      * Chấp nhận Timestamp, Date, số millis, hoặc chuỗi ngày "dd/MM/yyyy" / "yyyy-MM-dd"
-     * (màn mở khoản vay của A lưu startDate dạng chuỗi DD/MM/YYYY). Trả 0 nếu không đọc được.
+     * (màn mở khoản vay lưu startDate dạng chuỗi DD/MM/YYYY). Trả 0 nếu không đọc được.
      */
     public static long getMillis(DocumentSnapshot d, String field) {
         Object o = d.get(field);
@@ -86,7 +86,7 @@ public final class FirestoreUtils {
         return 0L;
     }
 
-    /** 4 ký tự cuối để hiển thị "•••1234". Ưu tiên field accountNumber nếu A có lưu. */
+    /** 4 ký tự cuối để hiển thị "•••1234". Ưu tiên field accountNumber nếu có. */
     public static String shortNumber(DocumentSnapshot d) {
         String number = getString(d, "accountNumber", d.getId());
         return number.length() <= 4 ? number : number.substring(number.length() - 4);

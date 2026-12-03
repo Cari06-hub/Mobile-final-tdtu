@@ -8,20 +8,20 @@ import androidx.navigation.NavController;
 import androidx.navigation.NavDeepLinkRequest;
 
 /**
- * C1 - Bộ định tuyến dùng chung cho Home, Chatbot (C6) và mọi chỗ cần nhảy sang module khác.
+ * Bộ định tuyến dùng chung cho Home, Chatbot và mọi chỗ cần nhảy sang module khác.
  *
- * Mỗi route ứng với một URI "bankapp://navigate/<route>" (cùng scheme với intent-filter A đặt
- * trong AndroidManifest). Chủ màn hình chỉ cần khai báo
- * <deepLink app:uri="bankapp://navigate/<route>"/> trong nav graph của mình là màn đó tự nhận.
+ * Mỗi route ứng với một URI "bankapp://navigate/<route>" (cùng scheme với intent-filter
+ * trong AndroidManifest). Màn hình nào cần mở được thì khai báo
+ * <deepLink app:uri="bankapp://navigate/<route>"/> trong nav graph là tự nhận.
  *
- * Bảng route (hợp đồng kỹ thuật mục 2):
- *   pay_phone                              -> C4 nạp điện thoại
- *   pay_bills                              -> C4 hóa đơn điện/nước
- *   history?month=YYYY-MM&accountId=...    -> B2 lịch sử giao dịch
- *       B khai báo: bankapp://navigate/history?month={month}&amp;accountId={accountId}
+ * Bảng route:
+ *   pay_phone                              -> nạp điện thoại
+ *   pay_bills                              -> hóa đơn điện/nước
+ *   history?month=YYYY-MM&accountId=...    -> lịch sử giao dịch
+ *       khai báo: bankapp://navigate/history?month={month}&amp;accountId={accountId}
  *       (2 argument kiểu string, nullable="true", defaultValue="@null")
- *   transfer                               -> B chuyển tiền nội bộ
- *   branches                               -> C5 bản đồ chi nhánh
+ *   transfer                               -> chuyển tiền nội bộ
+ *   branches                               -> bản đồ chi nhánh
  * Route bổ sung:
  *   accounts, interbank, saving, saving/rates, mortgage, booking, chatbot, home
  */
@@ -29,7 +29,7 @@ public final class DeepLinkRouter {
 
     public static final String BASE = "bankapp://navigate/";
 
-    // 5 route chatbot dùng (hợp đồng mục 2)
+    // 5 route chatbot dùng
     public static final String PAY_PHONE = "pay_phone";
     public static final String PAY_BILLS = "pay_bills";
     public static final String HISTORY = "history";

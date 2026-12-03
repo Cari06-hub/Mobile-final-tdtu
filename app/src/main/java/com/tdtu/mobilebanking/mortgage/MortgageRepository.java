@@ -11,7 +11,7 @@ import com.tdtu.mobilebanking.common.ResultCallback;
 import java.util.ArrayList;
 import java.util.List;
 
-/** C3 - Repository khoản vay (chỉ đọc; trả kỳ đi qua ConfirmTransaction của B). */
+/** Repository khoản vay (chỉ đọc; trả kỳ đi qua ConfirmTransaction). */
 public class MortgageRepository {
 
     private final FirebaseFirestore db = FirebaseFirestore.getInstance();

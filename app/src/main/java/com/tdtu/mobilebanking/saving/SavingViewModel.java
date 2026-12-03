@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * C2 - ViewModel (MVVM) của module tiết kiệm. Fragment chỉ observe LiveData.
+ * ViewModel (MVVM) của module tiết kiệm. Fragment chỉ observe LiveData.
  * Listener Firestore được gỡ trong onCleared() để không rò rỉ khi rời màn hình.
  */
 public class SavingViewModel extends ViewModel {

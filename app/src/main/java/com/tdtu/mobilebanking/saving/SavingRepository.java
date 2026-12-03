@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * C2 - Repository tiết kiệm: mọi truy cập Firestore của module saving đi qua đây
+ * Repository tiết kiệm: mọi truy cập Firestore của module saving đi qua đây
  * (ViewModel/Fragment không gọi Firestore trực tiếp).
  */
 public class SavingRepository {
@@ -34,7 +34,7 @@ public class SavingRepository {
             cb.onError(new IllegalStateException("Bạn chưa đăng nhập"));
             return null;
         }
-        // Rules của A chỉ cho đọc khi ownerId == uid, nên query BẮT BUỘC có điều kiện ownerId
+        // Rules chỉ cho đọc khi ownerId == uid, nên query BẮT BUỘC có điều kiện ownerId
         return db.collection("accounts")
                 .whereEqualTo("ownerId", uid)
                 .whereEqualTo("type", "SAVING")
@@ -80,7 +80,7 @@ public class SavingRepository {
 
     /**
      * Officer tạo hoặc sửa sản phẩm lãi suất. p.id == null thì tạo document mới.
-     * Rules của A: chỉ officer được ghi rates/.
+     * Rules: chỉ officer được ghi rates/.
      */
     public Task<Void> saveRate(RateProduct p) {
         DocumentReference ref = (p.id == null || p.id.isEmpty())

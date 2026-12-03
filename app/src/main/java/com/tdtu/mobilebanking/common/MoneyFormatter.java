@@ -5,7 +5,7 @@ import java.text.DecimalFormatSymbols;
 import java.util.Locale;
 
 /**
- * Định dạng tiền VND. Tiền luôn là long (đơn vị đồng), không dùng double (hợp đồng mục 2).
+ * Định dạng tiền VND. Tiền luôn là long (đơn vị đồng), không dùng double.
  * Ví dụ: 1234567 -> "1.234.567 ₫".
  */
 public final class MoneyFormatter {

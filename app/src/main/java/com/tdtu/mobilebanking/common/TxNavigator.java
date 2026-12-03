@@ -11,14 +11,14 @@ import com.tdtu.mobilebanking.R;
 import com.tdtu.mobilebanking.common.model.TxRequest;
 
 /**
- * Cửa duy nhất để mở ConfirmTransactionFragment của B (hợp đồng mục 2: "Một cửa giao dịch").
- * Các màn của C (tiết kiệm, mortgage, hóa đơn, nạp ĐT, checkout, liên ngân hàng) chỉ tạo
- * TxRequest rồi gọi TxNavigator.open(...). Không màn nào của C tự ghi số dư.
+ * Cửa duy nhất để mở ConfirmTransactionFragment ("một cửa giao dịch").
+ * Các màn tiện ích (tiết kiệm, mortgage, hóa đơn, nạp ĐT, checkout, liên ngân hàng) chỉ tạo
+ * TxRequest rồi gọi TxNavigator.open(...). Không màn nào tự ghi số dư.
  *
- * Thỏa thuận với B: graph id = nav_transaction, start destination đọc argument "txRequest"
- * (Serializable common.model.TxRequest). Nếu B đổi tên thì chỉ sửa file này.
+ * graph id = nav_transaction, start destination đọc argument "txRequest"
+ * (Serializable common.model.TxRequest). Đổi tên graph thì chỉ sửa file này.
  *
- * Id graph được tra lúc chạy (getIdentifier) nên khi B chưa merge, app vẫn build được;
+ * Id graph được tra lúc chạy (getIdentifier) nên thiếu graph app vẫn build được;
  * bấm nút giao dịch chỉ hiện thông báo thay vì crash.
  */
 public final class TxNavigator {

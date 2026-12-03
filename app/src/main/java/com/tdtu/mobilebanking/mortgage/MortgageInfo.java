@@ -6,8 +6,8 @@ import com.tdtu.mobilebanking.common.FirestoreUtils;
 import java.util.List;
 
 /**
- * C3 - Dữ liệu hiển thị của khoản vay, đọc từ accounts/{id} (type = "MORTGAGE").
- * Field theo hợp đồng mục 2: MortgageAccount {principal, annualRate, termMonths,
+ * Dữ liệu hiển thị của khoản vay, đọc từ accounts/{id} (type = "MORTGAGE").
+ * Các field: MortgageAccount {principal, annualRate, termMonths,
  * frequency: MONTHLY | BIWEEKLY, startDate, outstanding}.
  */
 public class MortgageInfo {

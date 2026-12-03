@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    C1 - Design system (Dev C). Style bổ sung, dùng cùng theme Theme.MobileBankingApp của A
+    Design system. Style bổ sung, dùng cùng theme Theme.MobileBankingApp
     (MaterialComponents). Nút và ô nhập dùng lại style của A: Widget.App.Button.Primary,
     Widget.App.Button.Outlined, Widget.App.TextInputLayout.
 -->

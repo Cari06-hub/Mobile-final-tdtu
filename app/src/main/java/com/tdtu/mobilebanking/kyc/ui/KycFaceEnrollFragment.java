@@ -33,7 +33,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Đăng ký khuôn mặt (A4 Part 1): dùng chung FaceCaptureController & FaceEmbeddingHelper với bước verify.
+ * Đăng ký khuôn mặt: dùng chung FaceCaptureController & FaceEmbeddingHelper với bước verify.
  * Officer hỗ trợ khách có thể truyền argument "customerUid".
  */
 public class KycFaceEnrollFragment extends Fragment implements FaceCaptureController.Listener {

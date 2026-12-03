@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Chuỗi dùng chung (Dev C). app_name nằm trong strings.xml của A. -->
+<!-- Chuỗi dùng chung. app_name nằm trong strings.xml. -->
 <resources>
     <string name="common_loading">Đang tải…</string>
     <string name="common_back">← Quay lại</string>

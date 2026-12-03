@@ -27,7 +27,7 @@ import com.tdtu.mobilebanking.kyc.RealKycVerifier;
 import java.util.HashMap;
 import java.util.Map;
 
-/** A5 — Customer views and requests edits to their profile */
+/** Customer views and requests edits to their profile */
 public class CustomerProfileFragment extends Fragment {
 
     private FragmentCustomerProfileBinding binding;
@@ -176,7 +176,7 @@ public class CustomerProfileFragment extends Fragment {
         if (!newEmail.equals(originalEmail)) requestedChanges.put("email", newEmail);
         if (!newAddress.equals(originalAddress)) requestedChanges.put("address", newAddress);
 
-        // Write to profileRequests — officer must approve
+        // Write to profileRequests - officer must approve
         Map<String, Object> request = new HashMap<>();
         request.put("uid", currentUser.getUid());
         request.put("requestedChanges", requestedChanges);

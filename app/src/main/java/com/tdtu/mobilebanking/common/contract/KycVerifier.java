@@ -3,7 +3,7 @@ package com.tdtu.mobilebanking.common.contract;
 import androidx.fragment.app.Fragment;
 
 /**
- * Interface cho eKYC — owner: Dev A.
+ * Interface cho eKYC.
  * Được gọi trong pipeline ConfirmTransactionFragment khi amount >= highValueThreshold.
  */
 public interface KycVerifier {

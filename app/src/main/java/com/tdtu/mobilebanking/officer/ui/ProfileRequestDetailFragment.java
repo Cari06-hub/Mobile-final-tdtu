@@ -23,7 +23,7 @@ import com.tdtu.mobilebanking.databinding.FragmentProfileRequestDetailBinding;
 
 import java.util.Map;
 
-/** A6 — Officer reviews a single profile-change request and approves or rejects it */
+/** Officer reviews a single profile-change request and approves or rejects it */
 public class ProfileRequestDetailFragment extends Fragment {
 
     private FragmentProfileRequestDetailBinding binding;

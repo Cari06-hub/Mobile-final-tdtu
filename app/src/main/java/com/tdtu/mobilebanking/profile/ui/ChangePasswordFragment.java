@@ -21,7 +21,7 @@ import com.tdtu.mobilebanking.R;
 import com.tdtu.mobilebanking.common.ui.ScreenHeader;
 import com.tdtu.mobilebanking.databinding.FragmentChangePasswordBinding;
 
-/** A5 — Customer changes their own password (requires re-authentication) */
+/** Customer changes their own password (requires re-authentication) */
 public class ChangePasswordFragment extends Fragment {
 
     private FragmentChangePasswordBinding binding;

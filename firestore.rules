@@ -60,7 +60,7 @@ service cloud.firestore {
     // ---------- users ----------
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isOfficer());
-      // Tạo hồ sơ khách phải kèm chỉ mục CCCD + SĐT của chính khách đó (cùng batch) → không thể trùng
+      // Tạo hồ sơ khách phải kèm chỉ mục CCCD + SĐT của chính khách đó (cùng batch) -> không thể trùng
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.role == 'customer'
         && request.resource.data.kycStatus == 'PENDING'
@@ -85,7 +85,7 @@ service cloud.firestore {
     }
 
     // ---------- chỉ mục duy nhất CCCD / SĐT ----------
-    // create-only: ghi đè (update) bị chặn → batch tạo khách trùng CCCD/SĐT thất bại toàn bộ
+    // create-only: ghi đè (update) bị chặn -> batch tạo khách trùng CCCD/SĐT thất bại toàn bộ
     match /cccdIndex/{cccd} {
       allow get:    if signedIn();
       allow list:   if isOfficer();
@@ -209,7 +209,7 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // ---------- Seed / Demo data (C7) ----------
+    // ---------- Seed / Demo data ----------
     // banks, externalAccounts, bills, flights, movies, hotels, products, branches
     // Khách đọc để hiển thị UI; chỉ officer được ghi (seed từ HomeFragment debug build)
 

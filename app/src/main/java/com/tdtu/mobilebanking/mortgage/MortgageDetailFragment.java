@@ -28,7 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * C3 - Chi tiết khoản vay: số tiền phải trả mỗi tháng / 2 tuần, lịch trả nợ đầy đủ,
+ * Chi tiết khoản vay: số tiền phải trả mỗi tháng / 2 tuần, lịch trả nợ đầy đủ,
  * và nút thanh toán kỳ tiếp theo (tạo TxRequest MORTGAGE_PAYMENT gửi sang B).
  */
 public class MortgageDetailFragment extends Fragment {
@@ -139,7 +139,7 @@ public class MortgageDetailFragment extends Fragment {
     }
 
     private void pay(MortgageInfo m, MortgageCalculator.Installment next, AccountPicker.Picked source) {
-        // B: giảm outstanding đúng bằng principalPart (không trừ phần lãi)
+        // Giảm outstanding đúng bằng principalPart (không trừ phần lãi)
         TxRequest req = new TxRequest.Builder()
                 .type(TxType.MORTGAGE_PAYMENT)
                 .from(source.id)

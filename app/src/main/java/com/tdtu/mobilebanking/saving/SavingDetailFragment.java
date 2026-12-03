@@ -33,8 +33,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * C2 - Chi tiết sổ tiết kiệm: lãi suất, lãi mỗi tháng, lãi tạm tính, bảng lãi từng tháng.
- * Tất toán / gửi thêm là giao dịch nên thuộc B4 (đi qua ConfirmTransaction).
+ * Chi tiết sổ tiết kiệm: lãi suất, lãi mỗi tháng, lãi tạm tính, bảng lãi từng tháng.
+ * Tất toán / gửi thêm là giao dịch nên đi qua ConfirmTransaction.
  */
 public class SavingDetailFragment extends Fragment {
 
@@ -150,7 +150,7 @@ public class SavingDetailFragment extends Fragment {
     }
 
     /**
-     * 1.3b: Tất toán sổ tiết kiệm — tìm tài khoản CHECKING của chính khách rồi tạo TxRequest
+     * Tất toán sổ tiết kiệm - tìm tài khoản CHECKING của chính khách rồi tạo TxRequest
      * loại TRANSFER_INTERNAL để chuyển toàn bộ số dư từ sổ tiết kiệm sang checking.
      */
     private void showSettleDialog(SavingInfo s) {

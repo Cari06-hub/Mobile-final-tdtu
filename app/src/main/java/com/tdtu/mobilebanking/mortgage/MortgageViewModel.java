@@ -9,7 +9,7 @@ import com.tdtu.mobilebanking.common.ResultCallback;
 
 import java.util.List;
 
-/** C3 - ViewModel khoản vay. */
+/** ViewModel khoản vay. */
 public class MortgageViewModel extends ViewModel {
 
     private final MortgageRepository repo = new MortgageRepository();

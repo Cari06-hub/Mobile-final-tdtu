@@ -1,7 +1,7 @@
 package com.tdtu.mobilebanking.common.contract;
 
 /**
- * Interface cho OTP 2FA — owner: Dev B.
+ * Interface cho OTP 2FA.
  * Hash + TTL 60s, sai 3 lần hủy, gửi lại sau 30s.
  */
 public interface OtpService {

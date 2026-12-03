@@ -32,7 +32,7 @@ import com.tdtu.mobilebanking.kyc.RealKycVerifier;
 import java.util.Locale;
 
 /**
- * Màn xác thực khuôn mặt (A4 Part 2):
+ * Màn xác thực khuôn mặt:
  * Chớp mắt (liveness) -> lấy 5 khung hình -> so khớp cosine bằng FaceNet TFLite với vector đã lưu ở kyc/{uid}.
  */
 public class KycFaceVerifyFragment extends Fragment implements FaceCaptureController.Listener {

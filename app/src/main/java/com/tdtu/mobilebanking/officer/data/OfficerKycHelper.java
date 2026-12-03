@@ -25,7 +25,6 @@ import java.util.Map;
  * Officer tạo tài khoản khách mà KHÔNG bị đăng xuất.
  * - Firebase Auth: chạy trên FirebaseApp phụ "officerCreate".
  * - Firestore: chạy trên app MẶC ĐỊNH (officer đang đăng nhập) để Rules nhận quyền officer.
- * Owner: Dev A (A3)
  */
 public class OfficerKycHelper {
 
@@ -307,7 +306,7 @@ public class OfficerKycHelper {
         }).addOnFailureListener(e -> { busy = false; cb.onError("Lỗi: " + e.getMessage()); });
     }
 
-    // ── private helpers ──────────────────────────────────────────────────────
+    // private helpers
 
     private void writeProfileAndAccount(String uid, String fullName, String officerUid,
                                          Map<String, Object> profile, int attempt, WriteResult out) {

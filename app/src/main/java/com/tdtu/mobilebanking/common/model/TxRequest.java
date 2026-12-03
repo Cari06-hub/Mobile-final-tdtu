@@ -5,11 +5,11 @@ import java.util.HashMap;
 import java.util.UUID;
 
 /**
- * Sealed request truyền vào ConfirmTransactionFragment — owner: Dev B.
+ * Sealed request truyền vào ConfirmTransactionFragment.
  * Mọi luồng có tiền đều tạo TxRequest và điều hướng vào màn này.
  */
 public final class TxRequest implements Serializable {
-    /** UUID tạo khi mở màn, dùng làm ID document transactions/{id} — idempotency key */
+    /** UUID tạo khi mở màn, dùng làm ID document transactions/{id} - idempotency key */
     public String idempotencyKey;
     public TxType type;
     /** null nếu tiền đến từ VNPay/gateway */

@@ -5,7 +5,7 @@
     android:id="@+id/nav_account"
     app:startDestination="@id/customerProfileFragment">
 
-    <!-- A5: Customer profile (start destination until Dev B adds customer home) -->
+    <!-- Hồ sơ khách hàng (màn bắt đầu của graph này) -->
     <fragment
         android:id="@+id/customerProfileFragment"
         android:name="com.tdtu.mobilebanking.profile.ui.CustomerProfileFragment"

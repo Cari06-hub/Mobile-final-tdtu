@@ -61,7 +61,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * C5 - Bản đồ chi nhánh ngân hàng:
+ * Bản đồ chi nhánh ngân hàng:
  * Lấy GPS -> lọc 3 chi nhánh gần nhất (Haversine) -> gọi Routes API (WALK) chọn đường đi bộ ngắn nhất.
  */
 public class BranchMapFragment extends Fragment implements OnMapReadyCallback {

@@ -36,7 +36,7 @@ import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** A7 — Scan CCCD (12-digit Vietnamese ID card) with ML Kit OCR to verify customer identity */
+/** Scan CCCD (12-digit Vietnamese ID card) with ML Kit OCR to verify customer identity */
 public class KycCccdFragment extends Fragment {
 
     private static final int PERMISSION_REQUEST = 101;
@@ -165,7 +165,7 @@ public class KycCccdFragment extends Fragment {
             }
         }
 
-        // If all 3 found → show result
+        // If all 3 found -> show result
         if (scannedCccd != null && scannedDob != null) {
             scanDone = true;
             if (isAdded()) {
@@ -207,7 +207,7 @@ public class KycCccdFragment extends Fragment {
                             || normalize(scannedName).equals(normalize(doc.getString("fullName")));
 
                     if (cccdMatch && dobMatch && nameMatch) {
-                        // CCCD khớp → tiếp tục sang bước đăng ký khuôn mặt (sẽ set kycStatus = VERIFIED)
+                        // CCCD khớp -> tiếp tục sang bước đăng ký khuôn mặt (sẽ set kycStatus = VERIFIED)
                         Navigation.findNavController(view)
                                 .navigate(R.id.action_cccd_to_face_enroll);
                     } else {

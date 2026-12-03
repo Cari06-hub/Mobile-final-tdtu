@@ -25,7 +25,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** C2 - Danh sách sổ tiết kiệm của khách. */
+/** Danh sách sổ tiết kiệm của khách. */
 public class SavingListFragment extends Fragment {
 
     private FragmentAccountListBinding b;

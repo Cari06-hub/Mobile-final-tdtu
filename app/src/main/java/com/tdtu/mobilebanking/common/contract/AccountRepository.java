@@ -4,7 +4,7 @@ import com.tdtu.mobilebanking.common.model.Account;
 import java.util.List;
 
 /**
- * Interface AccountRepository — owner: Dev B.
+ * Interface AccountRepository.
  */
 public interface AccountRepository {
     void getAccountsByOwner(String ownerId, Callback<List<Account>> callback);

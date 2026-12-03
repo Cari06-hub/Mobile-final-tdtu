@@ -13,7 +13,7 @@ import com.tdtu.mobilebanking.databinding.ItemRateBinding;
 import java.util.ArrayList;
 import java.util.List;
 
-/** C2 - Danh sách sản phẩm lãi suất (dùng chung cho màn khách và màn officer). */
+/** Danh sách sản phẩm lãi suất (dùng chung cho màn khách và màn officer). */
 public class RateAdapter extends RecyclerView.Adapter<RateAdapter.VH> {
 
     public interface OnRateClick {

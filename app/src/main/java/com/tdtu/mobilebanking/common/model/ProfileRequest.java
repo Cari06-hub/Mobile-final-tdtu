@@ -4,7 +4,7 @@ import com.google.firebase.firestore.ServerTimestamp;
 import java.util.Date;
 import java.util.Map;
 
-/** profileRequests/{id} — Yêu cầu sửa hồ sơ của khách, officer duyệt/từ chối */
+/** profileRequests/{id} - Yêu cầu sửa hồ sơ của khách, officer duyệt/từ chối */
 public class ProfileRequest {
     public String id;
     public String uid;

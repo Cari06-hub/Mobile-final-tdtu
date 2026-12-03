@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    C1 - Design system (Dev C). Bổ sung cho colors.xml của A, KHÔNG định nghĩa lại tên đã có
+    Design system. Bổ sung cho colors.xml, KHÔNG định nghĩa lại tên đã có
     (primary, error, warning, text_secondary, divider, ...), nếu trùng tên sẽ lỗi build.
-    Các màu brand_* trỏ về bảng màu của A để toàn app cùng một tông.
+    Các màu brand_* trỏ về bảng màu để toàn app cùng một tông.
 -->
 <resources>
     <color name="brand_primary">@color/sha_card_dark</color>
@@ -19,7 +19,7 @@
     <color name="row_done">#9AA79D</color>
     <color name="row_next_bg">@color/primary_light</color>
 
-    <!-- Code của A (KycResultFragment, fragment_customer_profile, fragment_profile_request_detail)
+    <!-- Code (KycResultFragment, fragment_customer_profile, fragment_profile_request_detail)
          dùng 4 màu md_theme_* nhưng chưa ai định nghĩa, nên app không build được.
          Khai báo ở đây, trỏ về bảng màu chung. -->
     <color name="md_theme_primary">@color/sha_rose</color>

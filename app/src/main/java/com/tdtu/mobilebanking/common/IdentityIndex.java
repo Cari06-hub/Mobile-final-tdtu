@@ -25,7 +25,7 @@ import java.util.Map;
  * Hai lớp bảo vệ:
  *  1. {@link #checkAvailable}: kiểm tra trước để báo lỗi dễ hiểu (đọc chỉ mục + truy vấn users cho dữ liệu cũ).
  *  2. Collection {@code cccdIndex/{cccd}} và {@code phoneIndex/{phone}} được ghi CÙNG batch với hồ sơ.
- *     Security Rules chỉ cho tạo mới, không cho ghi đè → nếu 2 máy tạo cùng lúc thì batch sau bị từ chối.
+ *     Security Rules chỉ cho tạo mới, không cho ghi đè -> nếu 2 máy tạo cùng lúc thì batch sau bị từ chối.
  */
 public final class IdentityIndex {
 

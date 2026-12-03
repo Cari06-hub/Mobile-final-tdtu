@@ -4,8 +4,8 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.tdtu.mobilebanking.common.FirestoreUtils;
 
 /**
- * C2 - Sản phẩm tiết kiệm, document rates/{productId}.
- * Field theo docs/firebase-schema.md của A và seed/seed.js:
+ * Sản phẩm tiết kiệm, document rates/{productId}.
+ * Field theo docs/firebase-schema.md và seed/seed.js:
  *   productName (String), termMonths (int, 0 = không kỳ hạn), annualRate (double, %/năm),
  *   minDeposit (long VND), status ("ACTIVE" | "INACTIVE"), updatedAt, updatedBy.
  */

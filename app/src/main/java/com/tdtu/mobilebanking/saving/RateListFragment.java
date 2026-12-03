@@ -29,9 +29,9 @@ import com.tdtu.mobilebanking.common.model.TxRequest;
 import com.tdtu.mobilebanking.common.model.TxType;
 
 /**
- * C2 - Khách xem bảng lãi suất và mở sổ tiết kiệm mới.
+ * Khách xem bảng lãi suất và mở sổ tiết kiệm mới.
  * Mở sổ = giao dịch SAVING_DEPOSIT: chuyển tiền từ tài khoản thanh toán sang sổ mới.
- * Màn này chỉ dựng TxRequest; việc trừ tiền + tạo sổ do pipeline của B (B4) làm.
+ * Màn này chỉ dựng TxRequest; việc trừ tiền + tạo sổ do pipeline làm.
  */
 public class RateListFragment extends Fragment {
 

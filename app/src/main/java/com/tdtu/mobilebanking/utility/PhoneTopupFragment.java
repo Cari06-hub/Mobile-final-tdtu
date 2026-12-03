@@ -23,7 +23,7 @@ import com.tdtu.mobilebanking.common.ui.SelectableButtons;
 import com.tdtu.mobilebanking.databinding.FragmentPhoneTopupBinding;
 
 /**
- * C4 - Nạp tiền điện thoại (TOPUP_PHONE). Nhà mạng tự chọn theo đầu số khi gõ (CarrierDetector);
+ * Nạp tiền điện thoại (TOPUP_PHONE). Nhà mạng tự chọn theo đầu số khi gõ (CarrierDetector);
  * người dùng vẫn bấm chọn tay được nếu số đã chuyển mạng giữ số.
  */
 public class PhoneTopupFragment extends Fragment {

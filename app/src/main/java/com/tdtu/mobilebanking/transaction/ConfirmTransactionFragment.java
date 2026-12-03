@@ -48,7 +48,7 @@ import java.util.Date;
 import java.util.Locale;
 
 /**
- * Màn xác nhận giao dịch duy nhất cho toàn app (Dev B):
+ * Màn xác nhận giao dịch duy nhất cho toàn app:
  * precheck -> (eKYC khuôn mặt nếu >= ngưỡng) -> OTP email -> runTransaction -> Biên lai.
  */
 public class ConfirmTransactionFragment extends Fragment {

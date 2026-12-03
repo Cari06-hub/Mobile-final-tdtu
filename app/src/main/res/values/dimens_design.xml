@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- C1 - Khoảng cách dùng trong các màn của Dev C (bổ sung cho dimens.xml của A) -->
+<!-- Khoảng cách dùng trong các màn (bổ sung cho dimens.xml) -->
 <resources>
     <dimen name="space_xs">4dp</dimen>
     <dimen name="space_s">8dp</dimen>

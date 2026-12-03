@@ -123,7 +123,7 @@ public class LoginFragment extends Fragment {
                 binding.btnLogin.setEnabled(true);
                 if (role != null) route(role, mustChangePassword);
                 else {
-                    // Không đọc được hồ sơ (đã signOut) → hiện form đăng nhập bình thường
+                    // Không đọc được hồ sơ (đã signOut) -> hiện form đăng nhập bình thường
                     setupClickListeners();
                     observeViewModel();
                 }
@@ -148,7 +148,7 @@ public class LoginFragment extends Fragment {
             Navigation.findNavController(requireView())
                     .navigate(R.id.action_login_to_officer_home);
         } else {
-            // customer → D2: navigate to customer home (stub hiện tại)
+            // customer: navigate to customer home
             Navigation.findNavController(requireView())
                     .navigate(R.id.action_login_to_home);
         }

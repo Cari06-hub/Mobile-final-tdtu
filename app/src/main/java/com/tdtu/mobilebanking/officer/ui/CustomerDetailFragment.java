@@ -39,7 +39,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A3 — Officer xem và sửa chi tiết khách hàng:
+ * Officer xem và sửa chi tiết khách hàng:
  * - Thông tin cá nhân (users/{uid}), trạng thái KYC
  * - Sửa thông tin khách hàng trực tiếp (theo rule isOfficer)
  * - Danh sách tài khoản (accounts where ownerId == uid)
@@ -94,14 +94,14 @@ public class CustomerDetailFragment extends Fragment {
             Navigation.findNavController(v).navigate(R.id.action_customer_detail_to_open_account, args);
         });
 
-        // 1.3a: Officer đăng ký khuôn mặt cho khách (mở thẳng màn đăng ký khuôn mặt)
+        // Officer đăng ký khuôn mặt cho khách (mở thẳng màn đăng ký khuôn mặt)
         binding.btnFaceEnroll.setOnClickListener(v -> {
             Bundle args = new Bundle();
             args.putString("customerUid", customerId);
             Navigation.findNavController(v).navigate(R.id.nav_face_enroll, args);
         });
 
-        // 1.3c: Nạp tiền tại quầy
+        // Nạp tiền tại quầy
         binding.btnCounterDeposit.setOnClickListener(v -> showCounterDepositDialog());
 
         loadCustomerData();
@@ -291,7 +291,7 @@ public class CustomerDetailFragment extends Fragment {
                 });
     }
 
-    /** 1.3c: Officer nạp tiền mặt tại quầy cho khách */
+    /** Officer nạp tiền mặt tại quầy cho khách */
     private void showCounterDepositDialog() {
         if (checkingAccounts.isEmpty()) {
             Snackbar.make(requireView(), "Khách chưa có tài khoản CHECKING đang hoạt động", Snackbar.LENGTH_LONG).show();

@@ -5,7 +5,7 @@ import java.util.Calendar;
 import java.util.List;
 
 /**
- * C3 - Lịch trả nợ theo công thức annuity (trả đều mỗi kỳ), thuần Java để dễ test.
+ * Lịch trả nợ theo công thức annuity (trả đều mỗi kỳ), thuần Java để dễ test.
  *
  *   r = lãi suất năm / số kỳ trong năm   (12 nếu trả hàng tháng, 26 nếu 2 tuần/lần)
  *   n = số kỳ                            (termMonths, hoặc termMonths × 26 / 12)
@@ -97,7 +97,7 @@ public final class MortgageCalculator {
 
     /**
      * Số kỳ đã trả, suy ra từ dư nợ hiện tại (outstanding): kỳ i coi là đã trả nếu
-     * dư nợ sau kỳ i >= outstanding. Yêu cầu B: khi trả kỳ, giảm outstanding đúng bằng
+     * dư nợ sau kỳ i >= outstanding. Khi trả kỳ, giảm outstanding đúng bằng
      * principalPart (gửi trong meta), không trừ cả phần lãi.
      */
     public static int paidCount(List<Installment> schedule, long outstanding) {

@@ -9,18 +9,18 @@
     android:id="@+id/nav_root"
     app:startDestination="@id/nav_auth">
 
-    <!-- Auth graph — owned by Dev A -->
+    <!-- Auth graph -->
     <include app:graph="@navigation/nav_auth" />
 
-    <!-- Officer graph — owned by Dev A -->
+    <!-- Officer graph -->
     <include app:graph="@navigation/nav_officer" />
 
-    <!-- KYC graph — owned by Dev A -->
+    <!-- KYC graph -->
     <include app:graph="@navigation/nav_kyc" />
     <include app:graph="@navigation/nav_face_enroll" />
     <include app:graph="@navigation/nav_face_verify" />
 
-    <!-- Trang chủ khách hàng — Dev C. Login (nav_auth) đưa khách về đây. -->
+    <!-- Trang chủ khách hàng. Login (nav_auth) đưa khách về đây. -->
     <fragment
         android:id="@+id/homeFragment"
         android:name="com.tdtu.mobilebanking.common.home.HomeFragment"
@@ -29,26 +29,26 @@
         <deepLink app:uri="bankapp://navigate/home" />
     </fragment>
 
-    <!-- Account graph — owned by Dev A (profile) & Dev B (transactions) -->
+    <!-- Account graph -->
     <include app:graph="@navigation/nav_account" />
 
-    <!-- Saving + Mortgage — Dev C -->
+    <!-- Saving + Mortgage -->
     <include app:graph="@navigation/nav_saving" />
     <include app:graph="@navigation/nav_mortgage" />
 
-    <!-- Transaction graph (ConfirmTransactionFragment) — Dev B, id bắt buộc nav_transaction -->
+    <!-- Transaction graph (ConfirmTransactionFragment), id bắt buộc nav_transaction -->
     <include app:graph="@navigation/nav_transaction" />
 
-    <!-- Payment graph — owned by Dev B -->
+    <!-- Payment graph -->
     <include app:graph="@navigation/nav_payment" />
 
-    <!-- Utility graph — owned by Dev C -->
+    <!-- Utility graph -->
     <include app:graph="@navigation/nav_utility" />
 
-    <!-- Map graph — owned by Dev C -->
+    <!-- Map graph -->
     <include app:graph="@navigation/nav_map" />
 
-    <!-- Chatbot graph — owned by Dev C -->
+    <!-- Chatbot graph -->
     <include app:graph="@navigation/nav_chatbot" />
 
 </navigation>

@@ -19,7 +19,7 @@ import com.tdtu.mobilebanking.common.ui.ErrorStateView;
 import com.tdtu.mobilebanking.databinding.FragmentProfileRequestsBinding;
 import com.tdtu.mobilebanking.officer.adapter.ProfileRequestAdapter;
 
-/** A6 — Officer views and acts on pending profile-change requests */
+/** Officer views and acts on pending profile-change requests */
 public class ProfileRequestsFragment extends Fragment {
 
     private FragmentProfileRequestsBinding binding;

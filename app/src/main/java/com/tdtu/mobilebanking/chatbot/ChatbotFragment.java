@@ -50,7 +50,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * C6 - Chatbot AI hỗ trợ khách hàng & điều hướng qua DeepLinkRouter:
+ * Chatbot AI hỗ trợ khách hàng & điều hướng qua DeepLinkRouter:
  * pay_phone, pay_bills, history, transfer, branches.
  */
 public class ChatbotFragment extends Fragment {

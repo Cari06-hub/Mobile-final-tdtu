@@ -45,7 +45,7 @@ public class AuthRepository {
                 .addOnFailureListener(e -> callback.onError(toFriendlyMessage(e)));
     }
 
-    /** Đổi lỗi Firebase (tiếng Anh, khó hiểu) thành thông báo tiếng Việt rõ ràng (AUTH-03). */
+    /** Đổi lỗi Firebase (tiếng Anh, khó hiểu) thành thông báo tiếng Việt rõ ràng. */
     public static String toFriendlyMessage(Exception e) {
         if (e instanceof FirebaseAuthInvalidCredentialsException
                 || e instanceof FirebaseAuthInvalidUserException) {
@@ -118,7 +118,7 @@ public class AuthRepository {
                         ? IdentityIndex.MSG_EMAIL_TAKEN : e.getMessage()));
     }
 
-    /** Hồ sơ không hợp lệ (trùng CCCD/SĐT) → xóa luôn tài khoản đăng nhập vừa tạo để không để lại user "mồ côi". */
+    /** Hồ sơ không hợp lệ (trùng CCCD/SĐT) -> xóa luôn tài khoản đăng nhập vừa tạo để không để lại user "mồ côi". */
     private void rollbackRegister(FirebaseUser newUser, String message, Callback callback) {
         newUser.delete().addOnCompleteListener(t -> {
             auth.signOut();
@@ -128,7 +128,7 @@ public class AuthRepository {
 
     /**
      * Officer duyệt đổi email chỉ sửa được users.email (gói Spark không có Admin SDK để đổi email Auth của người khác).
-     * Khi khách đăng nhập lại, nếu email hồ sơ khác email đăng nhập → gửi link xác minh tới email MỚI;
+     * Khi khách đăng nhập lại, nếu email hồ sơ khác email đăng nhập -> gửi link xác minh tới email MỚI;
      * khách bấm link thì Firebase Auth mới đổi email đăng nhập. Trước đó OTP vẫn gửi về email cũ đã xác thực.
      */
     private void syncLoginEmail(User user) {

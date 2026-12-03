@@ -432,7 +432,7 @@
                     android:textSize="13sp" />
             </LinearLayout>
 
-            <!-- C7: nút nạp dữ liệu mẫu, chỉ hiện ở bản debug cho officer -->
+            <!-- nút nạp dữ liệu mẫu, chỉ hiện ở bản debug cho officer -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/seedButton"
                 style="@style/Widget.App.Button.Outlined"

@@ -41,7 +41,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * C8 - Chuyển khoản liên ngân hàng qua banks & externalAccounts (SeedData).
+ * Chuyển khoản liên ngân hàng qua banks & externalAccounts (SeedData).
  * Chọn ngân hàng trong bottom sheet có logo + ô tìm kiếm; tra tên chủ TK khi bấm Tra cứu,
  * bấm Xong trên bàn phím hoặc khi rời ô số tài khoản.
  */
