@@ -42,7 +42,7 @@ maps.apiKey=YOUR_GOOGLE_MAPS_API_KEY
 smtp.user=your-otp-sender@gmail.com
 smtp.password=your-16-char-gmail-app-password
 
-# VNPay Sandbox (đăng ký tại https://sandbox.vnpayment.vn)
+# VNPay Sandbox (đăng ký tại https://sandbox.vnpaytest.vn)
 vnp.tmnCode=YOUR_VNPAY_TMNCODE
 vnp.hashSecret=YOUR_VNPAY_HASHSECRET
 
