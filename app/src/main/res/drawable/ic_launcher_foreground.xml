@@ -1,36 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Icon app: ô kem bo góc + logo sen SHA Bank (giống ic_sha_logo trên màn đăng nhập).
+     Nội dung nằm trong vùng an toàn 66dp ở giữa khung 108dp của adaptive icon. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Roof -->
+    <!-- Ô kem 60x60, bo 16 -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M54,28 L29,43 L79,43 Z" />
-    <!-- Accent coin in pediment -->
-    <path
-        android:fillColor="#00C853"
-        android:pathData="M54,35.5 A2.5,2.5 0 1,1 53.99,35.5 Z" />
-    <!-- Architrave -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M31,45 h46 v3.5 h-46 z" />
-    <!-- 3 Columns -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M35,51 h6 v19 h-6 z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M51,51 h6 v19 h-6 z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M67,51 h6 v19 h-6 z" />
-    <!-- Base steps -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M31,72 h46 v3.5 h-46 z" />
-    <path
-        android:fillColor="#E8F0FE"
-        android:pathData="M28,77 h52 v4 h-52 z" />
+        android:fillColor="#F7F4EC"
+        android:pathData="M40,24h28a16,16 0,0 1,16 16v28a16,16 0,0 1,-16 16h-28a16,16 0,0 1,-16 -16v-28a16,16 0,0 1,16 -16z" />
+    <!-- Logo sen 52x52 thu nhỏ còn 44 và đặt giữa -->
+    <group
+        android:scaleX="0.846"
+        android:scaleY="0.846"
+        android:translateX="32"
+        android:translateY="31">
+        <path
+            android:fillColor="#FFD9668A"
+            android:pathData="M26 8.66667C32.5 16.25 32.5 27.0833 26 36.8333C19.5 27.0833 19.5 16.25 26 8.66667Z" />
+        <path
+            android:fillColor="#FF2F6B3F"
+            android:pathData="M26 36.8333C18.4167 33.5833 10.8333 33.5833 5.41667 39C10.8333 44.4167 18.4167 44.4167 26 36.8333ZM26 36.8333C33.5833 33.5833 41.1667 33.5833 46.5833 39C41.1667 44.4167 33.5833 44.4167 26 36.8333Z" />
+    </group>
 </vector>
