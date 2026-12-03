@@ -226,9 +226,15 @@ public class ConfirmTransactionFragment extends Fragment {
         String targetDesc = req.type == TxType.COUNTER_DEPOSIT
                 ? "email khách hàng (" + maskEmail(email) + ")"
                 : maskEmail(email);
-        message.setText("Mã xác thực đã gửi tới " + targetDesc
-                + ". Mã có hiệu lực trong 60 giây."
-                + (BuildConfig.DEBUG ? "\nBản debug: xem Logcat tag OTP." : ""));
+        String debugCode = com.tdtu.mobilebanking.otp.EmailOtpService.debugCodeIfMailFailed(req.idempotencyKey);
+        if (debugCode != null) {
+            message.setText("Không gửi được email (mạng máy ảo chặn SMTP).\nBản debug - mã OTP: "
+                    + debugCode + "\nMã có hiệu lực trong 60 giây.");
+        } else {
+            message.setText("Mã xác thực đã gửi tới " + targetDesc
+                    + ". Mã có hiệu lực trong 60 giây."
+                    + (BuildConfig.DEBUG ? "\nBản debug: xem Logcat tag OTP." : ""));
+        }
 
         AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
                 .setView(box)
@@ -270,6 +276,11 @@ public class ConfirmTransactionFragment extends Fragment {
                     otp.sendOtp(req.idempotencyKey, req.amount, email, new OtpService.Callback() {
                         @Override
                         public void onSuccess() {
+                            String c = com.tdtu.mobilebanking.otp.EmailOtpService.debugCodeIfMailFailed(req.idempotencyKey);
+                            if (c != null) {
+                                message.setText("Không gửi được email (mạng máy ảo chặn SMTP).\nBản debug - mã OTP mới: "
+                                        + c + "\nMã có hiệu lực trong 60 giây.");
+                            }
                             Toast.makeText(requireContext(), "Đã gửi lại mã OTP.", Toast.LENGTH_SHORT).show();
                         }
 

@@ -46,6 +46,8 @@ public class EmailOtpService implements OtpService {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     private static final class OtpSession {
+        /** Chỉ có ở bản debug khi email không gửi được: mã để hiện thẳng trên hộp nhập OTP. */
+        volatile String debugCode;
         String hash;
         long amount;
         long sentAt;
@@ -63,6 +65,14 @@ public class EmailOtpService implements OtpService {
             return false;
         }
         return true;
+    }
+
+    /** Bản debug: mã OTP khi email gửi thất bại (null nếu email đã gửi được hoặc là bản release). */
+    @androidx.annotation.Nullable
+    public static String debugCodeIfMailFailed(String idempotencyKey) {
+        if (!BuildConfig.DEBUG) return null;
+        OtpSession s = SESSIONS.get(idempotencyKey);
+        return s == null ? null : s.debugCode;
     }
 
     @Override
@@ -93,6 +103,7 @@ public class EmailOtpService implements OtpService {
         boolean hasSmtp = !BuildConfig.SMTP_USER.isEmpty() && !BuildConfig.SMTP_APP_PASSWORD.isEmpty();
         if (!hasSmtp) {
             if (BuildConfig.DEBUG) {
+                session.debugCode = code;
                 MAIN.post(callback::onSuccess);
             } else {
                 SESSIONS.remove(idempotencyKey);
@@ -122,6 +133,12 @@ public class EmailOtpService implements OtpService {
                 }
             }
             Log.e(TAG, "Gửi email OTP thất bại", last);
+            if (BuildConfig.DEBUG) {
+                // Bản debug (máy ảo hay bị antivirus/mạng chặn SMTP): vẫn cho nhập mã, mã hiện trong hộp OTP
+                session.debugCode = code;
+                MAIN.post(callback::onSuccess);
+                return;
+            }
             MAIN.post(() -> {
                 SESSIONS.remove(idempotencyKey);
                 callback.onError(OTP_SEND_FAILED);
