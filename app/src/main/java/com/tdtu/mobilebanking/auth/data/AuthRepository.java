@@ -8,8 +8,11 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthException;
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
 import com.google.firebase.auth.FirebaseAuthInvalidUserException;
+import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.WriteBatch;
+import com.tdtu.mobilebanking.common.IdentityIndex;
 import com.tdtu.mobilebanking.common.model.User;
 
 public class AuthRepository {
@@ -66,6 +69,7 @@ public class AuthRepository {
                         User user = doc.toObject(User.class);
                         if (user != null) {
                             user.uid = uid;
+                            syncLoginEmail(user);
                             callback.onSuccess(user);
                         } else {
                             auth.signOut();
@@ -87,15 +91,54 @@ public class AuthRepository {
     public void register(String email, String password, User userInfo, Callback callback) {
         auth.createUserWithEmailAndPassword(email, password)
                 .addOnSuccessListener(result -> {
-                    String uid = result.getUser().getUid();
+                    FirebaseUser newUser = result.getUser();
+                    String uid = newUser.getUid();
                     userInfo.uid = uid;
                     userInfo.role = "customer";
                     userInfo.kycStatus = "PENDING";
-                    db.collection("users").document(uid).set(userInfo)
-                            .addOnSuccessListener(v -> callback.onSuccess(userInfo))
-                            .addOnFailureListener(e -> callback.onError(e.getMessage()));
+                    userInfo.email = IdentityIndex.normalizeEmail(email);
+                    userInfo.phone = userInfo.phone == null ? "" : userInfo.phone.trim();
+                    userInfo.cccd = userInfo.cccd == null ? "" : userInfo.cccd.trim();
+                    // Email đã được Firebase Auth đảm bảo duy nhất; kiểm tra thêm CCCD + SĐT qua chỉ mục
+                    IdentityIndex.checkAvailable(db, userInfo.cccd, userInfo.phone, null, uid, false, dupError -> {
+                        if (dupError != null) {
+                            rollbackRegister(newUser, dupError, callback);
+                            return;
+                        }
+                        WriteBatch batch = db.batch();
+                        batch.set(db.collection("users").document(uid), userInfo);
+                        IdentityIndex.putIndexes(db, batch, uid, userInfo.cccd, userInfo.phone);
+                        batch.commit()
+                                .addOnSuccessListener(v -> callback.onSuccess(userInfo))
+                                .addOnFailureListener(e ->
+                                        rollbackRegister(newUser, IdentityIndex.friendlyWriteError(e), callback));
+                    });
                 })
-                .addOnFailureListener(e -> callback.onError(e.getMessage()));
+                .addOnFailureListener(e -> callback.onError(e instanceof FirebaseAuthUserCollisionException
+                        ? IdentityIndex.MSG_EMAIL_TAKEN : e.getMessage()));
+    }
+
+    /** Hồ sơ không hợp lệ (trùng CCCD/SĐT) → xóa luôn tài khoản đăng nhập vừa tạo để không để lại user "mồ côi". */
+    private void rollbackRegister(FirebaseUser newUser, String message, Callback callback) {
+        newUser.delete().addOnCompleteListener(t -> {
+            auth.signOut();
+            callback.onError(message);
+        });
+    }
+
+    /**
+     * Officer duyệt đổi email chỉ sửa được users.email (gói Spark không có Admin SDK để đổi email Auth của người khác).
+     * Khi khách đăng nhập lại, nếu email hồ sơ khác email đăng nhập → gửi link xác minh tới email MỚI;
+     * khách bấm link thì Firebase Auth mới đổi email đăng nhập. Trước đó OTP vẫn gửi về email cũ đã xác thực.
+     */
+    private void syncLoginEmail(User user) {
+        FirebaseUser fu = auth.getCurrentUser();
+        if (fu == null || !"customer".equals(user.role)) return;
+        String profileEmail = IdentityIndex.normalizeEmail(user.email);
+        String loginEmail = IdentityIndex.normalizeEmail(fu.getEmail());
+        if (profileEmail.isEmpty() || profileEmail.equals(loginEmail)) return;
+        fu.verifyBeforeUpdateEmail(profileEmail)
+                .addOnFailureListener(e -> android.util.Log.w("AUTH", "Không gửi được link xác minh email mới", e));
     }
 
     public void sendPasswordResetEmail(String email, SimpleCallback callback) {

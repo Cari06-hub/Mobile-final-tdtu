@@ -18,6 +18,7 @@ import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Source;
 import com.google.firebase.firestore.WriteBatch;
+import com.tdtu.mobilebanking.common.IdentityIndex;
 import com.tdtu.mobilebanking.databinding.FragmentProfileRequestDetailBinding;
 
 import java.util.Map;
@@ -104,13 +105,53 @@ public class ProfileRequestDetailFragment extends Fragment {
     private void approve(Map<String, String> changes, View view) {
         if (customerUid == null || changes == null) return;
         setLoading(true);
+        // Đọc SĐT hiện tại (để đổi chỉ mục) rồi kiểm tra SĐT/email mới chưa thuộc khách khác
+        db.collection("users").document(customerUid).get()
+                .addOnSuccessListener(userDoc -> {
+                    if (!isAdded() || binding == null) return;
+                    String oldPhone = userDoc.getString("phone");
+                    String newPhone = changes.containsKey("phone") ? nz(changes.get("phone")).trim() : null;
+                    String newEmail = changes.containsKey("email")
+                            ? IdentityIndex.normalizeEmail(changes.get("email")) : null;
+                    if (newPhone != null && !newPhone.matches("0\\d{9}")) {
+                        setLoading(false);
+                        Toast.makeText(requireContext(), "SĐT mới không hợp lệ (10 số, bắt đầu bằng 0). Hãy từ chối yêu cầu.",
+                                Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    IdentityIndex.checkAvailable(db, null, newPhone, newEmail, customerUid, true, dupError -> {
+                        if (!isAdded() || binding == null) return;
+                        if (dupError != null) {
+                            setLoading(false);
+                            Toast.makeText(requireContext(), dupError + " Hãy từ chối yêu cầu này.",
+                                    Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        commitApproval(changes, oldPhone, newPhone, newEmail, view);
+                    });
+                })
+                .addOnFailureListener(e -> {
+                    if (!isAdded() || binding == null) return;
+                    setLoading(false);
+                    Toast.makeText(requireContext(), "Lỗi: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                });
+    }
+
+    private void commitApproval(Map<String, String> changes, String oldPhone,
+                                String newPhone, String newEmail, View view) {
         String officerUid = FirebaseAuth.getInstance().getUid();
 
         WriteBatch batch = db.batch();
-        // Update user document with new values
+        // Chỉ cho đổi các trường liên hệ; email lưu chữ thường để so trùng chính xác
         for (Map.Entry<String, String> entry : changes.entrySet()) {
-            batch.update(db.collection("users").document(customerUid),
-                    entry.getKey(), entry.getValue());
+            String key = entry.getKey();
+            if (!"phone".equals(key) && !"email".equals(key) && !"address".equals(key)) continue;
+            String value = "email".equals(key) ? newEmail
+                    : "phone".equals(key) ? newPhone : nz(entry.getValue()).trim();
+            batch.update(db.collection("users").document(customerUid), key, value);
+        }
+        if (newPhone != null) {
+            IdentityIndex.swap(db, batch, IdentityIndex.PHONE_INDEX, customerUid, oldPhone, newPhone);
         }
         // Update request status
         batch.update(db.collection("profileRequests").document(requestId),
@@ -122,13 +163,15 @@ public class ProfileRequestDetailFragment extends Fragment {
                 .addOnSuccessListener(u -> {
                     if (!isAdded() || binding == null) return;
                     setLoading(false);
-                    Toast.makeText(requireContext(), "Đã duyệt yêu cầu", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(requireContext(), newEmail != null
+                            ? "Đã duyệt. Lần đăng nhập tới, khách sẽ nhận link xác minh tại email mới."
+                            : "Đã duyệt yêu cầu", Toast.LENGTH_LONG).show();
                     Navigation.findNavController(view).navigateUp();
                 })
                 .addOnFailureListener(e -> {
                     if (!isAdded() || binding == null) return;
                     setLoading(false);
-                    Toast.makeText(requireContext(), "Lỗi: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    Toast.makeText(requireContext(), IdentityIndex.friendlyWriteError(e), Toast.LENGTH_LONG).show();
                 });
     }
 
@@ -182,6 +225,8 @@ public class ProfileRequestDetailFragment extends Fragment {
     }
 
     private String safeStr(String s) { return s != null ? s : "—"; }
+
+    private static String nz(String s) { return s != null ? s : ""; }
 
     @Override
     public void onDestroyView() {

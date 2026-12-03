@@ -11,6 +11,12 @@ service cloud.firestore {
     function changed()   { return request.resource.data.diff(resource.data).affectedKeys(); }
     function isNewTx(id) { return !exists(txPath(id)) && existsAfter(txPath(id)); }
 
+    // Chỉ mục duy nhất định danh: 1 CCCD / 1 SĐT chỉ thuộc về 1 khách hàng
+    function cccdIdx(v)  { return /databases/$(db)/documents/cccdIndex/$(v); }
+    function phoneIdx(v) { return /databases/$(db)/documents/phoneIndex/$(v); }
+    function ownsCccd(uid)  { return getAfter(cccdIdx(request.resource.data.cccd)).data.uid == uid; }
+    function ownsPhone(uid) { return getAfter(phoneIdx(request.resource.data.phone)).data.uid == uid; }
+
     function validDebit(accId) {
       let t = getAfter(txPath(request.resource.data.lastTxId)).data;
       return t.fromAccountId == accId
@@ -53,19 +59,56 @@ service cloud.firestore {
     // ---------- users ----------
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isOfficer());
+      // Tạo hồ sơ khách phải kèm chỉ mục CCCD + SĐT của chính khách đó (cùng batch) → không thể trùng
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.role == 'customer'
-        && request.resource.data.kycStatus == 'PENDING';
-      allow create: if isOfficer() && request.resource.data.role == 'customer';
+        && request.resource.data.kycStatus == 'PENDING'
+        && ownsCccd(uid) && ownsPhone(uid);
+      allow create: if isOfficer() && request.resource.data.role == 'customer'
+        && ownsCccd(uid) && ownsPhone(uid);
+      // Khách KHÔNG tự sửa SĐT/email: phải gửi profileRequests để officer duyệt
       allow update: if signedIn() && request.auth.uid == uid
-        && changed().hasOnly(['phone', 'address', 'email', 'mustChangePassword', 'pinHash', 'kycStatus'])
+        && changed().hasOnly(['address', 'mustChangePassword', 'pinHash', 'kycStatus'])
         && (!('mustChangePassword' in changed()) || request.resource.data.mustChangePassword == false)
         && (!('kycStatus' in changed())
             || (resource.data.kycStatus == 'PENDING'
                 && request.resource.data.kycStatus == 'VERIFIED'
                 && existsAfter(/databases/$(db)/documents/kyc/$(uid))));
-      allow update: if isOfficer() && request.resource.data.role == resource.data.role;
+      // Officer sửa hồ sơ: họ tên/CCCD/ngày sinh bị khóa sau eKYC; đổi CCCD/SĐT phải kèm chỉ mục mới
+      allow update: if isOfficer() && request.resource.data.role == resource.data.role
+        && !(resource.data.get('kycStatus', '') == 'VERIFIED'
+             && changed().hasAny(['fullName', 'cccd', 'dob']))
+        && (!('cccd' in changed()) || ownsCccd(uid))
+        && (!('phone' in changed()) || ownsPhone(uid));
       allow delete: if false;
+    }
+
+    // ---------- chỉ mục duy nhất CCCD / SĐT ----------
+    // create-only: ghi đè (update) bị chặn → batch tạo khách trùng CCCD/SĐT thất bại toàn bộ
+    match /cccdIndex/{cccd} {
+      allow get:    if signedIn();
+      allow list:   if isOfficer();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
+        && (request.resource.data.uid == request.auth.uid || isOfficer())
+        && getAfter(/databases/$(db)/documents/users/$(request.resource.data.uid)).data.cccd == cccd;
+      allow update: if false;
+      allow delete: if isOfficer()
+        && (resource == null
+            || getAfter(/databases/$(db)/documents/users/$(resource.data.uid)).data.cccd != cccd);
+    }
+
+    match /phoneIndex/{phone} {
+      allow get:    if signedIn();
+      allow list:   if isOfficer();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
+        && (request.resource.data.uid == request.auth.uid || isOfficer())
+        && getAfter(/databases/$(db)/documents/users/$(request.resource.data.uid)).data.phone == phone;
+      allow update: if false;
+      allow delete: if isOfficer()
+        && (resource == null
+            || getAfter(/databases/$(db)/documents/users/$(resource.data.uid)).data.phone != phone);
     }
 
     // ---------- accounts ----------

@@ -18,6 +18,7 @@ import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Source;
 import com.tdtu.mobilebanking.R;
+import com.tdtu.mobilebanking.common.IdentityIndex;
 import com.tdtu.mobilebanking.common.contract.KycVerifier;
 import com.tdtu.mobilebanking.common.ui.ScreenHeader;
 import com.tdtu.mobilebanking.databinding.FragmentCustomerProfileBinding;
@@ -144,8 +145,8 @@ public class CustomerProfileFragment extends Fragment {
         }
         binding.etPhone.setError(null);
         binding.etEmail.setError(null);
-        if (newPhone.isEmpty()) {
-            binding.etPhone.setError("Số điện thoại không được để trống");
+        if (!newPhone.matches("0\\d{9}")) {
+            binding.etPhone.setError("SĐT phải 10 số, bắt đầu bằng 0");
             return;
         }
         if (newEmail.isEmpty() || !android.util.Patterns.EMAIL_ADDRESS.matcher(newEmail).matches()) {
@@ -155,7 +156,20 @@ public class CustomerProfileFragment extends Fragment {
         if (currentUser == null) return;
 
         setLoading(true);
+        // SĐT mới phải chưa thuộc khách hàng khác (email mới do officer kiểm tra khi duyệt)
+        String phoneToCheck = newPhone.equals(originalPhone) ? null : newPhone;
+        IdentityIndex.checkAvailable(db, null, phoneToCheck, null, currentUser.getUid(), false, dupError -> {
+            if (!isAdded() || binding == null) return;
+            if (dupError != null) {
+                setLoading(false);
+                binding.etPhone.setError(dupError);
+                return;
+            }
+            sendProfileRequest(newPhone, newEmail, newAddress);
+        });
+    }
 
+    private void sendProfileRequest(String newPhone, String newEmail, String newAddress) {
         // Build requested changes map
         Map<String, String> requestedChanges = new HashMap<>();
         if (!newPhone.equals(originalPhone)) requestedChanges.put("phone", newPhone);

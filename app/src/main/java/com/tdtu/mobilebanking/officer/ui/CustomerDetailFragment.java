@@ -22,7 +22,9 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
+import com.google.firebase.firestore.WriteBatch;
 import com.tdtu.mobilebanking.R;
+import com.tdtu.mobilebanking.common.IdentityIndex;
 import com.tdtu.mobilebanking.common.MoneyFormatter;
 import com.tdtu.mobilebanking.common.MoneyTextWatcher;
 import com.tdtu.mobilebanking.common.TxNavigator;
@@ -58,6 +60,7 @@ public class CustomerDetailFragment extends Fragment {
     private String curCccd = "";
     private String curDob = "";
     private String curAddress = "";
+    private boolean curVerified = false;
 
     @Nullable
     @Override
@@ -128,6 +131,7 @@ public class CustomerDetailFragment extends Fragment {
                     curDob      = safeStr(doc.getString("dob"));
                     curAddress  = safeStr(doc.getString("address"));
                     String kycStatus = safeStr(doc.getString("kycStatus"));
+                    curVerified = "VERIFIED".equals(kycStatus);
 
                     binding.tvName.setText(curFullName);
                     binding.tvEmail.setText(curEmail);
@@ -161,6 +165,12 @@ public class CustomerDetailFragment extends Fragment {
         EditText etCccd = addEditField(layout, "Số CCCD (12 số)", curCccd, InputType.TYPE_CLASS_NUMBER);
         EditText etDob = addEditField(layout, "Ngày sinh (dd/MM/yyyy)", curDob, InputType.TYPE_CLASS_TEXT);
         EditText etAddress = addEditField(layout, "Địa chỉ", curAddress, InputType.TYPE_CLASS_TEXT);
+        if (curVerified) {
+            // Nghiệp vụ ngân hàng: họ tên, CCCD, ngày sinh bị khóa sau khi đã định danh eKYC
+            etName.setEnabled(false);
+            etCccd.setEnabled(false);
+            etDob.setEnabled(false);
+        }
 
         AlertDialog dlg = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Sửa thông tin khách hàng")
@@ -176,16 +186,40 @@ public class CustomerDetailFragment extends Fragment {
             String dob = etDob.getText().toString().trim();
             String address = etAddress.getText().toString().trim();
             if (name.isEmpty()) { etName.setError("Nhập họ tên"); return; }
-            if (phone.isEmpty()) { etPhone.setError("Nhập số điện thoại"); return; }
+            if (!phone.matches("0\\d{9}")) { etPhone.setError("SĐT phải 10 số, bắt đầu bằng 0"); return; }
             if (!cccd.matches("\\d{12}")) { etCccd.setError("CCCD phải đủ 12 số"); return; }
             v.setEnabled(false);
             Map<String, Object> updates = new HashMap<>();
-            updates.put("fullName", name);
+            if (!curVerified) {
+                updates.put("fullName", name);
+                updates.put("cccd", cccd);
+                updates.put("dob", dob);
+            }
             updates.put("phone", phone);
-            updates.put("cccd", cccd);
-            updates.put("dob", dob);
             updates.put("address", address);
-            db.collection("users").document(customerId).update(updates)
+            final boolean cccdChanged = !curVerified && !cccd.equals(curCccd);
+            final boolean phoneChanged = !phone.equals(curPhone);
+            // Chống trùng CCCD/SĐT với khách khác trước khi lưu
+            IdentityIndex.checkAvailable(db, cccdChanged ? cccd : null, phoneChanged ? phone : null,
+                    null, customerId, true, dupError -> {
+                if (dupError != null) {
+                    v.setEnabled(true);
+                    if (dupError.equals(IdentityIndex.MSG_CCCD_TAKEN)) etCccd.setError(dupError);
+                    else if (dupError.equals(IdentityIndex.MSG_PHONE_TAKEN)) etPhone.setError(dupError);
+                    else if (isAdded()) Snackbar.make(requireView(), dupError, Snackbar.LENGTH_LONG).show();
+                    return;
+                }
+                WriteBatch batch = db.batch();
+                batch.update(db.collection("users").document(customerId), updates);
+                if (cccdChanged) IdentityIndex.swap(db, batch, IdentityIndex.CCCD_INDEX, customerId, curCccd, cccd);
+                if (phoneChanged) IdentityIndex.swap(db, batch, IdentityIndex.PHONE_INDEX, customerId, curPhone, phone);
+                commitCustomerEdit(batch, dlg, v);
+            });
+        });
+    }
+
+    private void commitCustomerEdit(WriteBatch batch, AlertDialog dlg, View v) {
+            batch.commit()
                     .addOnSuccessListener(u -> {
                         if (!isAdded() || binding == null) return;
                         dlg.dismiss();
@@ -196,10 +230,9 @@ public class CustomerDetailFragment extends Fragment {
                     .addOnFailureListener(e -> {
                         v.setEnabled(true);
                         if (!isAdded() || binding == null) return;
-                        Snackbar.make(requireView(), "Lỗi cập nhật: " + e.getMessage(),
+                        Snackbar.make(requireView(), IdentityIndex.friendlyWriteError(e),
                                 Snackbar.LENGTH_LONG).show();
                     });
-        });
     }
 
     private EditText addEditField(LinearLayout parent, String hint, String value, int inputType) {

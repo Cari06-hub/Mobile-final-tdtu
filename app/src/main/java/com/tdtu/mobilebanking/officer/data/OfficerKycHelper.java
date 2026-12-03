@@ -14,6 +14,7 @@ import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Source;
 import com.google.firebase.firestore.WriteBatch;
+import com.tdtu.mobilebanking.common.IdentityIndex;
 
 import java.security.SecureRandom;
 import java.util.Arrays;
@@ -64,6 +65,20 @@ public class OfficerKycHelper {
         if (officer == null) { cb.onError("Phiên officer hết hạn."); return; }
 
         busy = true;
+        // Chống trùng: 1 CCCD / 1 SĐT / 1 email chỉ thuộc về 1 khách hàng
+        IdentityIndex.checkAvailable(db, cccd, phone, email, null, true, dupError -> {
+            if (dupError != null) {
+                busy = false;
+                cb.onError(dupError);
+                return;
+            }
+            createAuthAndProfile(email, tempPassword, fullName, phone, cccd, dob, address, officer, cb);
+        });
+    }
+
+    private void createAuthAndProfile(String email, String tempPassword, String fullName, String phone,
+                                      String cccd, String dob, String address,
+                                      FirebaseUser officer, Callback cb) {
         FirebaseApp secondaryApp = getOrCreateSecondaryApp();
         FirebaseAuth secondaryAuth = FirebaseAuth.getInstance(secondaryApp);
 
@@ -88,7 +103,7 @@ public class OfficerKycHelper {
                                 @Override public void fail(Exception e) {
                                     newUser.delete().addOnCompleteListener(t -> {
                                         cleanup(secondaryApp, secondaryAuth);
-                                        cb.onError("Lỗi lưu hồ sơ: " + e.getMessage());
+                                        cb.onError(IdentityIndex.friendlyWriteError(e));
                                     });
                                 }
                             });
@@ -331,6 +346,9 @@ public class OfficerKycHelper {
             batch.set(userRef, profile);
             batch.set(accRef, acc);
             batch.set(dirRef, dir);
+            // Chỉ mục duy nhất ghi cùng batch: Rules từ chối nếu CCCD/SĐT đã có chủ
+            IdentityIndex.putIndexes(db, batch, uid,
+                    String.valueOf(profile.get("cccd")), String.valueOf(profile.get("phone")));
             batch.commit()
                     .addOnSuccessListener(v -> out.ok(accRef.getId(), accountNumber))
                     .addOnFailureListener(out::fail);

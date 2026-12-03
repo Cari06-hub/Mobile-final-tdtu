@@ -163,6 +163,11 @@ async function seedUsers() {
         .doc(uid)
         .set({ uid, ...u.firestoreDoc }, { merge: true });
       console.log(`  📄 Firestore users/${uid} → OK`);
+      // Chỉ mục duy nhất CCCD / SĐT (khớp IdentityIndex trong app và firestore.rules)
+      const { cccd, phone } = u.firestoreDoc;
+      const entry = { uid, createdAt: admin.firestore.FieldValue.serverTimestamp() };
+      if (cccd) await db.collection("cccdIndex").doc(String(cccd)).set(entry);
+      if (phone) await db.collection("phoneIndex").doc(String(phone)).set(entry);
     } catch (err) {
       console.error(`  ❌ Lỗi với ${u.email}:`, err.message);
     }

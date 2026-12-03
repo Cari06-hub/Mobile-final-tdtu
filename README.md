@@ -124,7 +124,11 @@ app/src/main/java/com/tdtu/mobilebanking/
 4. **Lưu trữ ảnh eKYC dạng Base64 trong Firestore:**
    - Vì Spark plan không dùng Cloud Storage, ảnh chụp khuôn mặt và CCCD được nén JPEG (≤ 40 KB) lưu chuỗi Base64 trong document `kyc/{uid}` kèm vector FaceNet 128 chiều. Security Rules hiện cho phép chủ tài khoản ghi đè `kyc/{uid}` để hỗ trợ quét lại khi thử nghiệm.
    - *Hướng phát triển:* Lưu ảnh gốc trên Cloud Storage, kiểm tra ngưỡng/chống giả mạo nâng cao và khóa không cho khách tự ghi đè `kyc/{uid}` sau khi đã `VERIFIED` (chỉ Officer hoặc quy trình xác minh lại mới cập nhật được).
-5. **Firebase AI Logic trên gói Spark:**
+5. **Đổi email đăng nhập phụ thuộc khách bấm link xác minh:**
+   - Gói Spark không có Admin SDK nên officer duyệt đổi email chỉ cập nhật `users.email`; email đăng nhập (Firebase Auth) chỉ đổi sau khi khách bấm link `verifyBeforeUpdateEmail` gửi tới email mới ở lần đăng nhập kế tiếp. Trước đó OTP vẫn gửi về email cũ đã xác thực.
+   - Khách hàng tạo trước bản 03/12 (dữ liệu cũ) chưa có bản ghi trong `cccdIndex`/`phoneIndex`; app vẫn phát hiện trùng nhờ truy vấn `users` khi officer thao tác, nhưng luồng khách tự đăng ký chỉ dựa vào chỉ mục.
+   - *Hướng phát triển:* Cloud Functions đổi email Auth trực tiếp sau khi officer duyệt và chạy script backfill chỉ mục cho dữ liệu cũ.
+6. **Firebase AI Logic trên gói Spark:**
    - Thư viện `firebase-vertexai` yêu cầu gói Blaze; trên gói Spark, chatbot dùng nhánh Gemini REST API (`gemini.apiKey`) và tự chuyển về bộ phân tích từ khóa cục bộ nếu chưa có key hoặc mất mạng.
 
 ---

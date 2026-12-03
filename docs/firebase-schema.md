@@ -206,6 +206,25 @@ Mô tả: Tra cứu số tài khoản khi chuyển tiền. Khách chỉ tra đú
 
 ---
 
+## Cập nhật 03/12 — Chống trùng định danh khách hàng
+
+Nghiệp vụ ngân hàng: **1 CCCD = 1 khách hàng (CIF)**, **1 SĐT = 1 khách hàng**, **1 email = 1 khách hàng**.
+Một khách vẫn có nhiều tài khoản (checking/saving/mortgage) qua `accounts.ownerId`.
+
+### `cccdIndex/{cccd}` và `phoneIndex/{phone}`
+
+| Trường | Kiểu | Ghi chú |
+|---|---|---|
+| (doc ID) | string | Số CCCD 12 số / SĐT 10 số |
+| `uid` | string | Chủ sở hữu (`users/{uid}`) |
+| `createdAt` | timestamp | serverTimestamp |
+
+- Ghi **cùng batch** với `users/{uid}` khi officer tạo khách, khách tự đăng ký, officer sửa SĐT/CCCD, officer duyệt yêu cầu đổi SĐT (`IdentityIndex`).
+- Rules **chỉ cho tạo mới, không cho ghi đè** → nếu CCCD/SĐT đã có chủ, cả batch bị từ chối (chống cả trường hợp 2 máy tạo cùng lúc).
+- `users` create bắt buộc chỉ mục CCCD + SĐT trỏ về đúng `uid`; officer update đổi CCCD/SĐT phải kèm chỉ mục mới.
+- Email đăng nhập do Firebase Auth đảm bảo duy nhất; `users.email` lưu chữ thường. Đổi email qua `profileRequests`: officer kiểm tra trùng khi duyệt, khách nhận link xác minh (`verifyBeforeUpdateEmail`) ở lần đăng nhập kế tiếp.
+- Sau eKYC (`kycStatus = VERIFIED`), `fullName`, `cccd`, `dob` bị khóa cả ở UI lẫn Rules. Khách không tự sửa `phone`/`email` trực tiếp, phải gửi yêu cầu.
+
 ## Cập nhật C7 — Collections SeedData (Demo)
 
 | Collection | Mục đích | Tài liệu mẫu |
