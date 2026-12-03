@@ -82,7 +82,7 @@
   - `MoneyTextWatcher` cài `DigitsKeyListener("0123456789.")` để dấu chấm phân nhóm hoạt động đúng trên ô `number`, gắn đủ các màn nhập tiền (`Transfer`, `Withdraw`, `Interbank`, `VnPay`, `RateList`, `CustomerDetail`, `OpenAccount`).
   - Component `view_error_retry.xml` + `ErrorStateView` nút Thử lại cho 8 màn danh sách (+ `reload*` ở `SavingViewModel` / `MortgageViewModel`).
   - `TransactionHistoryFragment` nhóm theo ngày (`Hôm nay`, `Hôm qua`, `dd/MM/yyyy`), icon loại GD, dấu `−`/`+` theo màu.
-  - App name `TDTU Bank`, launcher icon vector mới, hỗ trợ Dark Mode (`values-night/`), inline `setError`.
+  - App name `SHA Bank`, launcher icon vector mới, hỗ trợ Dark Mode (`values-night/`), inline `setError`.
 - **Unit Test & Docs:** Thêm `MoneyFormatterTest`, `SavingCalculatorTest`, `MortgageCalculatorTest`; đồng bộ `docs/diagrams.md`, `docs/use-case.md`, `docs/firebase-schema.md`, `docs/todolist.md`.
 
 ---

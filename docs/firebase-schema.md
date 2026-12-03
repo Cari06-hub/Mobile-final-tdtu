@@ -20,7 +20,7 @@ Mô tả: Thông tin người dùng (khách hàng hoặc nhân viên).
 | cccd | string | Số CCCD (12 chữ số) | Bị khóa sau eKYC VERIFIED |
 | dob | string | Ngày sinh ISO | Bị khóa sau eKYC VERIFIED |
 | phone | string | Số điện thoại | Khách gửi yêu cầu, officer duyệt (duy nhất qua `phoneIndex`) |
-| email | string | Email | Khách có thể sửa |
+| email | string | Email | Khách gửi yêu cầu qua `profileRequests`, officer duyệt |
 | address | string | Địa chỉ | Khách có thể sửa |
 | pinHash | string? | SHA-256 hash của mã PIN 6 số | Khách tự đổi trong Hồ sơ |
 | mustChangePassword | boolean? | Bắt buộc đổi mật khẩu lần đầu | Khách tự clear về false |

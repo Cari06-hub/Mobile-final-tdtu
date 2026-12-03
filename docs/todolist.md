@@ -96,7 +96,7 @@
 - [x] UI Polish: `MoneyTextWatcher` + `DigitsKeyListener("0123456789.")` gắn đủ các màn nhập tiền (`Transfer`, `Withdraw`, `Interbank`, `VnPay`, `RateList`, `CustomerDetail`, `OpenAccount`)
 - [x] UI Polish: Component `view_error_retry.xml` + `ErrorStateView` nút Thử lại cho 8 màn danh sách (+ `reload*` ViewModel)
 - [x] UI Polish: Lịch sử giao dịch nhóm theo ngày (`Hôm nay`, `Hôm qua`, `dd/MM/yyyy`), icon loại GD, định dạng `−`/`+`
-- [x] UI Polish: Đổi tên app `TDTU Bank`, icon ngân hàng vector, bảng màu Dark Mode (`values-night/`), inline `setError` trên form & dialog
+- [x] UI Polish: Đổi tên app `SHA Bank`, icon ngân hàng vector, bảng màu Dark Mode (`values-night/`), inline `setError` trên form & dialog
 - [x] Unit test JVM (`MoneyFormatterTest`, `SavingCalculatorTest`, `MortgageCalculatorTest`) + đồng bộ `docs/diagrams.md` & `docs/use-case.md`
 
 ---
