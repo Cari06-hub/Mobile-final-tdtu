@@ -272,6 +272,18 @@ public class CustomerDetailFragment extends Fragment {
                             checkingAccounts.add(r);
                         }
                     }
+                    // Khách tự đăng ký trên app chưa có TK thanh toán (Rules chỉ cho nhân viên mở):
+                    // nhắc mở ngay, vì chuyển tiền / nạp tiền / thanh toán đều cần TK này
+                    boolean hasChecking = false;
+                    for (AccountListAdapter.AccountRow r : rows) {
+                        if ("CHECKING".equals(r.type)) hasChecking = true;
+                    }
+                    if (!hasChecking) {
+                        Snackbar.make(requireView(), "Khách chưa có tài khoản thanh toán",
+                                        Snackbar.LENGTH_INDEFINITE)
+                                .setAction("Mở ngay", v -> binding.btnOpenAccount.performClick())
+                                .show();
+                    }
                 })
                 .addOnFailureListener(e -> {
                     if (!isAdded() || binding == null) return;
