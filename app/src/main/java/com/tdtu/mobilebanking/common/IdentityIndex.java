@@ -31,6 +31,8 @@ public final class IdentityIndex {
 
     public static final String CCCD_INDEX = "cccdIndex";
     public static final String PHONE_INDEX = "phoneIndex";
+    /** Field mảng trong users/{uid}: các email cũ trước khi officer duyệt đổi email. */
+    public static final String PREVIOUS_EMAILS = "previousEmails";
 
     public static final String MSG_CCCD_TAKEN = "CCCD này đã được đăng ký cho một khách hàng khác.";
     public static final String MSG_PHONE_TAKEN = "Số điện thoại này đã được khách hàng khác sử dụng.";
@@ -65,13 +67,18 @@ public final class IdentityIndex {
         List<Task<?>> tasks = new ArrayList<>();
         Task<DocumentSnapshot> cccdIdx = c.isEmpty() ? null : db.collection(CCCD_INDEX).document(c).get();
         Task<DocumentSnapshot> phoneIdx = p.isEmpty() ? null : db.collection(PHONE_INDEX).document(p).get();
-        Task<QuerySnapshot> cccdQ = null, phoneQ = null, emailQ = null;
+        Task<QuerySnapshot> cccdQ = null, phoneQ = null, emailQ = null, oldEmailQ = null;
         if (canQueryUsers) {
             if (!c.isEmpty()) cccdQ = db.collection("users").whereEqualTo("cccd", c).limit(2).get();
             if (!p.isEmpty()) phoneQ = db.collection("users").whereEqualTo("phone", p).limit(2).get();
-            if (!e.isEmpty()) emailQ = db.collection("users").whereEqualTo("email", e).limit(2).get();
+            if (!e.isEmpty()) {
+                emailQ = db.collection("users").whereEqualTo("email", e).limit(2).get();
+                // Email cũ của khách đã đổi email vẫn có thể là email đăng nhập (Auth chỉ đổi
+                // khi khách bấm link xác minh) nên cũng coi là đã có người dùng.
+                oldEmailQ = db.collection("users").whereArrayContains(PREVIOUS_EMAILS, e).limit(2).get();
+            }
         }
-        for (Task<?> t : new Task<?>[]{cccdIdx, phoneIdx, cccdQ, phoneQ, emailQ}) {
+        for (Task<?> t : new Task<?>[]{cccdIdx, phoneIdx, cccdQ, phoneQ, emailQ, oldEmailQ}) {
             if (t != null) tasks.add(t);
         }
         if (tasks.isEmpty()) {
@@ -79,7 +86,7 @@ public final class IdentityIndex {
             return;
         }
 
-        final Task<QuerySnapshot> fCccdQ = cccdQ, fPhoneQ = phoneQ, fEmailQ = emailQ;
+        final Task<QuerySnapshot> fCccdQ = cccdQ, fPhoneQ = phoneQ, fEmailQ = emailQ, fOldEmailQ = oldEmailQ;
         Tasks.whenAllComplete(tasks).addOnCompleteListener(all -> {
             for (Task<?> t : tasks) {
                 if (!t.isSuccessful()) {
@@ -91,7 +98,7 @@ public final class IdentityIndex {
                 cb.onResult(MSG_CCCD_TAKEN);
             } else if (takenByOther(phoneIdx, selfUid) || queryTaken(fPhoneQ, selfUid)) {
                 cb.onResult(MSG_PHONE_TAKEN);
-            } else if (queryTaken(fEmailQ, selfUid)) {
+            } else if (queryTaken(fEmailQ, selfUid) || queryTaken(fOldEmailQ, selfUid)) {
                 cb.onResult(MSG_EMAIL_TAKEN);
             } else {
                 cb.onResult(null);

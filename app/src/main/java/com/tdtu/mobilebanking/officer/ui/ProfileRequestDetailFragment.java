@@ -98,6 +98,7 @@ public class ProfileRequestDetailFragment extends Fragment {
                                 }
                                 binding.btnApprove.setOnClickListener(v -> approve(changes, view));
                                 binding.btnReject.setOnClickListener(v -> showRejectDialog(view));
+                                warnIfDuplicate(changes);
                             })
                             .addOnFailureListener(e -> {
                                 if (!isAdded() || binding == null) return;
@@ -120,6 +121,7 @@ public class ProfileRequestDetailFragment extends Fragment {
                 .addOnSuccessListener(userDoc -> {
                     if (!isAdded() || binding == null) return;
                     String oldPhone = userDoc.getString("phone");
+                    String oldEmail = IdentityIndex.normalizeEmail(userDoc.getString("email"));
                     String newPhone = changes.containsKey("phone") ? nz(changes.get("phone")).trim() : null;
                     String newEmail = changes.containsKey("email")
                             ? IdentityIndex.normalizeEmail(changes.get("email")) : null;
@@ -137,7 +139,7 @@ public class ProfileRequestDetailFragment extends Fragment {
                                     Toast.LENGTH_LONG).show();
                             return;
                         }
-                        commitApproval(changes, oldPhone, newPhone, newEmail, view);
+                        commitApproval(changes, oldPhone, newPhone, oldEmail, newEmail, view);
                     });
                 })
                 .addOnFailureListener(e -> {
@@ -147,8 +149,8 @@ public class ProfileRequestDetailFragment extends Fragment {
                 });
     }
 
-    private void commitApproval(Map<String, String> changes, String oldPhone,
-                                String newPhone, String newEmail, View view) {
+    private void commitApproval(Map<String, String> changes, String oldPhone, String newPhone,
+                                String oldEmail, String newEmail, View view) {
         String officerUid = FirebaseAuth.getInstance().getUid();
 
         WriteBatch batch = db.batch();
@@ -159,6 +161,12 @@ public class ProfileRequestDetailFragment extends Fragment {
             String value = "email".equals(key) ? newEmail
                     : "phone".equals(key) ? newPhone : nz(entry.getValue()).trim();
             batch.update(db.collection("users").document(customerUid), key, value);
+        }
+        // Giữ lại email cũ: nó vẫn là email đăng nhập cho tới khi khách xác minh email mới,
+        // nên không cho khách khác xin đổi sang email này.
+        if (newEmail != null && !oldEmail.isEmpty() && !oldEmail.equals(newEmail)) {
+            batch.update(db.collection("users").document(customerUid),
+                    IdentityIndex.PREVIOUS_EMAILS, FieldValue.arrayUnion(oldEmail));
         }
         if (newPhone != null) {
             IdentityIndex.swap(db, batch, IdentityIndex.PHONE_INDEX, customerUid, oldPhone, newPhone);
@@ -183,6 +191,26 @@ public class ProfileRequestDetailFragment extends Fragment {
                     setLoading(false);
                     Toast.makeText(requireContext(), IdentityIndex.friendlyWriteError(e), Toast.LENGTH_LONG).show();
                 });
+    }
+
+    /**
+     * Kiểm tra trùng ngay khi mở yêu cầu: SĐT/email mới đã thuộc khách khác thì báo đỏ
+     * và khóa nút Duyệt, nhân viên chỉ còn cách Từ chối.
+     */
+    private void warnIfDuplicate(Map<String, String> changes) {
+        if (changes == null || customerUid == null) return;
+        String newPhone = changes.containsKey("phone") ? nz(changes.get("phone")).trim() : null;
+        String newEmail = changes.containsKey("email") ? changes.get("email") : null;
+        if (newPhone == null && newEmail == null) return;
+        IdentityIndex.checkAvailable(db, null, newPhone, newEmail, customerUid, true, dupError -> {
+            if (!isAdded() || binding == null || dupError == null) return;
+            android.widget.TextView target = IdentityIndex.MSG_PHONE_TAKEN.equals(dupError)
+                    ? binding.tvNewPhone : binding.tvNewEmail;
+            target.setText(target.getText() + "\n(" + dupError + ")");
+            target.setTextColor(android.graphics.Color.parseColor("#D32F2F"));
+            binding.btnApprove.setEnabled(false);
+            binding.btnApprove.setAlpha(0.5f);
+        });
     }
 
     private void showRejectDialog(View view) {
